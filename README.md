@@ -55,6 +55,19 @@ Dok nije podešen `RESEND_API_KEY`, mejlovi se **samo beleže** u admin → Poru
 Tada sajt i ne obećava mejl: pacijent posle zakazivanja dobija link do termina (kopiranje, „Pošalji sebi“, kalendar),
 a tekstovi o mejlu i podsetnicima se sami vraćaju kada se podese `RESEND_API_KEY` i `EMAIL_FROM` (`src/lib/features.ts`).
 
+**SMS poruke (Infobip):** potvrda zakazivanja, podsetnik dan pre termina sa linkom za „Potvrđujem dolazak“ / pomeranje,
+pomeranje i otkazivanje, poziv na kontrolu, kao i SMS ordinaciji za svaku novu online rezervaciju i „Pozovite me“ zahtev.
+Uključuje se podešavanjem na Vercelu: `INFOBIP_BASE_URL`, `INFOBIP_API_KEY`, `SMS_SENDER` (ime pošiljaoca, registruje se kod
+provajdera) i `CLINIC_NOTIFY_PHONE` (broj ordinacije za obaveštenja). Dok ključ nije podešen, poruke se samo beleže u admin → Poruke,
+a sajt ne obećava SMS. Poruke idu bez kvačica (jedna poruka = 160 znakova umesto 70).
+
+**Recenzije:** admin → Recenzije (QR kartica za recepciju, šabloni odgovora, podešavanja Google profila), molbe preko WhatsApp-a sa
+početne strane admina i iz termina. Kratak link `/recenzija` vodi na Google formular. Prave recenzije na sajtu (osvežavaju se jednom
+dnevno): `GOOGLE_PLACES_API_KEY` (Google Cloud, Places API); bez ključa se prikazuju ručno unete iz `src/content/reviews.ts`.
+
+**Izmene baze:** nove tabele i kolone su u `scripts/migrate.mjs` i izvršavaju se same pri svakoj objavi (`npm run build`);
+lokalno `npm run db:migrate`. Postojeći podaci se ne menjaju.
+
 ## Objava (kada odlučite)
 
 1. Domen (npr. `.rs`) i hosting (preporuka: Vercel; za komercijalni sajt potreban je Pro paket).

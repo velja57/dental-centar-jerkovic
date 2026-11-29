@@ -7,7 +7,8 @@ import { JsonLd } from "@/components/site/JsonLd";
 import { Photo } from "@/components/site/Photo";
 import { Check, DoctorAvatar, FaqList } from "@/components/site/ui";
 import { categorySlugs } from "@/content/category-slugs";
-import { clinic, mapsDirectionsUrl, telLink } from "@/content/clinic";
+import { QuickSlots } from "@/components/site/QuickSlots";
+import { clinic, isPhoneOnly, mapsDirectionsUrl, telLink } from "@/content/clinic";
 import { categories, categoryBySlug, categorySlug } from "@/content/services";
 import { teamContent } from "@/content/team";
 import { parseSlugs } from "@/lib/availability";
@@ -55,6 +56,9 @@ export default async function CategoryPage({ params }: Props) {
   const bookHref = href(locale, "booking");
   const servicesHref = href(locale, "services");
   const homeLabel = locale === "sr" ? "Početna" : "Home";
+  // Usluga za brzo zakazivanje u ovoj oblasti: najčešće zakazivana koja se potvrđuje odmah (ne „na upit“ ni samo telefonom)
+  const bookable = svcs.filter((s) => s.bookingMode === "instant" && !isPhoneOnly(s.slug));
+  const quick = bookable.find((s) => s.popular) ?? bookable[0] ?? null;
 
   return (
     <>
@@ -92,6 +96,17 @@ export default async function CategoryPage({ params }: Props) {
                 <Phone className="h-5 w-5" /> {clinic.phoneDisplay}
               </a>
             </div>
+            {quick && (
+              <div className="mt-6 max-w-xl">
+                <QuickSlots
+                  service={quick.slug}
+                  serviceName={locale === "sr" ? quick.nameSr : quick.nameEn}
+                  bookHref={bookHref}
+                  locale={locale}
+                  labels={{ title: t.common.nextSlots, all: t.common.allSlots }}
+                />
+              </div>
+            )}
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-brand-50 shadow-lift">
             <Photo
@@ -143,9 +158,15 @@ export default async function CategoryPage({ params }: Props) {
                         </span>
                         {p.eur && <span className="block text-xs text-slate-500">{p.eur}</span>}
                       </span>
-                      <Link href={`${bookHref}?usluga=${s.slug}`} className="btn btn-outline btn-sm">
-                        {t.servicesPage.book}
-                      </Link>
+                      {isPhoneOnly(s.slug) ? (
+                        <a href={telLink} className="btn btn-outline btn-sm">
+                          <Phone className="h-4 w-4" /> {t.nav.call}
+                        </a>
+                      ) : (
+                        <Link href={`${bookHref}?usluga=${s.slug}`} className="btn btn-outline btn-sm">
+                          {t.servicesPage.book}
+                        </Link>
+                      )}
                     </div>
                   </li>
                 );

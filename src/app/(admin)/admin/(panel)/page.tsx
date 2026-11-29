@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Globe, Plus } from "lucide-react";
+import { ArrowRight, CalendarDays, CircleCheck, Globe, MessageCircle, Phone, PhoneIncoming, Plus, Star } from "lucide-react";
+import { ReviewRequestButton } from "@/components/admin/ReviewRequestButton";
+import { SubmitButton } from "@/components/admin/SubmitButton";
 import { SegmentBar } from "@/components/admin/charts";
 import { Empty, PageHeader, Panel, rsd, STATUS_META, StatTile, StatusBadge } from "@/components/admin/ui";
-import { setStatusAction } from "@/lib/admin-actions";
-import { dashboardData } from "@/lib/admin-data";
+import { markCallbackDoneAction, setStatusAction } from "@/lib/admin-actions";
+import { dashboardData, openCallbacks, reviewAskList } from "@/lib/admin-data";
+import { reviewRequestWaHref } from "@/lib/review-request";
 import { requireSession } from "@/lib/auth";
 import { fmtNumber } from "@/lib/format";
-import { displayPhone } from "@/lib/phone";
+import { displayPhone, telHref, waNumber } from "@/lib/phone";
 import { doctorTitle } from "@/lib/site";
 import { fmtDateLong, fmtDateMedium, fmtMonthYear, minToTime, shiftMonth } from "@/lib/time";
 
@@ -15,7 +18,8 @@ export const metadata: Metadata = { title: "Pregled" };
 
 export default async function DashboardPage() {
   const s = await requireSession();
-  const d = await dashboardData(s);
+  const [d, callbacks, reviewAsk] = await Promise.all([dashboardData(s), openCallbacks(), reviewAskList(s)]);
+  const TOD: Record<string, string> = { morning: "pre podne", afternoon: "popodne", any: "bilo kad" };
   const ym = d.now.date.slice(0, 7);
   const vs = `vs isti period u ${fmtMonthYear(shiftMonth(ym, -1), "sr").replace(/ \d{4}\.$/, "")}`;
   const greeting = d.now.minutes < 12 * 60 ? "Dobro jutro" : d.now.minutes < 18 * 60 ? "Dobar dan" : "Dobro veče";
@@ -85,6 +89,11 @@ export default async function DashboardPage() {
                           {a.serviceName}
                           {s.role === "admin" && a.doctorName ? ` · ${doctorTitle(a.doctorName, "sr")}` : ""}
                         </span>
+                        {a.patientConfirmedAt && a.status === "confirmed" && (
+                          <span className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-green-700">
+                            <CircleCheck className="h-3.5 w-3.5" /> Potvrdio dolazak
+                          </span>
+                        )}
                       </span>
                     </Link>
                     <div className="flex items-center gap-2 pl-[4.5rem] sm:pl-0">
@@ -113,6 +122,38 @@ export default async function DashboardPage() {
         </Panel>
 
         <div className="grid content-start gap-6">
+          {callbacks.length > 0 && (
+            <Panel title={`Pozovite pacijenta (${callbacks.length})`} bodyClass="p-0">
+              <p className="px-5 pt-4 text-sm text-slate-500">Zahtevi „Pozovite me“ sa sajta. Posle razgovora označite „Pozvan“.</p>
+              <ul className="mt-2 divide-y divide-slate-100">
+                {callbacks.map((c) => (
+                  <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2 font-bold text-ink">
+                        <PhoneIncoming className="h-4 w-4 text-brand-600" /> {c.fullName}
+                      </span>
+                      <span className="block text-sm text-slate-500">
+                        {displayPhone(c.phone)} · zvati {TOD[c.timeOfDay] ?? "bilo kad"}
+                        {c.note ? ` · ${c.note}` : ""}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <a href={telHref(c.phone)} className="btn btn-sm btn-outline" aria-label={`Pozovi ${c.fullName}`}>
+                        <Phone className="h-4 w-4" />
+                      </a>
+                      <a href={`https://wa.me/${waNumber(c.phone)}`} target="_blank" rel="noopener" className="btn btn-sm bg-[#25D366]/12 text-[#128C4B]" aria-label="WhatsApp">
+                        <MessageCircle className="h-4 w-4" />
+                      </a>
+                      <form action={markCallbackDoneAction}>
+                        <input type="hidden" name="id" value={c.id} />
+                        <SubmitButton className="btn btn-sm bg-green-50 text-green-800 ring-1 ring-green-200 hover:bg-green-100">Pozvan</SubmitButton>
+                      </form>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
           {d.unmarked.length > 0 && (
             <Panel title={`Prošli termini bez ishoda (${d.unmarked.length}${d.unmarked.length === 30 ? "+" : ""})`} bodyClass="p-0">
               <p className="px-5 pt-4 text-sm text-slate-500">
@@ -185,6 +226,33 @@ export default async function DashboardPage() {
             )}
           </Panel>
 
+          {reviewAsk.length > 0 && (
+            <Panel title={`Zamolite za Google recenziju (${reviewAsk.length})`} bodyClass="p-0">
+              <p className="px-5 pt-4 text-sm text-slate-500">
+                Pacijenti sa završenim terminom u poslednjih 14 dana. Molimo sve, bez biranja (pravila Google-a); isti pacijent najviše jednom godišnje.
+              </p>
+              <ul className="mt-2 divide-y divide-slate-100">
+                {reviewAsk.map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+                    <Link href={`/admin/termini/${a.id}`} className="min-w-0">
+                      <span className="flex items-center gap-2 font-bold text-ink">
+                        <Star className="h-4 w-4 text-amber-500" /> {a.patientName}
+                      </span>
+                      <span className="block truncate text-sm text-slate-500">
+                        {fmtDateMedium(a.date!, "sr")} · {a.serviceName}
+                      </span>
+                    </Link>
+                    <ReviewRequestButton
+                      appointmentId={a.id}
+                      href={reviewRequestWaHref({ patientName: a.patientName, patientPhone: a.patientPhone, guardianName: a.guardianName, locale: a.locale })}
+                      sentAt={a.reviewRequestSentAt}
+                      compact
+                    />
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
           <Panel title="Ovaj mesec: ishod termina">
             <SegmentBar parts={outcome} />
             <ul className="mt-4 grid gap-2 text-sm">

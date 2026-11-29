@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { clinic } from "@/content/clinic";
 import { fixEnglishSlug, toInternalPath } from "@/lib/i18n";
 import { siteUrl } from "@/lib/site";
 
@@ -21,6 +22,12 @@ export function proxy(request: NextRequest) {
   if (process.env.VERCEL_ENV === "production" && host.endsWith(".vercel.app") && host !== canonicalHost) {
     const url = new URL(request.nextUrl.pathname + request.nextUrl.search, siteUrl);
     return NextResponse.redirect(url, 308);
+  }
+
+  // Kratak link za Google recenziju (QR kartica na recepciji, WhatsApp molba): /recenzija → Google formular.
+  // Na našem domenu, da link ostane isti i ako Google promeni svoj.
+  if (pathname === "/recenzija" || pathname === "/en/review") {
+    return NextResponse.redirect(clinic.google.writeReviewUrl, 302);
   }
 
   if (pathname === "/sr" || pathname.startsWith("/sr/")) {

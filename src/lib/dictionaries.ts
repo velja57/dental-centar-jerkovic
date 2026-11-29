@@ -1,4 +1,4 @@
-import { emailEnabled } from "./features";
+import { emailEnabled, smsEnabled } from "./features";
 import type { Locale } from "./i18n";
 
 // Tekstovi koji obećavaju mejl ili podsetnik prikazuju se samo kada sajt zaista šalje mejlove (vidi features.ts).
@@ -23,6 +23,8 @@ const sr = {
     mainNav: "Glavna navigacija",
   },
   common: {
+    nextSlots: "Prvi slobodni termini",
+    allSlots: "Svi termini",
     bookOnline: "Zakaži online",
     breadcrumb: "Putanja",
     learnMore: "Saznaj više",
@@ -127,8 +129,8 @@ const sr = {
   },
   emergency: {
     title: "Boli vas zub?",
-    text: "Pozovite nas. Pacijente sa bolom trudimo se da primimo istog dana, a hitnu intervenciju možete zakazati i online.",
-    cta: "Zakaži hitnu intervenciju",
+    text: "Hitne slučajeve (jak bol, otok, povreda zuba) primamo isključivo telefonom. Pozovite nas i dogovorićemo najbrži mogući termin.",
+    cta: "Pozovite odmah",
   },
   abroad: {
     title: "Živite u inostranstvu?",
@@ -242,11 +244,13 @@ const sr = {
     childName: "Ime i prezime deteta",
     guardianName: "Ime i prezime roditelja",
     phone: "Broj telefona",
-    phoneHint: "Za slučaj da moramo da vas kontaktiramo.",
-    email: "E-mail",
+    phoneHint: smsEnabled ? "Na ovaj broj stiže potvrda i podsetnik dan pre termina." : "Za slučaj da moramo da vas kontaktiramo.",
+    email: "E-mail (nije obavezno)",
     emailHint: emailEnabled
-      ? "Na e-mail stiže potvrda i link za otkazivanje ili pomeranje termina."
-      : "Koristimo ga samo za komunikaciju o vašem terminu.",
+      ? "Ako ga upišete, na e-mail stiže i potvrda sa linkom za izmene termina."
+      : smsEnabled
+        ? "Nije obavezno: potvrdu i podsetnik šaljemo SMS porukom."
+        : "Koristimo ga samo za komunikaciju o vašem terminu.",
     note: "Napomena (nije obavezno)",
     notePlaceholder: "Npr. osetljivi zubi, strah od zubara, šta vas muči…",
     consent: "Saglasan/na sam da ordinacija obrađuje moje podatke radi zakazivanja i podsetnika, u skladu sa",
@@ -266,6 +270,29 @@ const sr = {
     doneRequestTitle: "Zahtev je poslat!",
     doneRequestText: "Javićemo vam se sa predlogom termina. Potvrda prijema zahteva je stigla na vaš e-mail.",
     doneRequestTextNoEmail: "Javićemo vam se sa predlogom termina.",
+    doneInstantTextSms: "Potvrdu sa linkom za izmene poslali smo vam SMS porukom, a dan pre termina stiže i podsetnik. Vidimo se!",
+    doneRequestTextSms: "Javićemo vam se sa predlogom termina. Potvrdu prijema zahteva poslali smo vam SMS porukom.",
+    notSureTitle: "Niste sigurni šta vam treba?",
+    notSureText: "Zakažite prvi pregled i konsultaciju: stomatolog pregleda zube i predloži dalje korake.",
+    remember: "Zapamti moje podatke na ovom uređaju (za sledeće zakazivanje)",
+    remembered: "Popunili smo podatke sa vašeg prošlog zakazivanja.",
+    forget: "Nisu moji, obriši",
+    emergencyTitle: "Hitno? Jak bol, otok ili povreda zuba",
+    emergencyText: "Hitne slučajeve primamo isključivo telefonom. Pozovite nas i dogovorićemo najbrži mogući termin.",
+    emergencyCall: "Pozovite",
+    callback: {
+      open: "Pozovite me",
+      title: "Više volite da vas mi pozovemo?",
+      text: "Ostavite ime i broj, a mi vas zovemo u radno vreme da zajedno izaberemo termin.",
+      name: "Ime i prezime",
+      phone: "Broj telefona",
+      when: "Kada da vas pozovemo?",
+      note: "Šta vam je potrebno? (nije obavezno)",
+      submit: "Pozovite me",
+      sent: "Hvala! Pozvaćemo vas u radno vreme.",
+      tooMany: "Već ste poslali zahtev za poziv. Javićemo vam se uskoro.",
+      close: "Zatvori",
+    },
     saveLinkTitle: "Sačuvajte link do svog termina",
     saveLinkInstant: "Preko njega termin pomerate ili otkazujete. Link je i u opisu termina kada ga dodate u kalendar.",
     saveLinkRequest: "Preko njega pratite status zahteva i vidite termin kada ga zakažemo.",
@@ -308,6 +335,11 @@ const sr = {
     cancelled: "Termin je otkazan. Hvala što ste nam javili na vreme.",
     rescheduled: "Termin je pomeren. Nova potvrda je poslata na e-mail.",
     rescheduledNoEmail: "Termin je pomeren. Nove detalje vidite ispod.",
+    rescheduledSms: "Termin je pomeren. Novu potvrdu smo vam poslali SMS porukom.",
+    attendTitle: "Dolazite?",
+    attendText: "Potvrdite dolazak jednim dodirom. Ako ne možete, pomerite termin da ga ponudimo nekom drugom.",
+    attendButton: "Potvrđujem dolazak",
+    attendDone: "Hvala! Dolazak je potvrđen. Vidimo se.",
     pickNew: "Izaberite novi termin",
     confirmNew: "Potvrdi novi termin",
     tooLate: "Do termina je ostalo manje od {h} sata. Za izmene nas pozovite:",
@@ -374,6 +406,8 @@ const en: Dict = {
     mainNav: "Main navigation",
   },
   common: {
+    nextSlots: "Next available times",
+    allSlots: "All times",
     bookOnline: "Book online",
     breadcrumb: "Breadcrumb",
     learnMore: "Learn more",
@@ -478,8 +512,8 @@ const en: Dict = {
   },
   emergency: {
     title: "Toothache?",
-    text: "Call us. We do our best to see patients in pain the same day, and you can also book an emergency visit online.",
-    cta: "Book an emergency visit",
+    text: "We only take urgent cases (severe pain, swelling, a dental injury) by phone. Call us and we'll arrange the earliest possible appointment.",
+    cta: "Call now",
   },
   abroad: {
     title: "Living abroad?",
@@ -592,11 +626,15 @@ const en: Dict = {
     childName: "Child's full name",
     guardianName: "Parent's full name",
     phone: "Phone number",
-    phoneHint: "In case we need to reach you. International numbers welcome (+44…, +49…).",
-    email: "E-mail",
+    phoneHint: smsEnabled
+      ? "Your confirmation and a reminder the day before are sent here. International numbers welcome (+44…, +49…)."
+      : "In case we need to reach you. International numbers welcome (+44…, +49…).",
+    email: "E-mail (optional)",
     emailHint: emailEnabled
-      ? "Your confirmation and a link to cancel or reschedule are sent here."
-      : "We only use it to contact you about your appointment.",
+      ? "If you enter it, we'll also e-mail your confirmation with a link to change the appointment."
+      : smsEnabled
+        ? "Optional: your confirmation and reminder are sent by text message."
+        : "We only use it to contact you about your appointment.",
     note: "Note (optional)",
     notePlaceholder: "E.g. sensitive teeth, dental anxiety, what's bothering you…",
     consent: "I agree that the clinic may process my data for booking and reminders, in line with the",
@@ -616,6 +654,29 @@ const en: Dict = {
     doneRequestTitle: "Request sent!",
     doneRequestText: "We'll get back to you with a proposed time. A confirmation of your request has been sent to your e-mail.",
     doneRequestTextNoEmail: "We'll get back to you with a proposed time.",
+    doneInstantTextSms: "We've texted you the confirmation with a link to change it, and you'll get a reminder the day before. See you soon!",
+    doneRequestTextSms: "We'll get back to you with a proposed time. We've texted you a confirmation of your request.",
+    notSureTitle: "Not sure what you need?",
+    notSureText: "Book a first check-up and consultation: the dentist examines your teeth and suggests next steps.",
+    remember: "Remember my details on this device (for next time)",
+    remembered: "We've filled in your details from your last booking.",
+    forget: "Not me, clear",
+    emergencyTitle: "Urgent? Severe pain, swelling or a dental injury",
+    emergencyText: "We only take urgent cases by phone. Call us and we'll arrange the earliest possible appointment.",
+    emergencyCall: "Call",
+    callback: {
+      open: "Call me back",
+      title: "Would you rather we call you?",
+      text: "Leave your name and number and we'll call you during working hours to choose a time together.",
+      name: "Full name",
+      phone: "Phone number",
+      when: "When should we call?",
+      note: "What do you need? (optional)",
+      submit: "Call me back",
+      sent: "Thank you! We'll call you during working hours.",
+      tooMany: "You've already asked us to call. We'll be in touch soon.",
+      close: "Close",
+    },
     saveLinkTitle: "Save the link to your appointment",
     saveLinkInstant: "Use it to reschedule or cancel. The link is also in the event details when you add it to your calendar.",
     saveLinkRequest: "Use it to check the status of your request and see your appointment once we've scheduled it.",
@@ -658,6 +719,11 @@ const en: Dict = {
     cancelled: "Your appointment has been cancelled. Thank you for letting us know in time.",
     rescheduled: "Your appointment has been moved. A new confirmation has been sent to your e-mail.",
     rescheduledNoEmail: "Your appointment has been moved. You can see the new details below.",
+    rescheduledSms: "Your appointment has been moved. We've texted you a new confirmation.",
+    attendTitle: "Coming?",
+    attendText: "Confirm with one tap. If you can't make it, please reschedule so we can offer the time to someone else.",
+    attendButton: "I'll be there",
+    attendDone: "Thank you! Your attendance is confirmed. See you soon.",
     pickNew: "Choose a new time",
     confirmNew: "Confirm new time",
     tooLate: "Less than {h} hours remain before your appointment. To make changes, please call:",

@@ -52,7 +52,7 @@ type Props = {
   services: WService[];
   categories: WCategory[];
   doctors: WDoctor[];
-  initial: { serviceId?: number; doctorId?: number; category?: string };
+  initial: { serviceId?: number; doctorId?: number; category?: string; slot?: { date: string; start: number } };
   clinic: { name: string; phone: string; telHref: string; address: string };
   privacyHref: string;
   appointmentBase: string;
@@ -71,6 +71,30 @@ type Form = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const REMEMBER_KEY = "dcj_patient";
+
+type Remembered = Pick<Form, "forChild" | "fullName" | "guardianName" | "phone" | "email">;
+
+function readRemembered(): Remembered | null {
+  try {
+    const raw = window.localStorage.getItem(REMEMBER_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as Partial<Remembered>;
+    if (typeof v.fullName !== "string" || typeof v.phone !== "string") return null;
+    return { forChild: !!v.forChild, fullName: v.fullName, guardianName: v.guardianName ?? "", phone: v.phone, email: v.email ?? "" };
+  } catch {
+    return null; // privatni prozor ili blokirano skladište: forma je prazna kao i obično
+  }
+}
+
+function writeRemembered(v: Remembered | null) {
+  try {
+    if (v) window.localStorage.setItem(REMEMBER_KEY, JSON.stringify(v));
+    else window.localStorage.removeItem(REMEMBER_KEY);
+  } catch {
+    // nije važno: sledeći put se podaci unose ponovo
+  }
+}
 
 export function BookingWizard(props: Props) {
   const { locale, t, common, services, categories, doctors, initial } = props;
@@ -83,13 +107,15 @@ export function BookingWizard(props: Props) {
   );
   const visibleCats = categories.filter((c) => visible.some((s) => s.category === c.key));
 
-  const [step, setStep] = useState(initial.serviceId ? 1 : 0);
+  // Termin izabran na početnoj ili na stranici usluge: odmah na unos podataka
+  const startWithSlot = !!(initial.serviceId && initial.slot && services.find((s) => s.id === initial.serviceId)?.mode === "instant");
+  const [step, setStep] = useState(startWithSlot ? 2 : initial.serviceId ? 1 : 0);
   const [serviceId, setServiceId] = useState<number | null>(initial.serviceId ?? null);
   const [category, setCategory] = useState(
     initial.category && visibleCats.some((c) => c.key === initial.category) ? initial.category : (visibleCats[0]?.key ?? ""),
   );
   const [doctorId, setDoctorId] = useState<number | null>(initial.doctorId ?? null);
-  const [slot, setSlot] = useState<{ date: string; start: number } | null>(null);
+  const [slot, setSlot] = useState<{ date: string; start: number } | null>(startWithSlot ? (initial.slot ?? null) : null);
   const [prefDates, setPrefDates] = useState<string[]>([]);
   const [tod, setTod] = useState<"morning" | "afternoon" | "any">("any");
   const [form, setForm] = useState<Form>({ forChild: false, fullName: "", guardianName: "", phone: "", email: "", note: "", consent: false, website: "" });
@@ -97,9 +123,23 @@ export function BookingWizard(props: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  const [result, setResult] = useState<{ token: string; status: "confirmed" | "pending"; doctorId: number | null; emailed: boolean } | null>(null);
+  const [result, setResult] = useState<{ token: string; status: "confirmed" | "pending"; doctorId: number | null; emailed: boolean; smsed: boolean } | null>(
+    null,
+  );
+  const [remember, setRemember] = useState(false);
+  const [rememberedShown, setRememberedShown] = useState(false);
+
+  // Podaci sa prošlog zakazivanja na ovom uređaju (samo ako je pacijent tada to izabrao)
+  useEffect(() => {
+    const saved = readRemembered();
+    if (!saved) return;
+    setForm((f) => ({ ...f, ...saved }));
+    setRemember(true);
+    setRememberedShown(true);
+  }, []);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
+  const firstVisit = services.find((s) => s.slug === "prvi-pregled") ?? null;
   const serviceDoctors = service ? doctors.filter((d) => service.doctorIds.includes(d.id)) : [];
   const chosenDoctor = doctors.find((d) => d.id === (result?.doctorId ?? doctorId)) ?? null;
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -192,7 +232,7 @@ export function BookingWizard(props: Props) {
     if (form.fullName.trim().length < 3) e.fullName = t.errors.name;
     if (form.forChild && form.guardianName.trim().length < 3) e.guardianName = t.errors.guardian;
     if (!normalizePhone(form.phone)) e.phone = t.errors.phone;
-    if (!EMAIL_RE.test(form.email.trim())) e.email = t.errors.email;
+    if (form.email.trim() && !EMAIL_RE.test(form.email.trim())) e.email = t.errors.email;
     if (!form.consent) e.consent = t.errors.consent;
     setErrors(e);
     // Na telefonu je polje sa greškom često iznad ekrana (dugme je na dnu), pa izgleda kao da se ništa
@@ -225,7 +265,10 @@ export function BookingWizard(props: Props) {
     }).catch(() => ({ ok: false as const, error: "generic" as const }));
     setSubmitting(false);
     if (res.ok) {
-      setResult({ token: res.token, status: res.status, doctorId: res.doctorId, emailed: res.emailed });
+      setResult({ token: res.token, status: res.status, doctorId: res.doctorId, emailed: res.emailed, smsed: res.smsed });
+      writeRemembered(
+        remember ? { forChild: form.forChild, fullName: form.fullName.trim(), guardianName: form.guardianName.trim(), phone: form.phone.trim(), email: form.email.trim() } : null,
+      );
       // Jednom po uspešnom zakazivanju; bez ličnih podataka i bez konkretne usluge (samo oblast).
       track("booking_completed", { mode: res.status === "confirmed" ? "instant" : "request", category: service.category });
       go(3);
@@ -317,10 +360,14 @@ export function BookingWizard(props: Props) {
           {confirmed
             ? result.emailed
               ? t.doneInstantText
-              : t.doneInstantTextNoEmail
+              : result.smsed
+                ? t.doneInstantTextSms
+                : t.doneInstantTextNoEmail
             : result.emailed
               ? t.doneRequestText
-              : t.doneRequestTextNoEmail}
+              : result.smsed
+                ? t.doneRequestTextSms
+                : t.doneRequestTextNoEmail}
         </p>
         <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-soft">
           <p className="text-lg font-extrabold text-ink">{service.name}</p>
@@ -360,7 +407,7 @@ export function BookingWizard(props: Props) {
             {t.manage}
           </Link>
         </div>
-        {!result.emailed && (
+        {!result.emailed && !result.smsed && (
           <SaveLink
             href={manageHref}
             title={t.saveLinkTitle}
@@ -429,6 +476,23 @@ export function BookingWizard(props: Props) {
                 <X className="h-3.5 w-3.5" />
               </button>
             </p>
+          )}
+
+          {!doctorFilter && firstVisit && (
+            <button
+              type="button"
+              onClick={() => chooseService(firstVisit)}
+              className="mt-5 flex w-full items-center gap-4 rounded-2xl border-2 border-dashed border-brand-200 bg-brand-50/60 p-4 text-left transition hover:border-brand-400 hover:bg-brand-50"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-brand-600 shadow-soft">
+                <Info className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-ink">{t.notSureTitle}</span>
+                <span className="mt-0.5 block text-sm text-slate-600">{t.notSureText}</span>
+              </span>
+              <span className="shrink-0 text-right text-sm font-bold whitespace-nowrap text-brand-700">{firstVisit.price}</span>
+            </button>
           )}
 
           {!doctorFilter && (
@@ -631,6 +695,23 @@ export function BookingWizard(props: Props) {
             </button>
             <h2 className="mt-3 text-2xl font-extrabold text-ink">{t.detailsTitle}</h2>
             <div className="mt-5 lg:hidden">{summary}</div>
+            {rememberedShown && (
+              <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-900">
+                <Check className="h-4 w-4 shrink-0" /> {t.remembered}
+                <button
+                  type="button"
+                  className="font-bold underline"
+                  onClick={() => {
+                    writeRemembered(null);
+                    setRemember(false);
+                    setRememberedShown(false);
+                    setForm((f) => ({ ...f, forChild: false, fullName: "", guardianName: "", phone: "", email: "" }));
+                  }}
+                >
+                  {t.forget}
+                </button>
+              </p>
+            )}
 
             <fieldset className="mt-6">
               <legend className="label">{t.forWhom}</legend>
@@ -722,6 +803,16 @@ export function BookingWizard(props: Props) {
             </div>
 
             <label className="mt-6 flex items-start gap-3 text-sm text-slate-600">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 accent-brand-600"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />
+              <span>{t.remember}</span>
+            </label>
+
+            <label className="mt-3 flex items-start gap-3 text-sm text-slate-600">
               <input
                 id="consent"
                 type="checkbox"

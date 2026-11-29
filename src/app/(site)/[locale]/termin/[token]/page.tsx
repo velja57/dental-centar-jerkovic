@@ -72,6 +72,13 @@ export default async function AppointmentPage({ params }: Props) {
     patientName: p.fullName,
     canChange: a.status === "confirmed" && !!a.date && a.startMin != null && minutesUntil(a.date, a.startMin) >= clinic.booking.cancelHours * 60,
     preferences,
+    canConfirm:
+      a.status === "confirmed" &&
+      !!a.date &&
+      a.startMin != null &&
+      minutesUntil(a.date, a.startMin) > 0 &&
+      minutesUntil(a.date, a.startMin) <= 3 * 24 * 60,
+    confirmed: !!a.patientConfirmedAt,
   };
 
   const b = t.booking;

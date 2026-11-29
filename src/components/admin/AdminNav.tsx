@@ -13,16 +13,17 @@ function PendingDot() {
     />
   );
 }
-import { CalendarDays, ChartColumn, ExternalLink, Inbox, LayoutDashboard, ListChecks, LogOut, Mail, Settings, Users } from "lucide-react";
+import { CalendarDays, ChartColumn, ExternalLink, Inbox, LayoutDashboard, ListChecks, LogOut, Mail, Settings, Star, Users } from "lucide-react";
 import { LogoMark } from "@/components/site/Logo";
 
 const items = [
-  { href: "/admin", label: "Pregled", icon: LayoutDashboard, exact: true },
+  { href: "/admin", label: "Pregled", icon: LayoutDashboard, exact: true, badge: "callbacks" as const },
   { href: "/admin/kalendar", label: "Kalendar", icon: CalendarDays },
   { href: "/admin/termini", label: "Termini", icon: ListChecks },
-  { href: "/admin/termini?filter=pending", label: "Zahtevi", icon: Inbox, badge: true },
+  { href: "/admin/termini?filter=pending", label: "Zahtevi", icon: Inbox, badge: "pending" as const },
   { href: "/admin/pacijenti", label: "Pacijenti", icon: Users },
   { href: "/admin/izvestaji", label: "Izveštaji", icon: ChartColumn },
+  { href: "/admin/recenzije", label: "Recenzije", icon: Star },
   { href: "/admin/poruke", label: "Poruke", icon: Mail },
   { href: "/admin/podesavanja", label: "Podešavanja", icon: Settings },
 ];
@@ -30,10 +31,12 @@ const items = [
 export function AdminNav({
   user,
   pendingCount,
+  callbackCount,
   logout,
 }: {
   user: { name: string; role: string; color: string; initials: string };
   pendingCount: number;
+  callbackCount: number;
   logout: () => Promise<void>;
 }) {
   const pathname = usePathname();
@@ -57,9 +60,12 @@ export function AdminNav({
       >
         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
         <span>{it.label}</span>
-        {it.badge && pendingCount > 0 ? (
-          <span className={`ml-auto rounded-full px-2 py-0.5 text-xs font-bold ${active ? "bg-white text-brand-700" : "bg-orange-100 text-orange-800"}`}>
-            {pendingCount}
+        {it.badge && (it.badge === "pending" ? pendingCount : callbackCount) > 0 ? (
+          <span
+            className={`ml-auto rounded-full px-2 py-0.5 text-xs font-bold ${active ? "bg-white text-brand-700" : "bg-orange-100 text-orange-800"}`}
+            title={it.badge === "callbacks" ? "Zahtevi za poziv" : undefined}
+          >
+            {it.badge === "pending" ? pendingCount : callbackCount}
           </span>
         ) : (
           <PendingDot />
@@ -71,7 +77,7 @@ export function AdminNav({
   return (
     <>
       {/* Desktop */}
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-slate-200 bg-white p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-slate-200 bg-white p-4 lg:flex print:hidden">
         <Link href="/admin" className="flex items-center gap-2.5 px-2 py-1">
           <LogoMark className="h-9 w-9" />
           <span className="leading-tight">
@@ -102,7 +108,7 @@ export function AdminNav({
       </aside>
 
       {/* Telefon / tablet */}
-      <div className="sticky top-0 z-30 border-b border-slate-200 bg-white lg:hidden">
+      <div className="sticky top-0 z-30 border-b border-slate-200 bg-white lg:hidden print:hidden">
         <div className="flex items-center justify-between px-4 py-2.5">
           <Link href="/admin" className="flex items-center gap-2">
             <LogoMark className="h-8 w-8" />

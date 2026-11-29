@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3100",
-    "build": "next build",
+    "build": "node scripts/migrate.mjs && next build",
     "start": "next start -p 3100",
     "typecheck": "tsc --noEmit",
     "db:push": "drizzle-kit push",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
     "db:seed": "tsx src/db/seed.ts",
     "db:reset": "tsx src/db/seed.ts --reset",
     "db:studio": "drizzle-kit studio",
-    "setup": "npm run db:push && npm run db:seed",
+    "setup": "npm run db:push && npm run db:migrate && npm run db:seed",
     "objava": "node scripts/objava.mjs"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "drizzle-orm": "0.45.4",
     "lucide-react": "1.74.0",
     "next": "16.4.6",
+    "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
@@ -28,6 +30,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^24",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",

@@ -5,7 +5,7 @@ import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { appointments, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
+import { appointments, callbackRequests, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
 import { BLOCKING_STATUSES, chairsFree } from "@/lib/availability";
 import { endSession, requireAdmin, requireSession, startSession, type Session } from "@/lib/auth";
 import { clearFailedLogins, clientIp, isLoginBlocked, recordFailedLogin } from "@/lib/login-guard";
@@ -545,4 +545,23 @@ export async function runDailyJobsAction(_prev: FormState, _fd: FormData): Promi
   const r = await runDailyJobs();
   revalidateAdmin();
   return { ok: true, message: `Poslato: ${r.reminders} podsetnika, ${r.reviewRequests} molbi za recenziju, ${r.recalls} poziva na kontrolu.` };
+}
+
+// ——— Recenzije i povratni pozivi ———
+
+/** Molba za Google recenziju poslata ručno (WhatsApp/Viber iz admina): pamtimo da je ne ponavljamo 12 meseci. */
+export async function markReviewRequestAction(appointmentId: number) {
+  const s = await requireSession();
+  const [a] = await db.select().from(appointments).where(eq(appointments.id, Number(appointmentId)));
+  if (!a || !canEdit(s, a.doctorId)) return;
+  await db.update(appointments).set({ reviewRequestSentAt: nowIso() }).where(eq(appointments.id, a.id));
+  revalidateAdmin();
+}
+
+export async function markCallbackDoneAction(fd: FormData) {
+  const s = await requireSession();
+  const id = num(fd, "id");
+  if (!Number.isInteger(id)) return;
+  await db.update(callbackRequests).set({ status: "done", handledBy: s.id, handledAt: nowIso() }).where(eq(callbackRequests.id, id));
+  revalidateAdmin();
 }

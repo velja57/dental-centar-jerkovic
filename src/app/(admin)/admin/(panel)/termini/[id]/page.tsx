@@ -14,7 +14,11 @@ import {
   setStatusAction,
   updateInternalNoteAction,
 } from "@/lib/admin-actions";
-import { allDoctors, allServices, appointmentDetail } from "@/lib/admin-data";
+import { ReviewRequestButton } from "@/components/admin/ReviewRequestButton";
+import { allDoctors, allServices, appointmentDetail, lastReviewRequest } from "@/lib/admin-data";
+import { href } from "@/lib/i18n";
+import { reviewRequestWaHref } from "@/lib/review-request";
+import { absoluteUrl } from "@/lib/site";
 import { requireSession } from "@/lib/auth";
 import { displayPhone, telHref, waNumber } from "@/lib/phone";
 import { doctorTitle } from "@/lib/site";
@@ -32,6 +36,8 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
   const [data, docs, svcs] = await Promise.all([appointmentDetail(id), allDoctors(), allServices()]);
   if (!data) notFound();
   const { appt: a, treatments, payments, balance } = data;
+  const lastAsk = a.status === "completed" ? await lastReviewRequest(a.patientId) : null;
+  const manageUrl = absoluteUrl(href(a.locale === "en" ? "en" : "sr", "appointment", a.token));
   const now = nowInClinic();
   const canEdit = s.role === "admin" || a.doctorId === null || a.doctorId === s.id;
   const scheduled = a.date != null && a.startMin != null;
@@ -51,8 +57,9 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
     }
   }
 
+  // Link do termina u podsetniku: pacijent jednim dodirom potvrđuje dolazak ili pomera termin
   const reminder = scheduled
-    ? `Poštovani, podsećamo vas na termin u ordinaciji ${clinic.name}: ${fmtDateLong(a.date!, "sr")} u ${minToTime(a.startMin!)} (${a.serviceName}). Adresa: ${clinic.address.street}, ${clinic.address.city}. Za izmene pozovite ${clinic.phoneDisplay}.`
+    ? `Poštovani, podsećamo vas na termin u ordinaciji ${clinic.name}: ${fmtDateLong(a.date!, "sr")} u ${minToTime(a.startMin!)} (${a.serviceName}). Adresa: ${clinic.address.street}, ${clinic.address.city}.\n\nPotvrdite dolazak ili pomerite termin ovde: ${manageUrl}\n\nZa pitanja pozovite ${clinic.phoneDisplay}.`
     : `Poštovani, javljamo se povodom vašeg zahteva za termin (${a.serviceName}) u ordinaciji ${clinic.name}.`;
   const waHref = `https://wa.me/${waNumber(a.patientPhone)}?text=${encodeURIComponent(reminder)}`;
   const viberHref = `viber://chat?number=${encodeURIComponent(`+${waNumber(a.patientPhone)}`)}`;
@@ -73,6 +80,11 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
         subtitle={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StatusBadge status={a.status} />
+            {a.patientConfirmedAt && a.status === "confirmed" && (
+              <span className="badge bg-green-50 text-green-800 ring-1 ring-green-200 ring-inset">
+                <CircleCheck className="h-3.5 w-3.5" /> Pacijent potvrdio dolazak
+              </span>
+            )}
             <span>{a.serviceName}</span>
             {scheduled && (
               <span className="font-semibold text-ink">
@@ -149,8 +161,28 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
                 </a>
               )}
             </div>
-            <p className="mt-2 text-xs text-slate-500">WhatsApp podsetnik otvara poruku sa već upisanim tekstom; samo kliknete „Pošalji“.</p>
+            <p className="mt-2 text-xs text-slate-500">
+              WhatsApp podsetnik otvara poruku sa već upisanim tekstom i linkom preko kog pacijent potvrđuje dolazak ili pomera termin; samo kliknete „Pošalji“.
+            </p>
           </Panel>
+
+          {a.status === "completed" && (
+            <Panel title="Google recenzija">
+              <p className="text-sm text-slate-600">
+                Recenzije najviše utiču na poziciju ordinacije u Google mapama. Pošaljite molbu dok je poseta sveža (isti tekst svima, bez nagrada).
+              </p>
+              {lastAsk && (
+                <p className="mt-2 text-sm font-semibold text-amber-800">Pacijent je već zamoljen {fmtStamp(lastAsk)}. Ponovo tek posle 12 meseci.</p>
+              )}
+              <div className="mt-3">
+                <ReviewRequestButton
+                  appointmentId={a.id}
+                  href={reviewRequestWaHref({ patientName: a.patientName, patientPhone: a.patientPhone, guardianName: a.guardianName, locale: a.locale })}
+                  sentAt={a.reviewRequestSentAt}
+                />
+              </div>
+            </Panel>
+          )}
 
           {canEdit && (a.status === "pending" || a.status === "confirmed") && (
             <Panel title={a.status === "pending" ? "Zakaži termin za ovaj zahtev" : "Pomeri termin"}>

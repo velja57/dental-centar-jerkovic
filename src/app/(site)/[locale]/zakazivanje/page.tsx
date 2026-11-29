@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { BellRing, CalendarCheck, CalendarClock, ShieldCheck } from "lucide-react";
 import { BookingWizard, type WCategory, type WDoctor, type WService } from "@/components/booking/BookingWizard";
+import { ContactOptions } from "@/components/booking/CallbackRequest";
 import { isCategoryKey } from "@/content/category-slugs";
-import { clinic, telLink } from "@/content/clinic";
+import { clinic, isPhoneOnly, telLink } from "@/content/clinic";
 import { categories } from "@/content/services";
 import { teamContent } from "@/content/team";
 import { parseSlugs } from "@/lib/availability";
@@ -12,10 +13,11 @@ import { initials, priceParts, priceText } from "@/lib/format";
 import { alternates, href, type Locale } from "@/lib/i18n";
 import { getActiveDoctors, getActiveServices } from "@/lib/public-data";
 import { doctorTitle } from "@/lib/site";
+import { isValidDate, isValidTime, timeToMin } from "@/lib/time";
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ usluga?: string; doktor?: string; kategorija?: string }>;
+  searchParams: Promise<{ usluga?: string; doktor?: string; kategorija?: string; termin?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -32,7 +34,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
   const idBySlug = new Map(docs.map((d) => [d.slug, d.id]));
 
-  const services: WService[] = svcs.map((s) => ({
+  const services: WService[] = svcs.filter((s) => !isPhoneOnly(s.slug)).map((s) => ({
     id: s.id,
     slug: s.slug,
     category: s.category,
@@ -60,6 +62,9 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   const initService = services.find((s) => s.slug === sp.usluga);
   const initDoctor = doctors.find((d) => d.slug === sp.doktor);
+  // ?termin=2026-12-04T10:30 — termin izabran na početnoj ili na stranici usluge (proverava se ponovo pri slanju)
+  const [slotDate, slotTime] = (sp.termin ?? "").split("T");
+  const initSlot = initService && isValidDate(slotDate) && isValidTime(slotTime) ? { date: slotDate, start: timeToMin(slotTime) } : undefined;
   const perks = [
     { icon: CalendarCheck, text: t.hero.trust[3] },
     { icon: ShieldCheck, text: t.hero.trust[0] },
@@ -94,11 +99,21 @@ export default async function BookingPage({ params, searchParams }: Props) {
               serviceId: initService?.id,
               doctorId: initDoctor?.id,
               category: isCategoryKey(sp.kategorija) ? sp.kategorija : initService?.category,
+              slot: initSlot,
             }}
             clinic={{ name: clinic.name, phone: clinic.phoneDisplay, telHref: telLink, address: `${clinic.address.street}, ${clinic.address.city}` }}
             privacyHref={href(locale, "privacy")}
             appointmentBase={href(locale, "appointment")}
             cancelHours={clinic.booking.cancelHours}
+          />
+        </div>
+        <div className="mt-6">
+          <ContactOptions
+            locale={locale}
+            labels={t.booking.callback}
+            emergency={{ title: t.booking.emergencyTitle, text: t.booking.emergencyText, call: t.booking.emergencyCall }}
+            phone={clinic.phoneDisplay}
+            telHref={telLink}
           />
         </div>
       </div>

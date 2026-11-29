@@ -19,7 +19,7 @@ const content = {
       },
       {
         h: "Koje podatke prikupljamo",
-        p: "Ime i prezime (i ime roditelja ako zakazujete za dete), broj telefona, e-mail adresu, izabranu uslugu i termin, kao i napomenu koju sami unesete.",
+        p: "Ime i prezime (i ime roditelja ako zakazujete za dete), broj telefona, e-mail adresu (ako je unesete), izabranu uslugu i termin, kao i napomenu koju sami unesete. Kada tražite da vas pozovemo („Pozovite me“), čuvamo ime, broj i kada vam odgovara poziv.",
       },
       {
         h: "Svrha obrade",
@@ -35,7 +35,7 @@ const content = {
       },
       {
         h: "Kome se podaci dostavljaju",
-        p: "Pristup imaju samo zaposleni u ordinaciji. Tehnički pružaoci usluga (hosting sajta i slanje e-mailova) obrađuju podatke samo u naše ime i uz odgovarajuću zaštitu.",
+        p: "Pristup imaju samo zaposleni u ordinaciji. Tehnički pružaoci usluga (hosting sajta, slanje e-mailova i SMS poruka) obrađuju podatke samo u naše ime i uz odgovarajuću zaštitu.",
       },
       {
         h: "Vaša prava",
@@ -47,7 +47,7 @@ const content = {
       },
       {
         h: "Kolačići",
-        p: "Sajt ne koristi kolačiće za praćenje ili oglašavanje. Mapa sa Google Maps učitava se samo kada kliknete na nju.",
+        p: "Sajt ne koristi kolačiće za praćenje ili oglašavanje. Mapa sa Google Maps učitava se samo kada kliknete na nju. Ako pri zakazivanju izaberete „Zapamti moje podatke“, ime i telefon se čuvaju samo u vašem pregledaču na tom uređaju (ne šalju se nikome) i brišete ih jednim klikom.",
       },
     ],
   },
@@ -61,7 +61,7 @@ const content = {
       },
       {
         h: "What we collect",
-        p: "Your full name (and a parent's name when booking for a child), phone number, e-mail address, the chosen service and time, and any note you enter.",
+        p: "Your full name (and a parent's name when booking for a child), phone number, e-mail address (if you enter one), the chosen service and time, and any note you enter. When you ask us to call you back, we keep your name, number and preferred time.",
       },
       {
         h: "Why we use it",
@@ -77,7 +77,7 @@ const content = {
       },
       {
         h: "Who can access it",
-        p: "Only clinic staff. Technical providers (website hosting and e-mail delivery) process data solely on our behalf with appropriate safeguards.",
+        p: "Only clinic staff. Technical providers (website hosting, e-mail and text-message delivery) process data solely on our behalf with appropriate safeguards.",
       },
       {
         h: "Your rights",
@@ -89,7 +89,7 @@ const content = {
       },
       {
         h: "Cookies",
-        p: "The website does not use tracking or advertising cookies. The Google Maps map loads only when you click on it.",
+        p: "The website does not use tracking or advertising cookies. The Google Maps map loads only when you click on it. If you choose “Remember my details” when booking, your name and phone number are stored only in your browser on that device (never sent anywhere) and can be cleared with one click.",
       },
     ],
   },

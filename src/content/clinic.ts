@@ -49,6 +49,8 @@ export const clinic = {
     // Državni i verski neradni dani (Nova godina, Božić, Sretenje, Vaskrs, 1. maj, Dan primirja) zatvoreni su
     // za online zakazivanje (src/lib/holidays.ts). Staviti false ako ordinacija radi za praznike.
     closedOnHolidays: true,
+    // Usluge koje se NE zakazuju online, samo telefonom (hitni slučajevi): na sajtu umesto „Zakaži“ stoji „Pozovite“.
+    phoneOnlyServices: ["hitna-intervencija"] as readonly string[],
   },
   eurRate: 117.2, // okvirni kurs za prikaz cena u evrima (engleska verzija)
   social: {
@@ -66,3 +68,8 @@ export const telLink = `tel:${clinic.phoneE164}`;
 // destination_place_id vodi navigaciju tačno do Google profila ordinacije (a ne do prve adrese koju Mape pogode)
 export const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(clinic.mapsQuery)}&destination_place_id=${clinic.google.placeId}`;
 export const mapsEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(clinic.mapsQuery)}&output=embed`;
+
+/** Usluga se zakazuje samo telefonom (hitni slučajevi), ne online. */
+export function isPhoneOnly(slug: string) {
+  return clinic.booking.phoneOnlyServices.includes(slug);
+}

@@ -209,3 +209,26 @@ export async function getNextAvailable(serviceSlug: string) {
   }
   return null;
 }
+
+/**
+ * Prvi slobodni termini za uslugu, po jedan po danu (npr. „Danas 15:30 · Sutra 11:00 · pet 09:00“),
+ * za brzo zakazivanje sa početne i sa stranica usluga: dodir vodi pravo na unos podataka.
+ */
+export async function getNextSlots(serviceSlug: string, count = 3) {
+  const [svc] = await db
+    .select({ id: services.id, mode: services.bookingMode })
+    .from(services)
+    .where(and(eq(services.slug, serviceSlug), eq(services.active, true)));
+  if (!svc || svc.mode !== "instant") return null;
+  const now = nowInClinic();
+  const slots: { date: string; start: number }[] = [];
+  for (let i = 0; i < 3 && slots.length < count; i++) {
+    const res = await getAvailability({ serviceId: svc.id, from: addDays(now.date, i * 14), days: 14 });
+    if (!res) return null;
+    for (const day of res.days) {
+      if (day.slots.length) slots.push({ date: day.date, start: day.slots[0].start });
+      if (slots.length >= count) break;
+    }
+  }
+  return { slots, today: now.date };
+}

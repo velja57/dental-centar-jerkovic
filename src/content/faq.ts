@@ -58,7 +58,7 @@ export const generalFaq = {
     },
     {
       q: "Da li primate hitne slučajeve?",
-      a: `Da. Pozovite nas na ${clinic.phoneDisplay} ili zakažite hitnu intervenciju online. Pacijente sa bolom trudimo se da primimo istog dana.`,
+      a: `Da, ali isključivo telefonom: pozovite nas na ${clinic.phoneDisplay} i dogovorićemo najbrži mogući termin. Hitne intervencije se ne zakazuju online.`,
     },
     {
       q: "Kakvo je radno vreme ordinacije?",
@@ -92,7 +92,7 @@ export const generalFaq = {
     },
     {
       q: "Do you take emergencies?",
-      a: `Yes. Call us on ${clinic.phoneE164} or book an emergency visit online. We do our best to see patients in pain the same day.`,
+      a: `Yes, but by phone only: call us on ${clinic.phoneE164} and we'll arrange the earliest possible appointment. Emergency visits can't be booked online.`,
     },
     {
       q: "What are your opening hours?",

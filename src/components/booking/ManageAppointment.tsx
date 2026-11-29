@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CalendarCheck, CalendarPlus, Clock, Download, LoaderCircle, MapPin, Phone, UserRound } from "lucide-react";
-import { cancelBooking, rescheduleBooking } from "@/lib/booking-actions";
+import { CalendarCheck, CalendarPlus, CircleCheck, Clock, Download, LoaderCircle, MapPin, Phone, UserRound } from "lucide-react";
+import { cancelBooking, confirmAttendance, rescheduleBooking } from "@/lib/booking-actions";
 import { googleCalendarUrl } from "@/lib/calendar-links";
 import type { Dict } from "@/lib/dictionaries";
 import { clinicToUtc, fmtDateLong, minToTime, type Loc } from "@/lib/time";
@@ -24,6 +24,9 @@ export type ManageData = {
   patientName: string;
   canChange: boolean;
   preferences: string | null;
+  /** Termin je za najviše 3 dana i pacijent još nije potvrdio dolazak */
+  canConfirm: boolean;
+  confirmed: boolean;
 };
 
 const STATUS_STYLE: Record<string, string> = {
@@ -57,6 +60,7 @@ export function ManageAppointment({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [attending, setAttending] = useState(data.confirmed);
   const messageRef = useRef<HTMLParagraphElement>(null);
 
   // Poruka je iznad izbora termina, a pacijent je kod dugmeta ispod: na telefonu je dovodimo u vidno polje.
@@ -80,6 +84,16 @@ export function ManageAppointment({
     } else setMessage({ tone: "err", text: res.error === "too_late" ? t.errors.tooLate : t.errors.generic });
   }
 
+  async function doConfirm() {
+    setBusy(true);
+    const res = await confirmAttendance(data.token).catch(() => ({ ok: false as const, error: "generic" as const }));
+    setBusy(false);
+    if (res.ok) {
+      setAttending(true);
+      setMessage({ tone: "ok", text: t.attendDone });
+    } else setMessage({ tone: "err", text: t.errors.generic });
+  }
+
   async function doReschedule() {
     if (!newSlot) return;
     setBusy(true);
@@ -87,7 +101,8 @@ export function ManageAppointment({
     setBusy(false);
     if (res.ok) {
       // „Nova potvrda je poslata na e-mail“ samo ako je mejl zaista otišao
-      setMessage({ tone: "ok", text: res.emailed ? t.rescheduled : t.rescheduledNoEmail });
+      setMessage({ tone: "ok", text: res.emailed ? t.rescheduled : res.smsed ? t.rescheduledSms : t.rescheduledNoEmail });
+      setAttending(false); // novi termin: dolazak se potvrđuje ponovo
       setView("details");
       setNewSlot(null);
       router.refresh();
@@ -164,6 +179,21 @@ export function ManageAppointment({
             <a href={clinic.telHref} className="font-bold underline">
               {clinic.phone}
             </a>
+          </p>
+        )}
+
+        {view === "details" && data.status === "confirmed" && data.canConfirm && !attending && (
+          <div className="mb-5 rounded-2xl border border-brand-100 bg-brand-50/70 p-5">
+            <p className="font-extrabold text-ink">{t.attendTitle}</p>
+            <p className="mt-1 text-[15px] text-slate-600">{t.attendText}</p>
+            <button type="button" onClick={doConfirm} disabled={busy} className="btn btn-brand mt-4">
+              {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CircleCheck className="h-4 w-4" />} {t.attendButton}
+            </button>
+          </div>
+        )}
+        {view === "details" && data.status === "confirmed" && attending && !message && (
+          <p className="mb-5 flex items-center gap-2 rounded-2xl bg-brand-50 p-4 text-[15px] font-semibold text-brand-900">
+            <CircleCheck className="h-5 w-5" /> {t.attendDone}
           </p>
         )}
 

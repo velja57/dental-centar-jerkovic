@@ -4,12 +4,14 @@ import { randomBytes } from "node:crypto";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { appointments, doctors, patients, services } from "@/db/schema";
-import { clinic } from "@/content/clinic";
+import { appointments, callbackRequests, doctors, patients, services } from "@/db/schema";
+import { clinic, isPhoneOnly } from "@/content/clinic";
 import { chairsFree, doctorFreeIntervals, loadContext, parseSlugs, slotsFor, type Executor } from "@/lib/availability";
 import { notifyAppointment } from "@/lib/notifications";
 import { sameName } from "@/lib/names";
 import { normalizePhone } from "@/lib/phone";
+import { sendEmail } from "@/lib/email";
+import { sendSms } from "@/lib/sms";
 import { addDays, isValidDate, minutesUntil, nowInClinic } from "@/lib/time";
 
 const bookingSchema = z.object({
@@ -28,11 +30,13 @@ const bookingSchema = z.object({
   fullName: z.string().trim().min(3).max(100),
   guardianName: z.string().trim().max(100).default(""),
   phone: z.string().trim().min(6).max(30),
+  // E-mail nije obavezan: telefon je glavni kanal (potvrda i podsetnik idu SMS-om kad je uključen)
   email: z
     .string()
     .trim()
     .max(120)
-    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/),
+    .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))
+    .default(""),
   note: z.string().trim().max(1000).default(""),
   consent: z.literal(true),
   website: z.string().default(""), // zamka za botove (skriveno polje)
@@ -40,7 +44,7 @@ const bookingSchema = z.object({
 
 export type BookingInput = z.input<typeof bookingSchema>;
 export type BookingResult =
-  | { ok: true; token: string; status: "confirmed" | "pending"; doctorId: number | null; emailed: boolean }
+  | { ok: true; token: string; status: "confirmed" | "pending"; doctorId: number | null; emailed: boolean; smsed: boolean }
   | { ok: false; error: "validation" | "slot_taken" | "too_many" | "generic"; field?: string };
 
 async function findOrCreatePatient(
@@ -81,7 +85,7 @@ export async function createBooking(raw: BookingInput): Promise<BookingResult> {
       .select()
       .from(services)
       .where(and(eq(services.id, input.serviceId), eq(services.active, true)));
-    if (!svc) return { ok: false, error: "generic" };
+    if (!svc || isPhoneOnly(svc.slug)) return { ok: false, error: "generic" };
 
     const now = nowInClinic();
     const horizonEnd = addDays(now.date, clinic.booking.horizonDays);
@@ -156,7 +160,7 @@ export async function createBooking(raw: BookingInput): Promise<BookingResult> {
       });
       if (!result) return { ok: false, error: "slot_taken" };
       const sent = await notifyAppointment(result.id, "confirmed", { clinic: true });
-      return { ok: true, token, status: "confirmed", doctorId: result.doctorId, emailed: sent.patientEmailSent };
+      return { ok: true, token, status: "confirmed", doctorId: result.doctorId, emailed: sent.patientEmailSent, smsed: sent.patientSmsSent };
     }
 
     // Usluga na upit: čuvamo željene dane, ordinacija predlaže termin
@@ -183,7 +187,7 @@ export async function createBooking(raw: BookingInput): Promise<BookingResult> {
       return row.id;
     });
     const sent = await notifyAppointment(id, "request_received", { clinic: true });
-    return { ok: true, token, status: "pending", doctorId: input.doctorId, emailed: sent.patientEmailSent };
+    return { ok: true, token, status: "pending", doctorId: input.doctorId, emailed: sent.patientEmailSent, smsed: sent.patientSmsSent };
   } catch (e) {
     console.error("createBooking", e);
     return { ok: false, error: "generic" };
@@ -216,7 +220,7 @@ export async function rescheduleBooking(input: {
   date: string;
   start: number;
   doctorId?: number | null;
-}): Promise<{ ok: true; emailed: boolean } | { ok: false; error: "not_found" | "too_late" | "slot_taken" | "generic" }> {
+}): Promise<{ ok: true; emailed: boolean; smsed: boolean } | { ok: false; error: "not_found" | "too_late" | "slot_taken" | "generic" }> {
   try {
     const [a] = await db.select().from(appointments).where(eq(appointments.token, String(input.token)));
     if (!a) return { ok: false, error: "not_found" };
@@ -264,9 +268,68 @@ export async function rescheduleBooking(input: {
     });
     if (!ok) return { ok: false, error: "slot_taken" };
     const sent = await notifyAppointment(a.id, "rescheduled", { clinic: true });
-    return { ok: true, emailed: sent.patientEmailSent };
+    return { ok: true, emailed: sent.patientEmailSent, smsed: sent.patientSmsSent };
   } catch (e) {
     console.error("rescheduleBooking", e);
+    return { ok: false, error: "generic" };
+  }
+}
+
+/**
+ * „Potvrđujem dolazak“ sa stranice termina (link iz podsetnika). Dugme, a ne sam link: Viber i WhatsApp
+ * otvaraju linkove za pregled, pa bi se dolazak „potvrdio“ i bez pacijenta.
+ */
+export async function confirmAttendance(token: string): Promise<{ ok: true } | { ok: false; error: "not_found" | "generic" }> {
+  try {
+    const [a] = await db.select().from(appointments).where(eq(appointments.token, String(token)));
+    if (!a) return { ok: false, error: "not_found" };
+    if (a.status !== "confirmed" || !a.date || a.startMin == null || minutesUntil(a.date, a.startMin) < 0) return { ok: false, error: "generic" };
+    if (!a.patientConfirmedAt) {
+      const nowIso = new Date().toISOString();
+      await db.update(appointments).set({ patientConfirmedAt: nowIso, updatedAt: nowIso }).where(eq(appointments.id, a.id));
+    }
+    return { ok: true };
+  } catch (e) {
+    console.error("confirmAttendance", e);
+    return { ok: false, error: "generic" };
+  }
+}
+
+const callbackSchema = z.object({
+  locale: z.enum(["sr", "en"]),
+  fullName: z.string().trim().min(2).max(100),
+  phone: z.string().trim().min(6).max(30),
+  timeOfDay: z.enum(["morning", "afternoon", "any"]),
+  note: z.string().trim().max(500).default(""),
+  website: z.string().default(""), // zamka za botove
+});
+
+/** „Pozovite me“: za one koji ne žele sami da biraju termin. Stiže u admin (početna strana) i ordinaciji SMS/mejlom. */
+export async function requestCallback(raw: z.input<typeof callbackSchema>): Promise<{ ok: true } | { ok: false; error: "validation" | "too_many" | "generic"; field?: string }> {
+  const parsed = callbackSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "validation", field: String(parsed.error.issues[0]?.path[0] ?? "") };
+  const input = parsed.data;
+  if (input.website) return { ok: true }; // bot: tiho ignorišemo
+  const phone = normalizePhone(input.phone);
+  if (!phone) return { ok: false, error: "validation", field: "phone" };
+  try {
+    const [{ recent }] = await db
+      .select({ recent: sql<number>`count(*)` })
+      .from(callbackRequests)
+      .where(and(eq(callbackRequests.phone, phone), sql`${callbackRequests.createdAt} > datetime('now', '-1 day')`));
+    if (recent >= 3) return { ok: false, error: "too_many" };
+    await db.insert(callbackRequests).values({ fullName: input.fullName, phone, note: input.note || null, timeOfDay: input.timeOfDay, locale: input.locale });
+    const tod = { morning: "pre podne", afternoon: "popodne", any: "bilo kad" }[input.timeOfDay];
+    const text = `Pozovite me: ${input.fullName}, ${phone.replace(/^\+381/, "0")}, ${tod}${input.note ? `. ${input.note}` : ""}`;
+    await Promise.all([
+      process.env.CLINIC_NOTIFY_PHONE ? sendSms({ to: process.env.CLINIC_NOTIFY_PHONE, text: text.slice(0, 300), kind: "clinic_callback" }) : null,
+      process.env.CLINIC_NOTIFY_EMAIL
+        ? sendEmail({ to: process.env.CLINIC_NOTIFY_EMAIL, subject: `Zahtev za poziv: ${input.fullName}`, html: `<p>${text.replace(/</g, "&lt;")}</p>`, text, kind: "clinic_callback" })
+        : null,
+    ]);
+    return { ok: true };
+  } catch (e) {
+    console.error("requestCallback", e);
     return { ok: false, error: "generic" };
   }
 }

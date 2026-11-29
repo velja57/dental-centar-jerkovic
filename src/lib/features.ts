@@ -8,3 +8,10 @@
  * oznake jer sadržaj usluga (koji ovo koristi) učitava i skripta za punjenje baze (seed).
  */
 export const emailEnabled = Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+
+/**
+ * SMS poruke (potvrda, podsetnik dan pre termina sa „Potvrđujem dolazak“, obaveštenje ordinaciji o novoj
+ * rezervaciji): tek kada su na Vercelu podešeni INFOBIP_BASE_URL i INFOBIP_API_KEY (nalog kod Infobip-a,
+ * plaća se po poruci). Dok nisu, poruke se samo beleže u admin → Poruke i sajt ne obećava SMS.
+ */
+export const smsEnabled = Boolean(process.env.INFOBIP_BASE_URL && process.env.INFOBIP_API_KEY);

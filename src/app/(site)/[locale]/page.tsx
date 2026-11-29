@@ -21,13 +21,13 @@ import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
 import { MapFacade } from "@/components/site/MapFacade";
-import { NextSlot } from "@/components/site/NextSlot";
+import { NextSlotCard } from "@/components/site/NextSlot";
 import { Photo } from "@/components/site/Photo";
 import { DoctorAvatar, FaqList, SectionHeading, Stars } from "@/components/site/ui";
 import { clinic, mapsDirectionsUrl, mapsEmbedUrl, telLink, waLink } from "@/content/clinic";
 import { generalFaq } from "@/content/faq";
 import { images } from "@/content/images";
-import { reviews } from "@/content/reviews";
+import { getReviews } from "@/lib/google-reviews";
 import { categories, getCategory } from "@/content/services";
 import { teamContent } from "@/content/team";
 import { getNextAvailable } from "@/lib/availability";
@@ -56,10 +56,12 @@ const WHY_ICONS = [HeartHandshake, Users, Receipt, CreditCard, Clock, emailEnabl
 export default async function HomePage({ params }: Props) {
   const locale = (await params).locale as Locale;
   const t = getDict(locale);
-  const [svcs, docs, next] = await Promise.all([getActiveServices(), getActiveDoctors(), getNextAvailable("prvi-pregled")]);
+  const [svcs, docs, next, rv] = await Promise.all([getActiveServices(), getActiveDoctors(), getNextAvailable("prvi-pregled"), getReviews(locale)]);
 
   const bookHref = href(locale, "booking");
-  const rating = locale === "sr" ? String(clinic.google.rating).replace(".", ",") : String(clinic.google.rating);
+  // Ocena i broj recenzija sa Google-a (uživo kada je podešen ključ, inače poslednja ručna provera)
+  const ratingValue = Math.round(rv.rating * 10) / 10;
+  const rating = locale === "sr" ? String(ratingValue).replace(".", ",") : String(ratingValue);
   const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
   const popular = svcs.filter((s) => s.popular).slice(0, 7);
   const faq = generalFaq[locale];
@@ -117,26 +119,28 @@ export default async function HomePage({ params }: Props) {
             >
               <span className="text-3xl font-extrabold text-ink">{rating}</span>
               <span>
-                <Stars rating={clinic.google.rating} />
+                <Stars rating={ratingValue} />
                 <span className="mt-1 block text-xs font-semibold text-slate-500">{t.hero.ratingLabel}</span>
               </span>
             </a>
-            <Link
-              href={`${bookHref}?usluga=prvi-pregled`}
+            {/* Sa poznatim terminom kartica vodi pravo na unos podataka za taj termin */}
+            <NextSlotCard
+              initial={next}
+              locale={locale}
+              fallback={t.hero.seeSlots}
+              leadMinutes={clinic.booking.minLeadMinutes}
+              bookHref={bookHref}
+              service="prvi-pregled"
               className="absolute right-3 -bottom-7 left-3 flex items-center gap-4 rounded-2xl bg-white p-4 shadow-lift transition hover:-translate-y-0.5 sm:right-auto sm:-left-6 sm:w-[21rem]"
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-coral-50 text-coral-600">
-                <CalendarClock className="h-6 w-6" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-xs font-bold tracking-wide text-slate-500 uppercase">{t.hero.nextSlotLabel}</span>
-                <span className="block truncate text-base font-extrabold text-ink">
-                  <NextSlot initial={next} locale={locale} fallback={t.hero.seeSlots} leadMinutes={clinic.booking.minLeadMinutes} />
+              icon={
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-coral-50 text-coral-600">
+                  <CalendarClock className="h-6 w-6" />
                 </span>
-                <span className="block text-sm font-medium text-brand-700">{t.hero.nextSlotService}</span>
-              </span>
-              <ArrowRight className="ml-auto h-5 w-5 shrink-0 text-slate-400" />
-            </Link>
+              }
+              label={t.hero.nextSlotLabel}
+              note={t.hero.nextSlotService}
+              trailing={<ArrowRight className="ml-auto h-5 w-5 shrink-0 text-slate-400" />}
+            />
           </div>
         </div>
       </section>
@@ -318,14 +322,14 @@ export default async function HomePage({ params }: Props) {
           <SectionHeading
             eyebrow={t.reviewsSection.eyebrow}
             title={t.reviewsSection.title}
-            subtitle={fill(t.reviewsSection.subtitle, { rating, count: clinic.google.reviewCount })}
+            subtitle={fill(t.reviewsSection.subtitle, { rating, count: rv.count })}
           />
           <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {reviews.map((r) => (
+            {rv.items.slice(0, 3).map((r) => (
               <figure key={r.author} className="card relative flex flex-col p-7">
                 <Quote className="absolute top-6 right-6 h-8 w-8 text-brand-100" />
                 <Stars rating={r.rating} />
-                <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-slate-700">„{r.text[locale]}“</blockquote>
+                <blockquote className="mt-4 line-clamp-[9] flex-1 text-[15px] leading-relaxed text-slate-700">„{r.text}“</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3 border-t border-slate-100 pt-5">
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-sand-100 text-sm font-bold text-brand-800">
                     {r.author
@@ -334,8 +338,17 @@ export default async function HomePage({ params }: Props) {
                       .join("")}
                   </span>
                   <span>
-                    <span className="block font-bold text-ink">{r.author}</span>
-                    <span className="block text-xs font-semibold text-slate-500">{t.reviewsSection.source}</span>
+                    {r.authorUrl ? (
+                      <a href={r.authorUrl} target="_blank" rel="noopener nofollow" className="block font-bold text-ink hover:text-brand-700">
+                        {r.author}
+                      </a>
+                    ) : (
+                      <span className="block font-bold text-ink">{r.author}</span>
+                    )}
+                    <span className="block text-xs font-semibold text-slate-500">
+                      {t.reviewsSection.source}
+                      {r.when ? ` · ${r.when}` : ""}
+                    </span>
                   </span>
                 </figcaption>
               </figure>
@@ -408,11 +421,8 @@ export default async function HomePage({ params }: Props) {
             <p className="mt-3 text-[15px] leading-relaxed text-slate-700">{t.emergency.text}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <a href={telLink} className="btn btn-primary">
-                <Phone className="h-4 w-4" /> {clinic.phoneDisplay}
+                <Phone className="h-4 w-4" /> {t.emergency.cta}: {clinic.phoneDisplay}
               </a>
-              <Link href={`${bookHref}?usluga=hitna-intervencija`} className="btn btn-outline">
-                {t.emergency.cta}
-              </Link>
             </div>
           </div>
           <div className="relative overflow-hidden rounded-3xl bg-brand-50 p-8 sm:p-10">

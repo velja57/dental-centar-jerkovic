@@ -79,6 +79,7 @@ export const appointments = sqliteTable(
     cancelledAt: text("cancelled_at"),
     reminderSentAt: text("reminder_sent_at"),
     reviewRequestSentAt: text("review_request_sent_at"),
+    patientConfirmedAt: text("patient_confirmed_at"), // pacijent potvrdio dolazak (link iz podsetnika)
     createdAt: createdAt(),
     updatedAt: text("updated_at"),
   },
@@ -185,6 +186,30 @@ export const loginAttempts = sqliteTable(
   },
   (t) => [index("login_attempts_ip_idx").on(t.ip, t.createdAt)],
 );
+
+// „Pozovite me“: zahtevi za povratni poziv sa sajta (za one koji ne žele da zakažu sami)
+export const callbackRequests = sqliteTable(
+  "callback_requests",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    fullName: text("full_name").notNull(),
+    phone: text("phone").notNull(),
+    note: text("note"),
+    timeOfDay: text("time_of_day").notNull().default("any"), // morning | afternoon | any
+    locale: text("locale").notNull().default("sr"),
+    status: text("status").notNull().default("new"), // new | done
+    handledBy: integer("handled_by"),
+    handledAt: text("handled_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("callback_requests_status_idx").on(t.status, t.createdAt)],
+);
+
+// Spisak urađenih izmena baze (scripts/migrate.mjs)
+export const schemaMigrations = sqliteTable("schema_migrations", {
+  id: text("id").primaryKey(),
+  appliedAt: text("applied_at").notNull().default(sql`(datetime('now'))`),
+});
 
 export type Doctor = typeof doctors.$inferSelect;
 export type Service = typeof services.$inferSelect;

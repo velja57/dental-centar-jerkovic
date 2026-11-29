@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CircleCheck, CreditCard } from "lucide-react";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { PageHero } from "@/components/site/ui";
+import { isPhoneOnly, telLink } from "@/content/clinic";
 import { categories } from "@/content/services";
 import { getDict } from "@/lib/dictionaries";
 import { priceParts } from "@/lib/format";
@@ -78,9 +79,15 @@ export default async function PricesPage({ params }: Props) {
                           return (
                             <tr key={s.id} className="hover:bg-brand-50/40">
                               <td className="px-5 py-3.5 sm:px-6">
-                                <Link href={`${bookHref}?usluga=${s.slug}`} className="font-semibold text-ink hover:text-brand-700">
-                                  {locale === "sr" ? s.nameSr : s.nameEn}
-                                </Link>
+                                {isPhoneOnly(s.slug) ? (
+                                  <a href={telLink} className="font-semibold text-ink hover:text-brand-700">
+                                    {locale === "sr" ? s.nameSr : s.nameEn}
+                                  </a>
+                                ) : (
+                                  <Link href={`${bookHref}?usluga=${s.slug}`} className="font-semibold text-ink hover:text-brand-700">
+                                    {locale === "sr" ? s.nameSr : s.nameEn}
+                                  </Link>
+                                )}
                                 <span className="block text-sm text-slate-500 sm:hidden">
                                   {s.durationMin} {t.common.min}
                                 </span>

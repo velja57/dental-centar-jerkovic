@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { appointments, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
+import { appointments, callbackRequests, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
 import type { Session } from "@/lib/auth";
 import { foldName } from "@/lib/names";
 import { addDays, monthRange, nowInClinic, shiftMonth } from "@/lib/time";
@@ -28,6 +28,8 @@ const apptFields = {
   internalNote: appointments.internalNote,
   preferences: appointments.preferences,
   createdAt: appointments.createdAt,
+  patientConfirmedAt: appointments.patientConfirmedAt,
+  reviewRequestSentAt: appointments.reviewRequestSentAt,
   doctorId: appointments.doctorId,
   patientId: patients.id,
   patientName: patients.fullName,
@@ -62,6 +64,47 @@ export function doctorScope(s: Session) {
 /** Zahtevi koje doktor vidi: svoji + oni bez izabranog doktora. */
 export function pendingScope(s: Session) {
   return s.role === "admin" ? undefined : or(isNull(appointments.doctorId), eq(appointments.doctorId, s.id));
+}
+
+/** „Pozovite me“ zahtevi koji čekaju poziv (vide ih svi u ordinaciji). */
+export async function callbackCount() {
+  const [{ n }] = await db.select({ n: sql<number>`count(*)` }).from(callbackRequests).where(eq(callbackRequests.status, "new"));
+  return n;
+}
+
+export async function openCallbacks() {
+  return db.select().from(callbackRequests).where(eq(callbackRequests.status, "new")).orderBy(asc(callbackRequests.createdAt)).limit(30);
+}
+
+/**
+ * Pacijenti koje treba zamoliti za Google recenziju: završen termin u poslednjih 14 dana, a nisu zamoljeni
+ * u poslednjih 12 meseci (pacijent na terapiji ne dobija molbu posle svake posete). Molimo SVE, bez biranja
+ * zadovoljnih (Google pravila zabranjuju „filtriranje“ recenzija).
+ */
+export async function reviewAskList(s: Session) {
+  const now = nowInClinic();
+  const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString();
+  const rows = await apptQuery(
+    and(
+      eq(appointments.status, "completed"),
+      gte(appointments.date, addDays(now.date, -14)),
+      doctorScope(s),
+      sql`not exists (select 1 from appointments b where b.patient_id = ${appointments.patientId} and b.review_request_sent_at >= ${yearAgo})`,
+    ),
+  )
+    .orderBy(desc(appointments.date), desc(appointments.startMin))
+    .limit(40);
+  const seen = new Set<number>();
+  return rows.filter((r) => (seen.has(r.patientId) ? false : (seen.add(r.patientId), true))).slice(0, 12);
+}
+
+/** Kada je pacijent poslednji put zamoljen za recenziju (bilo koji termin). */
+export async function lastReviewRequest(patientId: number) {
+  const [row] = await db
+    .select({ at: sql<string | null>`max(${appointments.reviewRequestSentAt})` })
+    .from(appointments)
+    .where(eq(appointments.patientId, patientId));
+  return row?.at ?? null;
 }
 
 export async function pendingCount(s: Session) {

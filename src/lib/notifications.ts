@@ -5,9 +5,10 @@ import { appointments, doctors, patients, services } from "@/db/schema";
 import { clinic } from "@/content/clinic";
 import { href } from "@/lib/i18n";
 import { absoluteUrl, doctorTitle } from "@/lib/site";
-import { fmtDateLong, minToTime, type Loc } from "@/lib/time";
+import { fmtDateLong, fmtDateMedium, minToTime, type Loc } from "@/lib/time";
 import { renderEmail, sendEmail } from "@/lib/email";
 import { displayPhone } from "@/lib/phone";
+import { sendSms } from "@/lib/sms";
 
 export type NotifyKind =
   | "confirmed"
@@ -180,6 +181,62 @@ function patientEmail(kind: NotifyKind, r: Full, loc: Loc) {
   }
 }
 
+/** Kratka SMS poruka pacijentu (bez kvačica se šalje automatski, vidi sms.ts). Link vodi na stranicu termina. */
+function patientSms(kind: NotifyKind, r: Full, loc: Loc): string | null {
+  const sr = loc === "sr";
+  const svc = sr ? r.s.nameSr : r.s.nameEn;
+  const when = r.a.date && r.a.startMin != null ? `${fmtDateMedium(r.a.date, loc)} ${sr ? "u" : "at"} ${minToTime(r.a.startMin)}` : "";
+  const manage = absoluteUrl(href(loc, "appointment", r.a.token));
+  const booking = absoluteUrl(href(loc, "booking"));
+  const name = clinic.name;
+  switch (kind) {
+    case "confirmed":
+      return sr ? `${name}: termin ${when}, ${svc}. Izmena ili otkazivanje: ${manage}` : `${name}: appointment ${when}, ${svc}. Change or cancel: ${manage}`;
+    case "request_confirmed":
+      return sr ? `${name}: zakazali smo vam termin ${when}, ${svc}. Detalji: ${manage}` : `${name}: your appointment is booked for ${when}, ${svc}. Details: ${manage}`;
+    case "request_received":
+      return sr
+        ? `${name}: primili smo zahtev (${svc}). Javicemo vam se sa predlogom termina. Tel ${clinic.phoneDisplay}`
+        : `${name}: we received your request (${svc}) and will get back to you with a time. Tel ${clinic.phoneE164}`;
+    case "rescheduled":
+      return sr ? `${name}: termin je pomeren na ${when}. Detalji: ${manage}` : `${name}: your appointment was moved to ${when}. Details: ${manage}`;
+    case "cancelled_clinic":
+      return sr
+        ? `${name}: termin ${when} je otkazan. Javicemo vam se za novi termin, a mozete i sami: ${booking}`
+        : `${name}: your appointment ${when} was cancelled. We'll contact you, or book here: ${booking}`;
+    case "cancelled_patient":
+      return sr ? `${name}: termin ${when} je otkazan. Novi termin: ${booking}` : `${name}: appointment ${when} cancelled. Book again: ${booking}`;
+    case "reminder":
+      return sr
+        ? `${name}: podsetnik, sutra u ${r.a.startMin != null ? minToTime(r.a.startMin) : ""} (${svc}). Potvrdite dolazak ili pomerite termin: ${manage}`
+        : `${name}: reminder, tomorrow at ${r.a.startMin != null ? minToTime(r.a.startMin) : ""} (${svc}). Confirm or reschedule: ${manage}`;
+    case "recall":
+      return sr
+        ? `${name}: proslo je 6 meseci od vase poslednje kontrole. Zakazite kontrolu: ${absoluteUrl(`${href(loc, "booking")}?usluga=kontrolni-pregled`)}`
+        : `${name}: it's been 6 months since your last check-up. Book here: ${absoluteUrl(`${href(loc, "booking")}?usluga=kontrolni-pregled`)}`;
+    default:
+      return null; // molba za recenziju ide ručno iz admina (WhatsApp/Viber), ne automatskim SMS-om
+  }
+}
+
+/** SMS ordinaciji (CLINIC_NOTIFY_PHONE): da recepcija odmah zna za novu rezervaciju, a ne tek kad otvori admin. */
+function clinicSms(kind: NotifyKind, r: Full): string | null {
+  const when = r.a.date && r.a.startMin != null ? `${fmtDateMedium(r.a.date, "sr")} ${minToTime(r.a.startMin)}` : "";
+  const admin = absoluteUrl(`/admin/termini/${r.a.id}`);
+  switch (kind) {
+    case "confirmed":
+      return `Nova online rezervacija: ${r.p.fullName}, ${when}, ${r.s.nameSr}. ${admin}`;
+    case "request_received":
+      return `Novi zahtev na upit: ${r.p.fullName}, ${r.s.nameSr}, tel ${displayPhone(r.p.phone)}. ${admin}`;
+    case "cancelled_patient":
+      return `Pacijent otkazao: ${r.p.fullName}, ${when}, ${r.s.nameSr}. ${admin}`;
+    case "rescheduled":
+      return `Pacijent pomerio termin: ${r.p.fullName}, novo ${when}. ${admin}`;
+    default:
+      return null;
+  }
+}
+
 function clinicEmail(kind: NotifyKind, r: Full) {
   const svc = r.s.nameSr;
   const when = r.a.date && r.a.startMin != null ? `${fmtDateLong(r.a.date, "sr")} u ${minToTime(r.a.startMin)}` : "termin nije određen";
@@ -221,23 +278,30 @@ export async function notifyAppointment(
   appointmentId: number,
   kind: NotifyKind,
   opts: { clinic?: boolean } = {},
-): Promise<{ patientEmailSent: boolean }> {
+): Promise<{ patientEmailSent: boolean; patientSmsSent: boolean }> {
   let patientEmailSent = false;
+  let patientSmsSent = false;
   try {
     const r = await loadFull(appointmentId);
-    if (!r) return { patientEmailSent };
+    if (!r) return { patientEmailSent, patientSmsSent };
     const loc: Loc = r.a.locale === "en" ? "en" : "sr";
     const mail = patientEmail(kind, r, loc);
-    if (r.p.email && mail) {
-      const status = await sendEmail({ to: r.p.email, subject: mail.subject, html: mail.html, text: mail.text, kind, appointmentId });
-      patientEmailSent = status === "sent";
-    }
-    if (opts.clinic && process.env.CLINIC_NOTIFY_EMAIL) {
-      const c = clinicEmail(kind, r);
-      if (c) await sendEmail({ to: process.env.CLINIC_NOTIFY_EMAIL, subject: c.subject, html: c.html, text: c.text, kind: `clinic_${kind}`, appointmentId });
-    }
+    const sms = patientSms(kind, r, loc);
+    const clinicMail = opts.clinic && process.env.CLINIC_NOTIFY_EMAIL ? clinicEmail(kind, r) : null;
+    const clinicText = opts.clinic && process.env.CLINIC_NOTIFY_PHONE ? clinicSms(kind, r) : null;
+    // Sve poruke paralelno: pacijent ne čeka redom mejl pa SMS pa obaveštenje ordinaciji
+    const [mailStatus, smsStatus] = await Promise.all([
+      r.p.email && mail ? sendEmail({ to: r.p.email, subject: mail.subject, html: mail.html, text: mail.text, kind, appointmentId }) : null,
+      sms ? sendSms({ to: r.p.phone, text: sms, kind, appointmentId }) : null,
+      clinicMail
+        ? sendEmail({ to: process.env.CLINIC_NOTIFY_EMAIL!, subject: clinicMail.subject, html: clinicMail.html, text: clinicMail.text, kind: `clinic_${kind}`, appointmentId })
+        : null,
+      clinicText ? sendSms({ to: process.env.CLINIC_NOTIFY_PHONE!, text: clinicText, kind: `clinic_${kind}`, appointmentId }) : null,
+    ]);
+    patientEmailSent = mailStatus === "sent";
+    patientSmsSent = smsStatus === "sent";
   } catch (e) {
     console.error("notifyAppointment", kind, e);
   }
-  return { patientEmailSent };
+  return { patientEmailSent, patientSmsSent };
 }
