@@ -25,7 +25,8 @@ export async function runDailyJobs() {
     await db.update(appointments).set({ reminderSentAt: iso }).where(eq(appointments.id, a.id));
   }
 
-  // 2) Molba za recenziju (termini završeni juče ili danas) — svim pacijentima, bez biranja „zadovoljnih“
+  // 2) Molba za recenziju (termin u poslednjih 7 dana označen kao završen; osoblje ga često označi tek
+  //    narednih dana) — svim pacijentima, bez biranja „zadovoljnih“
   //    (Google pravila), ali najviše jednom u 12 meseci po pacijentu: pacijent na terapiji
   //    (npr. mesečne kontrole aparatića) ne dobija molbu posle svake posete.
   const done = await db
@@ -34,7 +35,7 @@ export async function runDailyJobs() {
     .where(
       and(
         eq(appointments.status, "completed"),
-        gte(appointments.date, addDays(now.date, -2)),
+        gte(appointments.date, addDays(now.date, -7)),
         lte(appointments.date, now.date),
         isNull(appointments.reviewRequestSentAt),
       ),

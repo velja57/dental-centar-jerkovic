@@ -9,7 +9,7 @@ import { requireSession } from "@/lib/auth";
 import { fmtNumber } from "@/lib/format";
 import { displayPhone } from "@/lib/phone";
 import { doctorTitle } from "@/lib/site";
-import { fmtDateLong, fmtMonthYear, minToTime, shiftMonth } from "@/lib/time";
+import { fmtDateLong, fmtDateMedium, fmtMonthYear, minToTime, shiftMonth } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Pregled" };
 
@@ -24,6 +24,7 @@ export default async function DashboardPage() {
     { key: "completed", label: STATUS_META.completed.label, value: m.completed, color: STATUS_META.completed.dot },
     { key: "confirmed", label: "Predstoji", value: m.upcoming, color: STATUS_META.confirmed.dot },
     { key: "no_show", label: STATUS_META.no_show.label, value: m.noShow, color: STATUS_META.no_show.dot },
+    { key: "unmarked", label: "Nije označeno", value: m.unmarked, color: "#94a3b8" },
     { key: "cancelled", label: STATUS_META.cancelled.label, value: m.cancelled, color: STATUS_META.cancelled.dot },
   ];
   const outcomeTotal = outcome.reduce((a, o) => a + o.value, 0);
@@ -112,6 +113,44 @@ export default async function DashboardPage() {
         </Panel>
 
         <div className="grid content-start gap-6">
+          {d.unmarked.length > 0 && (
+            <Panel title={`Prošli termini bez ishoda (${d.unmarked.length}${d.unmarked.length === 30 ? "+" : ""})`} bodyClass="p-0">
+              <p className="px-5 pt-4 text-sm text-slate-500">
+                Označite da li je pacijent došao: od toga zavise molba za recenziju, poziv na kontrolu i izveštaji.
+              </p>
+              <ul className="mt-2 divide-y divide-slate-100">
+                {d.unmarked.slice(0, 8).map((a) => (
+                  <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+                    <Link href={`/admin/termini/${a.id}`} className="min-w-0">
+                      <span className="block truncate font-bold text-ink">{a.patientName}</span>
+                      <span className="block truncate text-sm text-slate-500">
+                        {fmtDateMedium(a.date!, "sr")} u {a.startMin != null ? minToTime(a.startMin) : "—"} · {a.serviceName}
+                      </span>
+                    </Link>
+                    <span className="flex items-center gap-2">
+                      <form action={setStatusAction}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <input type="hidden" name="status" value="completed" />
+                        <button className="btn btn-sm bg-green-50 text-green-800 ring-1 ring-green-200 hover:bg-green-100">Završen</button>
+                      </form>
+                      <form action={setStatusAction}>
+                        <input type="hidden" name="id" value={a.id} />
+                        <input type="hidden" name="status" value="no_show" />
+                        <button className="btn btn-sm bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100">Nije došao</button>
+                      </form>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {d.unmarked.length > 8 && (
+                <p className="border-t border-slate-100 px-5 py-3 text-sm">
+                  <Link href="/admin/termini?filter=past" className="font-semibold text-brand-700">
+                    Svi prošli termini →
+                  </Link>
+                </p>
+              )}
+            </Panel>
+          )}
           <Panel
             title={`Zahtevi na čekanju (${d.pending.length})`}
             actions={

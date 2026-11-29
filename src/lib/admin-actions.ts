@@ -8,9 +8,11 @@ import { db } from "@/db";
 import { appointments, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
 import { BLOCKING_STATUSES, chairsFree } from "@/lib/availability";
 import { endSession, requireAdmin, requireSession, startSession, type Session } from "@/lib/auth";
+import { clearFailedLogins, clientIp, isLoginBlocked, recordFailedLogin } from "@/lib/login-guard";
 import { runDailyJobs } from "@/lib/daily-jobs";
 import { notifyAppointment } from "@/lib/notifications";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { sameName } from "@/lib/names";
 import { normalizePhone } from "@/lib/phone";
 import { isValidDate, isValidTime, minToTime, nowInClinic, timeToMin } from "@/lib/time";
 
@@ -60,24 +62,29 @@ async function findConflict(doctorId: number, date: string, start: number, end: 
  * Bez ovoga recepcija koja ukuca ime i broj umesto da izabere pacijenta pravi drugi karton iste osobe.
  */
 async function findPatient(phone: string, fullName: string) {
-  const norm = (v: string) => v.toLocaleLowerCase("sr").replace(/\s+/g, " ").trim();
   const rows = await db
     .select({ id: patients.id, fullName: patients.fullName, email: patients.email, guardianName: patients.guardianName })
     .from(patients)
     .where(eq(patients.phone, phone));
-  return rows.find((r) => norm(r.fullName) === norm(fullName)) ?? null;
+  return rows.find((r) => sameName(r.fullName, fullName)) ?? null;
 }
 
 // ——— Prijava ———
 
 export async function loginAction(_prev: FormState, fd: FormData): Promise<FormState> {
-  const username = str(fd, "username").toLowerCase();
+  const username = str(fd, "username").toLowerCase().slice(0, 64);
   const password = str(fd, "password");
+  const ip = await clientIp();
+  if (await isLoginBlocked(username, ip)) {
+    return { error: "Previše pogrešnih pokušaja. Sačekajte 15 minuta pa pokušajte ponovo." };
+  }
   const [d] = await db.select().from(doctors).where(eq(doctors.username, username));
   if (!d || !d.active || !verifyPassword(password, d.passwordHash)) {
+    await recordFailedLogin(username, ip);
     await new Promise((r) => setTimeout(r, 600));
     return { error: "Pogrešno korisničko ime ili lozinka." };
   }
+  await clearFailedLogins(username, ip);
   await startSession(d.id, d.passwordHash);
   redirect("/admin");
 }

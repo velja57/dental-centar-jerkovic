@@ -8,6 +8,7 @@ import { appointments, doctors, patients, services } from "@/db/schema";
 import { clinic } from "@/content/clinic";
 import { chairsFree, doctorFreeIntervals, loadContext, parseSlugs, slotsFor, type Executor } from "@/lib/availability";
 import { notifyAppointment } from "@/lib/notifications";
+import { sameName } from "@/lib/names";
 import { normalizePhone } from "@/lib/phone";
 import { addDays, isValidDate, minutesUntil, nowInClinic } from "@/lib/time";
 
@@ -47,8 +48,8 @@ async function findOrCreatePatient(
   p: { fullName: string; phone: string; email: string; guardianName: string | null },
 ) {
   const candidates = await exec.select().from(patients).where(eq(patients.phone, p.phone));
-  const norm = (s: string) => s.toLocaleLowerCase("sr").replace(/\s+/g, " ").trim();
-  const match = candidates.find((c) => norm(c.fullName) === norm(p.fullName));
+  // Isto ime i bez kvačica: „Petrovic“ sa telefona je isti pacijent kao „Petrović“ iz ordinacije
+  const match = candidates.find((c) => sameName(c.fullName, p.fullName));
   if (match) {
     await exec
       .update(patients)
@@ -237,11 +238,14 @@ export async function rescheduleBooking(input: {
       .where(and(inArray(doctors.slug, parseSlugs(svc.doctorSlugs)), eq(doctors.active, true)));
     const candidates = input.doctorId ? allowed.filter((d) => d.id === input.doctorId) : allowed;
 
+    // Trajanje ostaje kao u postojećem terminu: ordinacija ga je možda produžila (npr. implant 120 umesto 60 min).
+    // Ranije je pomeranje vraćalo trajanje na podrazumevano za uslugu, pa je kalendar pokazivao lažno slobodno vreme.
+    const duration = a.endMin != null && a.endMin > a.startMin ? a.endMin - a.startMin : svc.durationMin;
     const ok = await db.transaction(async (tx) => {
       const ctx = await loadContext(candidates.map((d) => d.id), date, date, a.id, tx);
-      if (!chairsFree(ctx, date, start, start + svc.durationMin)) return false;
+      if (!chairsFree(ctx, date, start, start + duration)) return false;
       const free = candidates.filter((d) =>
-        slotsFor(doctorFreeIntervals(ctx, d.id, date), svc.durationMin, clinic.booking.slotStep).includes(start),
+        slotsFor(doctorFreeIntervals(ctx, d.id, date), duration, clinic.booking.slotStep).includes(start),
       );
       if (free.length === 0) return false;
       const doctor = free.find((d) => d.id === a.doctorId) ?? free[0];
@@ -250,7 +254,7 @@ export async function rescheduleBooking(input: {
         .set({
           date,
           startMin: start,
-          endMin: start + svc.durationMin,
+          endMin: start + duration,
           doctorId: doctor.id,
           reminderSentAt: null,
           updatedAt: new Date().toISOString(),

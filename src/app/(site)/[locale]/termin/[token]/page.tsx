@@ -63,7 +63,8 @@ export default async function AppointmentPage({ params }: Props) {
     mode: a.mode,
     serviceId: s.id,
     serviceName: locale === "sr" ? s.nameSr : s.nameEn,
-    durationMin: s.durationMin,
+    // Stvarno trajanje termina (ordinacija ga može produžiti), a ne podrazumevano za uslugu
+    durationMin: a.startMin != null && a.endMin != null && a.endMin > a.startMin ? a.endMin - a.startMin : s.durationMin,
     doctorId: a.doctorId,
     doctorName: d ? doctorTitle(d.name, locale) : null,
     date: a.date,

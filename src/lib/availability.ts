@@ -158,6 +158,8 @@ export async function getAvailability(opts: {
   days: number;
   excludeAppointmentId?: number;
   ignoreLeadTime?: boolean;
+  /** Trajanje postojećeg termina pri pomeranju (ordinacija ga je možda produžila u odnosu na uslugu). */
+  durationMin?: number;
 }): Promise<{ days: DaySlots[]; today: string; horizonEnd: string } | null> {
   const data = await getServiceWithDoctors(opts.serviceId);
   if (!data) return null;
@@ -169,14 +171,15 @@ export async function getAvailability(opts: {
   const end = rawEnd > horizonEnd ? horizonEnd : rawEnd;
   const ids = docs.map((d) => d.id);
   const ctx = await loadContext(ids, start, end, opts.excludeAppointmentId);
+  const duration = opts.durationMin && opts.durationMin > 0 ? opts.durationMin : data.service.durationMin;
 
   const days: DaySlots[] = [];
   for (let d = start; d <= end; d = addDays(d, 1)) {
     const minStart = !opts.ignoreLeadTime && d === now.date ? now.minutes + clinic.booking.minLeadMinutes : 0;
     const map = new Map<number, number[]>();
     for (const doc of docs) {
-      for (const s of slotsFor(doctorFreeIntervals(ctx, doc.id, d), data.service.durationMin, clinic.booking.slotStep, minStart)) {
-        if (!chairsFree(ctx, d, s, s + data.service.durationMin)) continue;
+      for (const s of slotsFor(doctorFreeIntervals(ctx, doc.id, d), duration, clinic.booking.slotStep, minStart)) {
+        if (!chairsFree(ctx, d, s, s + duration)) continue;
         const list = map.get(s);
         if (list) list.push(doc.id);
         else map.set(s, [doc.id]);

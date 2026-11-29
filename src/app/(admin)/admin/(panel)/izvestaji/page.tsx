@@ -35,6 +35,7 @@ export default async function ReportsPage({ searchParams }: Props) {
     { label: STATUS_META.completed.label, value: c.completed, color: STATUS_META.completed.dot },
     { label: "Predstoji", value: c.upcoming, color: STATUS_META.confirmed.dot },
     { label: STATUS_META.no_show.label, value: c.noShow, color: STATUS_META.no_show.dot },
+    { label: "Nije označeno", value: c.unmarked, color: "#94a3b8" },
     { label: STATUS_META.cancelled.label, value: c.cancelled, color: STATUS_META.cancelled.dot },
   ];
 

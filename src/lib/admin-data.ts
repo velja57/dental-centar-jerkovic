@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql, type AnyColumn,
 import { db } from "@/db";
 import { appointments, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
 import type { Session } from "@/lib/auth";
+import { foldName } from "@/lib/names";
 import { addDays, monthRange, nowInClinic, shiftMonth } from "@/lib/time";
 
 export async function allDoctors() {
@@ -76,7 +77,8 @@ export async function periodKpis(from: string, to: string, doctorId: number | nu
   const byDoc = <T extends typeof payments.doctorId | typeof treatments.doctorId | typeof appointments.doctorId>(col: T) =>
     doctorId ? eq(col, doctorId) : undefined;
 
-  const [[rev], [chg], statusRows, sourceRows, newPatientsRows] = await Promise.all([
+  const today = nowInClinic().date;
+  const [[rev], [chg], statusRows, sourceRows, newPatientsRows, [{ unmarked }]] = await Promise.all([
     db
       .select({ v: sql<number>`coalesce(sum(${payments.amount}), 0)` })
       .from(payments)
@@ -101,6 +103,19 @@ export async function periodKpis(from: string, to: string, doctorId: number | nu
       .where(and(inArray(appointments.status, ["confirmed", "completed"]), byDoc(appointments.doctorId)))
       .groupBy(appointments.patientId)
       .having(sql`min(${appointments.date}) between ${from} and ${to}`),
+    // „Zakazan“ termin čiji je dan prošao: niko nije označio da li je pacijent došao
+    db
+      .select({ unmarked: sql<number>`count(*)` })
+      .from(appointments)
+      .where(
+        and(
+          eq(appointments.status, "confirmed"),
+          gte(appointments.date, from),
+          lte(appointments.date, to),
+          sql`${appointments.date} < ${today}`,
+          byDoc(appointments.doctorId),
+        ),
+      ),
   ]);
 
   const status = Object.fromEntries(statusRows.map((r) => [r.status, r.n])) as Record<string, number>;
@@ -114,7 +129,8 @@ export async function periodKpis(from: string, to: string, doctorId: number | nu
     completed: status.completed ?? 0,
     noShow: status.no_show ?? 0,
     cancelled: status.cancelled ?? 0,
-    upcoming: status.confirmed ?? 0,
+    upcoming: (status.confirmed ?? 0) - unmarked,
+    unmarked,
     onlineShare: totalSource ? (source.online ?? 0) / totalSource : 0,
     online: source.online ?? 0,
     newPatients: newPatientsRows.length,
@@ -159,7 +175,7 @@ export async function dashboardData(s: Session) {
   const { from, to } = monthRange(ym);
   const prev = comparablePrevious(ym, now.date);
   const scopeId = s.role === "admin" ? null : s.id;
-  const [today, pending, [{ upcoming }], month, prevMonth, debt] = await Promise.all([
+  const [today, pending, [{ upcoming }], month, prevMonth, debt, unmarked] = await Promise.all([
     apptQuery(and(eq(appointments.date, now.date), inArray(appointments.status, ["confirmed", "completed", "no_show"]), doctorScope(s))).orderBy(
       asc(appointments.startMin),
     ),
@@ -171,8 +187,15 @@ export async function dashboardData(s: Session) {
     periodKpis(from, to, scopeId),
     periodKpis(prev.from, prev.to, scopeId),
     outstanding(),
+    // Prošli termini bez ishoda (poslednjih 60 dana). Sa početne strane su nestajali već sutradan, a od
+    // statusa „Završen“ zavise molba za recenziju, poziv na kontrolu za 6 meseci i izveštaji.
+    apptQuery(
+      and(eq(appointments.status, "confirmed"), sql`${appointments.date} < ${now.date}`, gte(appointments.date, addDays(now.date, -60)), doctorScope(s)),
+    )
+      .orderBy(desc(appointments.date), desc(appointments.startMin))
+      .limit(30),
   ]);
-  return { now, today, pending, upcoming, month, prevMonth, debt };
+  return { now, today, pending, upcoming, month, prevMonth, debt, unmarked };
 }
 
 /** Termini, rasporedi i odsustva za period — za sve doktore (filtrira se na stranici), u jednom paralelnom krugu. */
@@ -197,12 +220,6 @@ const FOLD: [string, string][] = [
   ["Ž", "z"], ["ž", "z"], ["Đ", "dj"], ["đ", "dj"],
 ];
 
-function foldText(v: string) {
-  let out = v.toLocaleLowerCase("sr");
-  for (const [from, to] of FOLD) out = out.split(from.toLocaleLowerCase("sr")).join(to);
-  return out.replace(/\s+/g, " ").trim();
-}
-
 function foldColumn(col: AnyColumn) {
   let expr: SQL = sql`coalesce(${col}, '')`;
   for (const [from, to] of FOLD) expr = sql`replace(${expr}, ${from}, ${to})`;
@@ -210,7 +227,7 @@ function foldColumn(col: AnyColumn) {
 }
 
 export function patientSearch(q: string): SQL | undefined {
-  const text = foldText(q);
+  const text = foldName(q);
   if (!text) return undefined;
   const like = `%${text}%`;
   const conds: SQL[] = [

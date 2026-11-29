@@ -21,13 +21,19 @@ export async function GET(req: NextRequest) {
   }
 
   let excludeAppointmentId: number | undefined;
+  let durationMin: number | undefined;
   const exclude = sp.get("exclude");
   if (exclude) {
-    const [a] = await db.select({ id: appointments.id }).from(appointments).where(eq(appointments.token, exclude));
+    // Pomeranje postojećeg termina: nudimo samo termine u koje staje njegovo stvarno trajanje
+    const [a] = await db
+      .select({ id: appointments.id, startMin: appointments.startMin, endMin: appointments.endMin })
+      .from(appointments)
+      .where(eq(appointments.token, exclude));
     excludeAppointmentId = a?.id;
+    if (a?.startMin != null && a.endMin != null && a.endMin > a.startMin) durationMin = a.endMin - a.startMin;
   }
 
-  const res = await getAvailability({ serviceId, doctorId, from, days: Number.isFinite(days) ? days : 14, excludeAppointmentId });
+  const res = await getAvailability({ serviceId, doctorId, from, days: Number.isFinite(days) ? days : 14, excludeAppointmentId, durationMin });
   if (!res) return NextResponse.json({ error: "not_found" }, { status: 404 });
   return NextResponse.json(res, { headers: { "Cache-Control": "no-store" } });
 }

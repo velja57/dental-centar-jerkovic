@@ -173,6 +173,19 @@ export const emailOutbox = sqliteTable("email_outbox", {
   createdAt: createdAt(),
 });
 
+// Neuspele prijave u admin (zaštita od pogađanja lozinke). Tabelu pravi i sama aplikacija pri prvoj
+// prijavi (src/lib/login-guard.ts), pa objava ne zahteva ručnu izmenu baze.
+export const loginAttempts = sqliteTable(
+  "login_attempts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    username: text("username").notNull(),
+    ip: text("ip").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("login_attempts_ip_idx").on(t.ip, t.createdAt)],
+);
+
 export type Doctor = typeof doctors.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type Patient = typeof patients.$inferSelect;
