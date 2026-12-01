@@ -15,6 +15,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
     { href: href(locale, "team"), label: t.nav.team },
     { href: href(locale, "booking"), label: t.nav.book },
     { href: href(locale, "contact"), label: t.nav.contact },
+    { href: href(locale, "directions"), label: locale === "sr" ? "Kako do nas" : "How to find us" },
   ];
   return (
     <footer className="bg-brand-950 text-brand-100">

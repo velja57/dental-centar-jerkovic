@@ -1,4 +1,5 @@
 import { categorySlugs } from "@/content/category-slugs";
+import { treatmentSlugs } from "@/content/treatment-slugs";
 
 export const locales = ["sr", "en"] as const;
 export type Locale = (typeof locales)[number];
@@ -22,6 +23,7 @@ export const routes = {
   privacy: { sr: "privatnost", en: "privacy" },
   appointment: { sr: "termin", en: "appointment" },
   offer: { sr: "ponuda", en: "offer" },
+  directions: { sr: "kako-do-nas", en: "directions" },
 } as const;
 
 export type RouteKey = keyof typeof routes;
@@ -67,6 +69,9 @@ export function switchLocalePath(pathname: string, target: Locale): string {
   if (key === "services" && rest[0]) {
     const cat = categorySlugs.find((c) => c[current] === rest[0]);
     if (cat) rest[0] = cat[target];
+    // Stranica tretmana: /usluge/implantologija/zubni-implant ↔ /en/services/dental-implants/dental-implant
+    const tr = rest[1] ? treatmentSlugs.find((x) => x[current] === rest[1]) : undefined;
+    if (tr) rest[1] = tr[target];
   }
   return href(target, key, ...rest);
 }

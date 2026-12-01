@@ -289,6 +289,14 @@ export const auditLog = sqliteTable(
   (t) => [index("audit_log_created_idx").on(t.createdAt), index("audit_log_patient_idx").on(t.patientId, t.createdAt)],
 );
 
+// Odobrenje medicinskog sadržaja: stranica tretmana je javna tek kad je stomatolog odobri (i samo za tu verziju teksta)
+export const contentApprovals = sqliteTable("content_approvals", {
+  key: text("key").primaryKey(),
+  doctorId: integer("doctor_id").notNull(),
+  contentHash: text("content_hash").notNull(),
+  approvedAt: text("approved_at").notNull().default(sql`(datetime('now'))`),
+});
+
 // Spisak urađenih izmena baze (scripts/migrate.mjs)
 export const schemaMigrations = sqliteTable("schema_migrations", {
   id: text("id").primaryKey(),

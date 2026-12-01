@@ -78,6 +78,14 @@ Ručna kopija: Podešavanja → Podaci i kopije.
 **Merenje:** izvor posete (utm oznake ili sajt sa kog je pacijent došao) čuva se uz svako online zakazivanje; mesečni izveštaj za vlasnika
 (Izveštaji → „Izveštaj za vlasnika“, i mejl prvog u mesecu kada mejlovi rade); stvarna brzina sajta: uključiti Vercel → Speed Insights.
 
+**Stranice tretmana** (implant, krunica, proteza, fiksni aparatić, folije, beljenje, vađenje umnjaka, prvi pregled deteta):
+tekst je u `src/content/treatments.ts`, a cene se čitaju iz admina. Stranica je javna tek kada je stomatolog odobri u admin → Tretmani
+(„Pregledaj“ → „Odobravam objavu“); izmena teksta poništava odobrenje dok se ponovo ne pregleda. Posle odobrenja stranica se pojavljuje
+na stranici oblasti, u mapi sajta i sa oznakom „Stručno pregledao dr …“.
+
+**Kako do nas** (`/kako-do-nas`): navigacija, putanje iz okolnih mesta, radno vreme. Parking, prevoz i opis ulaza se upisuju u
+`src/content/clinic.ts` → `arrival` (dok su prazni, ne prikazuju se).
+
 **Izmene baze:** nove tabele i kolone su u `scripts/migrate.mjs` i izvršavaju se same pri svakoj objavi (`npm run build`);
 lokalno `npm run db:migrate`. Postojeći podaci se ne menjaju.
 

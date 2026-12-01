@@ -81,6 +81,9 @@ export default async function ContactPage({ params }: Props) {
               <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700">
                 {t.common.openInMaps} <ArrowRight className="h-4 w-4" />
               </a>
+              <Link href={href(locale, "directions")} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700">
+                {locale === "sr" ? "Kako do nas" : "How to find us"} <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
             <h3 className="mt-8 flex items-center gap-2 text-lg font-bold text-ink">
               <Clock className="h-5 w-5 text-brand-600" /> {t.common.hours}

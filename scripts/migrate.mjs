@@ -81,6 +81,15 @@ const migrations = [
       { addColumn: ["patients", "anonymized_at", "TEXT"] },
     ],
   },
+  {
+    // Odobrenja medicinskog sadržaja (stranice tretmana): ko je odobrio, kada i koju verziju teksta
+    id: "008-content-approvals",
+    steps: [
+      {
+        sql: "CREATE TABLE IF NOT EXISTS content_approvals (key TEXT PRIMARY KEY, doctor_id INTEGER NOT NULL, content_hash TEXT NOT NULL, approved_at TEXT NOT NULL DEFAULT (datetime('now')))",
+      },
+    ],
+  },
 ];
 
 async function main() {

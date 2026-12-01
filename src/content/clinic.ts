@@ -53,6 +53,12 @@ export const clinic = {
     phoneOnlyServices: ["hitna-intervencija"] as readonly string[],
   },
   eurRate: 117.2, // okvirni kurs za prikaz cena u evrima (engleska verzija)
+  // „Kako do nas“: popuniti proverenim podacima (vlasnik). Dok je null, deo se ne prikazuje na sajtu.
+  arrival: {
+    parking: null as { sr: string; en: string } | null, // npr. gde ima mesta za parkiranje
+    transport: null as { sr: string; en: string } | null, // npr. koje linije staju u blizini
+    entrance: null as { sr: string; en: string } | null, // npr. kako prepoznati ulaz, sprat
+  },
   social: {
     instagram: "https://www.instagram.com/dental_centar_jerkovic/",
     facebook: "", // dodati kada otvorite stranicu

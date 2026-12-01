@@ -13,7 +13,7 @@ function PendingDot() {
     />
   );
 }
-import { CalendarDays, ChartColumn, ExternalLink, Inbox, LayoutDashboard, ListChecks, LogOut, Mail, PhoneOutgoing, Settings, Star, Users } from "lucide-react";
+import { CalendarDays, ChartColumn, ExternalLink, FileCheck, Inbox, LayoutDashboard, ListChecks, LogOut, Mail, PhoneOutgoing, Settings, Star, Users } from "lucide-react";
 import { LogoMark } from "@/components/site/Logo";
 
 const items = [
@@ -25,6 +25,7 @@ const items = [
   { href: "/admin/pozivi", label: "Pozivi", icon: PhoneOutgoing },
   { href: "/admin/izvestaji", label: "Izveštaji", icon: ChartColumn },
   { href: "/admin/recenzije", label: "Recenzije", icon: Star },
+  { href: "/admin/tretmani", label: "Tretmani", icon: FileCheck },
   { href: "/admin/poruke", label: "Poruke", icon: Mail },
   { href: "/admin/podesavanja", label: "Podešavanja", icon: Settings },
 ];

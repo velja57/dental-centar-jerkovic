@@ -17,6 +17,7 @@ import { priceParts } from "@/lib/format";
 import { alternates, href, serviceCategoryHref, type Locale } from "@/lib/i18n";
 import { breadcrumbJsonLd, faqJsonLd } from "@/lib/jsonld";
 import { getActiveDoctors, getActiveServices } from "@/lib/public-data";
+import { approvedTreatments } from "@/lib/approvals";
 import { doctorTitle } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -47,7 +48,9 @@ export default async function CategoryPage({ params }: Props) {
   const cat = categoryBySlug(slug, locale);
   if (!cat) notFound();
   const t = getDict(locale);
-  const [allServices, docs] = await Promise.all([getActiveServices(), getActiveDoctors()]);
+  const [allServices, docs, approved] = await Promise.all([getActiveServices(), getActiveDoctors(), approvedTreatments()]);
+  // Detaljne stranice tretmana iz ove oblasti (samo one koje je stomatolog odobrio)
+  const guides = approved.filter((g) => g.category === cat.key);
   const svcs = allServices.filter((s) => s.category === cat.key);
   // Doktori koji rade usluge iz ove oblasti (dodela se menja u admin panelu → Usluge i cene)
   const doctorSlugs = new Set(svcs.flatMap((s) => parseSlugs(s.doctorSlugs)));
@@ -121,6 +124,29 @@ export default async function CategoryPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {guides.length > 0 && (
+        <section className="pt-14">
+          <div className="container-page">
+            <h2 className="text-2xl font-extrabold text-ink">{locale === "sr" ? "Detaljno o tretmanima" : "Treatment guides"}</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {guides.map((g) => (
+                <Link
+                  key={g.key}
+                  href={href(locale, "services", categorySlug(cat.key, locale), g.slug[locale])}
+                  className="card group flex items-center justify-between gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-lift"
+                >
+                  <span>
+                    <span className="block font-extrabold text-ink group-hover:text-brand-700">{g.h1[locale]}</span>
+                    <span className="mt-1 block text-sm text-slate-500">{locale === "sr" ? "Postupak, trajanje, cena i česta pitanja" : "Procedure, timing, price and FAQs"}</span>
+                  </span>
+                  <ArrowRight className="h-5 w-5 shrink-0 text-brand-600" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="py-16 md:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.3fr]">
