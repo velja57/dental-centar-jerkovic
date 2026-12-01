@@ -48,6 +48,7 @@ export const patients = sqliteTable(
     note: text("note"),
     source: text("source").notNull().default("online"), // online | phone | admin | demo
     lastRecallAt: text("last_recall_at"),
+    anonymizedAt: text("anonymized_at"), // kontakt podaci uklonjeni na zahtev pacijenta (zdravstveni zapisi ostaju po zakonu)
     createdAt: createdAt(),
   },
   (t) => [index("patients_phone_idx").on(t.phone)],
@@ -80,6 +81,12 @@ export const appointments = sqliteTable(
     reminderSentAt: text("reminder_sent_at"),
     reviewRequestSentAt: text("review_request_sent_at"),
     patientConfirmedAt: text("patient_confirmed_at"), // pacijent potvrdio dolazak (link iz podsetnika)
+    consentVersion: text("consent_version"), // verzija politike privatnosti prihvaćene pri online zakazivanju
+    consentAt: text("consent_at"),
+    srcSource: text("src_source"), // izvor posete pre online zakazivanja (utm_source ili sajt sa kog je došao)
+    srcMedium: text("src_medium"),
+    srcCampaign: text("src_campaign"),
+    srcReferrer: text("src_referrer"),
     createdAt: createdAt(),
     updatedAt: text("updated_at"),
   },
@@ -203,6 +210,83 @@ export const callbackRequests = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("callback_requests_status_idx").on(t.status, t.createdAt)],
+);
+
+// Plan terapije: ponuda pacijentu (link /ponuda/<token>) sa stavkama po fazama
+export const treatmentPlans = sqliteTable(
+  "treatment_plans",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    patientId: integer("patient_id")
+      .notNull()
+      .references(() => patients.id),
+    doctorId: integer("doctor_id").references(() => doctors.id),
+    token: text("token").notNull().unique(),
+    title: text("title").notNull(),
+    note: text("note"),
+    status: text("status").notNull().default("draft"), // draft | offered | accepted | declined | done
+    validUntil: text("valid_until"),
+    offeredAt: text("offered_at"),
+    decidedAt: text("decided_at"),
+    createdAt: createdAt(),
+    updatedAt: text("updated_at"),
+  },
+  (t) => [index("treatment_plans_patient_idx").on(t.patientId)],
+);
+
+export const planItems = sqliteTable(
+  "plan_items",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    planId: integer("plan_id")
+      .notNull()
+      .references(() => treatmentPlans.id),
+    phase: integer("phase").notNull().default(1),
+    serviceId: integer("service_id").references(() => services.id),
+    description: text("description").notNull(),
+    tooth: text("tooth"),
+    quantity: integer("quantity").notNull().default(1),
+    unitPrice: integer("unit_price").notNull().default(0),
+    discountPct: integer("discount_pct").notNull().default(0),
+    total: integer("total").notNull().default(0),
+    treatmentId: integer("treatment_id").references(() => treatments.id), // urađeno: prebačeno u radove
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [index("plan_items_plan_idx").on(t.planId)],
+);
+
+// Lista za pozivanje: ishod razgovora (dogovoren termin, ne javlja se…)
+export const contactLog = sqliteTable(
+  "contact_log",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    patientId: integer("patient_id")
+      .notNull()
+      .references(() => patients.id),
+    reason: text("reason").notNull(), // recall | plan | offer | ortho | debt
+    outcome: text("outcome").notNull(), // booked | no_answer | declined | later
+    note: text("note"),
+    doctorId: integer("doctor_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("contact_log_patient_idx").on(t.patientId, t.createdAt)],
+);
+
+// Evidencija ko je otvarao ili menjao kartone (zdravstveni podaci)
+export const auditLog = sqliteTable(
+  "audit_log",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    doctorId: integer("doctor_id"),
+    action: text("action").notNull(), // view | create | update | delete | export | anonymize | backup
+    entity: text("entity").notNull(), // patient | appointment | treatment | payment | plan | backup
+    entityId: integer("entity_id"),
+    patientId: integer("patient_id"),
+    detail: text("detail"),
+    ip: text("ip"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_log_created_idx").on(t.createdAt), index("audit_log_patient_idx").on(t.patientId, t.createdAt)],
 );
 
 // Spisak urađenih izmena baze (scripts/migrate.mjs)

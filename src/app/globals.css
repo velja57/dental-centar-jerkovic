@@ -148,3 +148,16 @@
     display: none;
   }
 }
+
+/* Štampa (ponuda plana terapije, QR kartica, mesečni izveštaj): bez zaglavlja, podnožja i plutajućih dugmadi sajta */
+@media print {
+  body > header,
+  body > footer,
+  [data-area="dock"] {
+    display: none !important;
+  }
+  body {
+    padding-bottom: 0 !important;
+    background: #fff !important;
+  }
+}

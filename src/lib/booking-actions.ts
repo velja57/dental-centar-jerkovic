@@ -9,6 +9,7 @@ import { clinic, isPhoneOnly } from "@/content/clinic";
 import { chairsFree, doctorFreeIntervals, loadContext, parseSlugs, slotsFor, type Executor } from "@/lib/availability";
 import { notifyAppointment } from "@/lib/notifications";
 import { sameName } from "@/lib/names";
+import { CONSENT_VERSION, cleanAttribution } from "@/lib/consent";
 import { normalizePhone } from "@/lib/phone";
 import { sendEmail } from "@/lib/email";
 import { sendSms } from "@/lib/sms";
@@ -40,6 +41,7 @@ const bookingSchema = z.object({
   note: z.string().trim().max(1000).default(""),
   consent: z.literal(true),
   website: z.string().default(""), // zamka za botove (skriveno polje)
+  attribution: z.unknown().optional(), // izvor posete (utm / sajt sa kog je došao), bez ličnih podataka
 });
 
 export type BookingInput = z.input<typeof bookingSchema>;
@@ -113,6 +115,16 @@ export async function createBooking(raw: BookingInput): Promise<BookingResult> {
     if (input.doctorId && !allowed.some((d) => d.id === input.doctorId)) return { ok: false, error: "validation", field: "doctorId" };
 
     const token = randomBytes(18).toString("base64url");
+    // Dokaz saglasnosti (verzija politike privatnosti i vreme) i izvor posete, uz svaki online termin
+    const src = cleanAttribution(input.attribution);
+    const meta = {
+      consentVersion: CONSENT_VERSION,
+      consentAt: new Date().toISOString(),
+      srcSource: src?.source ?? null,
+      srcMedium: src?.medium ?? null,
+      srcCampaign: src?.campaign ?? null,
+      srcReferrer: src?.referrer ?? null,
+    };
     const patientData = {
       fullName: input.fullName,
       phone,
@@ -154,6 +166,7 @@ export async function createBooking(raw: BookingInput): Promise<BookingResult> {
             source: "online",
             locale: input.locale,
             patientNote: note,
+            ...meta,
           })
           .returning({ id: appointments.id });
         return { id: row.id, doctorId: doctor.id };
@@ -182,6 +195,7 @@ export async function createBooking(raw: BookingInput): Promise<BookingResult> {
           locale: input.locale,
           patientNote: note,
           preferences: JSON.stringify({ dates, timeOfDay: prefs.timeOfDay }),
+          ...meta,
         })
         .returning({ id: appointments.id });
       return row.id;

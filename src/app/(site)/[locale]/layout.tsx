@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import "../../globals.css";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { AttributionTracker } from "@/components/site/Attribution";
 import { ContactDock } from "@/components/site/ContactDock";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
@@ -79,6 +81,9 @@ export default async function SiteLayout({ children, params }: Props) {
         <ContactDock locale={locale} t={t} />
         <JsonLd data={dentistJsonLd(locale)} />
         <SiteAnalytics />
+        {/* Stvarna brzina sajta kod posetilaca (Core Web Vitals); uključuje se u Vercel → Speed Insights */}
+        <SpeedInsights />
+        <AttributionTracker />
       </body>
     </html>
   );

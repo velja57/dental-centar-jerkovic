@@ -49,6 +49,13 @@ export default async function ReportsPage({ searchParams }: Props) {
             {doctorId && docById.get(doctorId) ? ` · ${doctorTitle(docById.get(doctorId)!.name, "sr")}` : isAdmin ? " · cela ordinacija" : ""}
           </span>
         }
+        actions={
+          isAdmin && (
+            <Link href={`/admin/izvestaji/mesecni?m=${ym}`} className="btn btn-outline">
+              Izveštaj za vlasnika (štampa)
+            </Link>
+          )
+        }
       />
 
       {/* Filteri: jedan red iznad svih grafikona */}

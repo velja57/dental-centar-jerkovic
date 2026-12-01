@@ -9,7 +9,7 @@ const BOOKING_PATHS = new Set([href("sr", "booking"), href("en", "booking")]);
 
 // Link za upravljanje terminom sadrži tajni token → nikada ga ne šaljemo u analitiku.
 function redact(event: BeforeSendEvent): BeforeSendEvent {
-  return { ...event, url: event.url.replace(/\/(termin|appointment)\/[^/?#]+/, "/$1/[token]") };
+  return { ...event, url: event.url.replace(/\/(termin|appointment|ponuda|offer)\/[^/?#]+/, "/$1/[token]") };
 }
 
 function classify(el: Element): ConversionEvent | null {

@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { appointments, callbackRequests, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
+import { appointments, auditLog, callbackRequests, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
 import type { Session } from "@/lib/auth";
 import { foldName } from "@/lib/names";
 import { addDays, monthRange, nowInClinic, shiftMonth } from "@/lib/time";
@@ -29,6 +29,9 @@ const apptFields = {
   preferences: appointments.preferences,
   createdAt: appointments.createdAt,
   patientConfirmedAt: appointments.patientConfirmedAt,
+  consentVersion: appointments.consentVersion,
+  srcSource: appointments.srcSource,
+  srcCampaign: appointments.srcCampaign,
   reviewRequestSentAt: appointments.reviewRequestSentAt,
   doctorId: appointments.doctorId,
   patientId: patients.id,
@@ -440,4 +443,27 @@ export async function timeOffRows() {
     .leftJoin(doctors, eq(timeOff.doctorId, doctors.id))
     .where(gte(timeOff.dateTo, now.date))
     .orderBy(asc(timeOff.dateFrom));
+}
+
+/** Evidencija pristupa i izmena (poslednjih 300 zapisa), uz ime doktora i pacijenta. */
+export async function auditRows(patientId?: number) {
+  return db
+    .select({ a: auditLog, doctorName: doctors.name, patientName: patients.fullName })
+    .from(auditLog)
+    .leftJoin(doctors, eq(auditLog.doctorId, doctors.id))
+    .leftJoin(patients, eq(auditLog.patientId, patients.id))
+    .where(patientId ? eq(auditLog.patientId, patientId) : undefined)
+    .orderBy(desc(auditLog.id))
+    .limit(300);
+}
+
+/** Poslednja automatska rezervna kopija (iz evidencije). */
+export async function lastBackup() {
+  const [row] = await db
+    .select({ at: auditLog.createdAt, detail: auditLog.detail })
+    .from(auditLog)
+    .where(and(eq(auditLog.action, "backup"), eq(auditLog.entity, "backup")))
+    .orderBy(desc(auditLog.id))
+    .limit(1);
+  return row ?? null;
 }

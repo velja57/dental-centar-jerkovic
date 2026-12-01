@@ -15,11 +15,11 @@ import {
   updateDoctorAction,
   updateServiceAction,
 } from "@/lib/admin-actions";
-import { allDoctors, allServices, scheduleRows, timeOffRows } from "@/lib/admin-data";
+import { allDoctors, allServices, auditRows, lastBackup, scheduleRows, timeOffRows } from "@/lib/admin-data";
 import { parseSlugs } from "@/lib/availability";
 import { requireSession } from "@/lib/auth";
 import { doctorTitle } from "@/lib/site";
-import { addDays, fmtDateMedium, minToTime, nowInClinic, weekdayName } from "@/lib/time";
+import { addDays, fmtDateMedium, fmtStamp, minToTime, nowInClinic, weekdayName } from "@/lib/time";
 import { holidaysBetween } from "@/lib/holidays";
 import { clinic } from "@/content/clinic";
 
@@ -28,6 +28,26 @@ export const metadata: Metadata = { title: "Podešavanja" };
 type Props = { searchParams: Promise<{ tab?: string }> };
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
+
+const AUDIT_LABEL: Record<string, string> = {
+  "view:patient": "otvorio karton",
+  "view:appointment": "otvorio termin",
+  "view:plan": "otvorio plan terapije",
+  "update:patient": "izmenio podatke pacijenta",
+  "update:appointment": "izmenio termin",
+  "create:appointment": "zakazao termin",
+  "create:treatment": "dodao rad",
+  "delete:treatment": "obrisao rad",
+  "create:payment": "evidentirao uplatu",
+  "delete:payment": "obrisao uplatu",
+  "create:plan": "napravio plan terapije",
+  "update:plan": "izmenio plan terapije",
+  "delete:plan": "obrisao plan terapije",
+  "export:patient": "izvezao podatke pacijenta",
+  "export:backup": "preuzeo kopiju baze",
+  "anonymize:patient": "uklonio kontakt podatke",
+  "backup:backup": "automatska kopija baze",
+};
 
 export default async function SettingsPage({ searchParams }: Props) {
   const s = await requireSession();
@@ -39,10 +59,18 @@ export default async function SettingsPage({ searchParams }: Props) {
     { key: "odsustva", label: "Odsustva i praznici" },
     ...(isAdmin ? [{ key: "doktori", label: "Doktori" }] : []),
     { key: "nalog", label: "Moj nalog" },
-    ...(isAdmin ? [{ key: "podaci", label: "Podaci" }] : []),
+    ...(isAdmin ? [{ key: "podaci", label: "Podaci i kopije" }] : []),
+    ...(isAdmin ? [{ key: "evidencija", label: "Evidencija pristupa" }] : []),
   ];
   const tab = tabs.some((t) => t.key === sp.tab) ? sp.tab! : tabs[0].key;
-  const [docs, svcs, sch, offs] = await Promise.all([allDoctors(), allServices(), scheduleRows(), timeOffRows()]);
+  const [docs, svcs, sch, offs, audits, backup] = await Promise.all([
+    allDoctors(),
+    allServices(),
+    scheduleRows(),
+    timeOffRows(),
+    isAdmin && tab === "evidencija" ? auditRows() : Promise.resolve([]),
+    isAdmin && tab === "podaci" ? lastBackup() : Promise.resolve(null),
+  ]);
   const now = nowInClinic();
   const upcomingHolidays = clinic.booking.closedOnHolidays ? holidaysBetween(now.date, addDays(now.date, clinic.booking.horizonDays + 30)) : [];
   const editableDocs = isAdmin ? docs : docs.filter((d) => d.id === s.id);
@@ -320,6 +348,64 @@ export default async function SettingsPage({ searchParams }: Props) {
       {tab === "nalog" && (
         <Panel title="Promena lozinke" className="max-w-xl">
           <PasswordForm />
+        </Panel>
+      )}
+
+      {tab === "podaci" && isAdmin && (
+        <Panel title="Rezervne kopije baze" className="mb-6 max-w-xl">
+          <p className="text-sm text-slate-600">
+            Automatska kopija se pravi svake noći (šifrovana, u privatnom skladištu, čuva se 30 dana) kada su na Vercelu podešeni
+            BLOB_READ_WRITE_TOKEN i BACKUP_KEY.
+          </p>
+          <p className="mt-3 text-sm">
+            Poslednja automatska kopija:{" "}
+            <strong className="text-ink">{backup ? `${fmtStamp(backup.at)} · ${backup.detail ?? ""}` : "još nije napravljena"}</strong>
+          </p>
+          <a href="/admin/rezervna-kopija" className="btn btn-outline btn-sm mt-4">
+            Preuzmi kopiju sada (.json.gz)
+          </a>
+          <p className="mt-2 text-xs text-slate-500">Fajl sadrži podatke svih pacijenata: čuvajte ga samo na zaštićenom računaru. Preuzimanje se beleži.</p>
+        </Panel>
+      )}
+
+      {tab === "evidencija" && isAdmin && (
+        <Panel title="Ko je otvarao ili menjao kartone (poslednjih 300)" bodyClass="p-0">
+          {audits.length === 0 ? (
+            <p className="p-5 text-sm text-slate-500">Još nema zapisa.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-50 text-left text-xs font-bold tracking-wide text-slate-500 uppercase">
+                  <tr>
+                    <th className="px-4 py-2">Vreme</th>
+                    <th className="px-4 py-2">Ko</th>
+                    <th className="px-4 py-2">Radnja</th>
+                    <th className="px-4 py-2">Pacijent</th>
+                    <th className="px-4 py-2">Detalj</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {audits.map(({ a, doctorName, patientName }) => (
+                    <tr key={a.id}>
+                      <td className="px-4 py-2 whitespace-nowrap text-slate-500">{fmtStamp(a.createdAt)}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">{doctorName ? doctorTitle(doctorName, "sr") : "sistem"}</td>
+                      <td className="px-4 py-2 whitespace-nowrap">{AUDIT_LABEL[`${a.action}:${a.entity}`] ?? `${a.action} ${a.entity}`}</td>
+                      <td className="px-4 py-2">
+                        {a.patientId ? (
+                          <Link href={`/admin/pacijenti/${a.patientId}`} className="font-semibold text-brand-700">
+                            {patientName ?? `#${a.patientId}`}
+                          </Link>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="px-4 py-2 text-slate-600">{a.detail ?? ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </Panel>
       )}
 

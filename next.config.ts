@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
       { source: "/admin/:path*", headers: privateHeaders },
       { source: "/termin/:path*", headers: privateHeaders },
       { source: "/en/appointment/:path*", headers: privateHeaders },
+      { source: "/ponuda/:path*", headers: privateHeaders },
+      { source: "/en/offer/:path*", headers: privateHeaders },
       { source: "/api/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
     ];
   },

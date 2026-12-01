@@ -33,6 +33,54 @@ const migrations = [
       { sql: "CREATE INDEX IF NOT EXISTS callback_requests_status_idx ON callback_requests (status, created_at)" },
     ],
   },
+  {
+    // Planovi terapije (ponuda pacijentu sa linkom za prihvatanje) i stavke po fazama
+    id: "004-treatment-plans",
+    steps: [
+      {
+        sql: "CREATE TABLE IF NOT EXISTS treatment_plans (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL REFERENCES patients(id), doctor_id INTEGER REFERENCES doctors(id), token TEXT NOT NULL UNIQUE, title TEXT NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'draft', valid_until TEXT, offered_at TEXT, decided_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT)",
+      },
+      { sql: "CREATE INDEX IF NOT EXISTS treatment_plans_patient_idx ON treatment_plans (patient_id)" },
+      {
+        sql: "CREATE TABLE IF NOT EXISTS plan_items (id INTEGER PRIMARY KEY AUTOINCREMENT, plan_id INTEGER NOT NULL REFERENCES treatment_plans(id), phase INTEGER NOT NULL DEFAULT 1, service_id INTEGER REFERENCES services(id), description TEXT NOT NULL, tooth TEXT, quantity INTEGER NOT NULL DEFAULT 1, unit_price INTEGER NOT NULL DEFAULT 0, discount_pct INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0, treatment_id INTEGER REFERENCES treatments(id), sort_order INTEGER NOT NULL DEFAULT 0)",
+      },
+      { sql: "CREATE INDEX IF NOT EXISTS plan_items_plan_idx ON plan_items (plan_id)" },
+    ],
+  },
+  {
+    // Lista za pozivanje: šta je dogovoreno u razgovoru (da isti pacijent ne bude zvan dva puta)
+    id: "005-contact-log",
+    steps: [
+      {
+        sql: "CREATE TABLE IF NOT EXISTS contact_log (id INTEGER PRIMARY KEY AUTOINCREMENT, patient_id INTEGER NOT NULL REFERENCES patients(id), reason TEXT NOT NULL, outcome TEXT NOT NULL, note TEXT, doctor_id INTEGER, created_at TEXT NOT NULL DEFAULT (datetime('now')))",
+      },
+      { sql: "CREATE INDEX IF NOT EXISTS contact_log_patient_idx ON contact_log (patient_id, created_at)" },
+    ],
+  },
+  {
+    // Evidencija pristupa i izmena (ko je otvarao ili menjao karton): zdravstveni podaci
+    id: "006-audit-log",
+    steps: [
+      {
+        sql: "CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, doctor_id INTEGER, action TEXT NOT NULL, entity TEXT NOT NULL, entity_id INTEGER, patient_id INTEGER, detail TEXT, ip TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))",
+      },
+      { sql: "CREATE INDEX IF NOT EXISTS audit_log_created_idx ON audit_log (created_at)" },
+      { sql: "CREATE INDEX IF NOT EXISTS audit_log_patient_idx ON audit_log (patient_id, created_at)" },
+    ],
+  },
+  {
+    // Saglasnost pri online zakazivanju (verzija teksta politike privatnosti i vreme) i izvor posete
+    id: "007-consent-and-source",
+    steps: [
+      { addColumn: ["appointments", "consent_version", "TEXT"] },
+      { addColumn: ["appointments", "consent_at", "TEXT"] },
+      { addColumn: ["appointments", "src_source", "TEXT"] },
+      { addColumn: ["appointments", "src_medium", "TEXT"] },
+      { addColumn: ["appointments", "src_campaign", "TEXT"] },
+      { addColumn: ["appointments", "src_referrer", "TEXT"] },
+      { addColumn: ["patients", "anonymized_at", "TEXT"] },
+    ],
+  },
 ];
 
 async function main() {

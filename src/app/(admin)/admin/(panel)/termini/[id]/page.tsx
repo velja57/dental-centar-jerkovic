@@ -19,6 +19,7 @@ import { allDoctors, allServices, appointmentDetail, lastReviewRequest } from "@
 import { href } from "@/lib/i18n";
 import { reviewRequestWaHref } from "@/lib/review-request";
 import { absoluteUrl } from "@/lib/site";
+import { audit } from "@/lib/audit";
 import { requireSession } from "@/lib/auth";
 import { displayPhone, telHref, waNumber } from "@/lib/phone";
 import { doctorTitle } from "@/lib/site";
@@ -37,6 +38,7 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
   if (!data) notFound();
   const { appt: a, treatments, payments, balance } = data;
   const lastAsk = a.status === "completed" ? await lastReviewRequest(a.patientId) : null;
+  await audit(s, "view", "appointment", { entityId: a.id, patientId: a.patientId });
   const manageUrl = absoluteUrl(href(a.locale === "en" ? "en" : "sr", "appointment", a.token));
   const now = nowInClinic();
   const canEdit = s.role === "admin" || a.doctorId === null || a.doctorId === s.id;
@@ -132,6 +134,20 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
                   {SOURCE_LABEL[a.source] ?? a.source} · {fmtStamp(a.createdAt)}
                 </dd>
               </div>
+              {(a.consentVersion || a.srcSource) && (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-slate-500">Online</dt>
+                  <dd className="text-right text-ink">
+                    {a.consentVersion && <span className="block">saglasnost v. {a.consentVersion}</span>}
+                    {a.srcSource && (
+                      <span className="block text-slate-500">
+                        došao sa: {a.srcSource}
+                        {a.srcCampaign ? ` (${a.srcCampaign})` : ""}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              )}
               {prefs && (
                 <div className="rounded-xl bg-orange-50 p-3 text-orange-900">
                   <dt className="font-bold">Željeni dani</dt>

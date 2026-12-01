@@ -21,6 +21,7 @@ export const routes = {
   contact: { sr: "kontakt", en: "contact" },
   privacy: { sr: "privatnost", en: "privacy" },
   appointment: { sr: "termin", en: "appointment" },
+  offer: { sr: "ponuda", en: "offer" },
 } as const;
 
 export type RouteKey = keyof typeof routes;

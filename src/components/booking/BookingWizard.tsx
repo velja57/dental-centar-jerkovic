@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import type { DentalIconName } from "@/content/services";
+import { readAttribution } from "@/components/site/Attribution";
 import { track } from "@/lib/analytics";
 import { createBooking } from "@/lib/booking-actions";
 import { googleCalendarUrl } from "@/lib/calendar-links";
@@ -262,6 +263,7 @@ export function BookingWizard(props: Props) {
       note: form.note,
       consent: form.consent as true,
       website: form.website,
+      attribution: readAttribution(),
     }).catch(() => ({ ok: false as const, error: "generic" as const }));
     setSubmitting(false);
     if (res.ok) {
@@ -270,7 +272,12 @@ export function BookingWizard(props: Props) {
         remember ? { forChild: form.forChild, fullName: form.fullName.trim(), guardianName: form.guardianName.trim(), phone: form.phone.trim(), email: form.email.trim() } : null,
       );
       // Jednom po uspešnom zakazivanju; bez ličnih podataka i bez konkretne usluge (samo oblast).
-      track("booking_completed", { mode: res.status === "confirmed" ? "instant" : "request", category: service.category });
+      // Izvor (npr. „google“, „instagram“) da se u analitici vidi koji kanal donosi termine; bez ličnih podataka
+      track("booking_completed", {
+        mode: res.status === "confirmed" ? "instant" : "request",
+        category: service.category,
+        source: readAttribution()?.source ?? "direct",
+      });
       go(3);
       return;
     }

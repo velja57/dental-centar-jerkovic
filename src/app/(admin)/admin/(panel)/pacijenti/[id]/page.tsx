@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarPlus, Info, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Download, FileText, Info, Mail, MessageCircle, Phone, Plus } from "lucide-react";
+import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
+import { Odontogram, type ToothEntry } from "@/components/admin/Odontogram";
 import { PatientForm, TreatmentForm } from "@/components/admin/forms";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Empty, METHOD_LABEL, PageHeader, Panel, rsd, StatTile, StatusBadge } from "@/components/admin/ui";
-import { addPaymentAction } from "@/lib/admin-actions";
+import { addPaymentAction, anonymizePatientAction } from "@/lib/admin-actions";
+import { audit } from "@/lib/audit";
+import { createPlanAction } from "@/lib/plan-actions";
+import { PLAN_STATUS, plansForPatient } from "@/lib/plans";
+import { parseTeeth } from "@/lib/teeth";
 import { allServices, patientDetail } from "@/lib/admin-data";
 import { requireSession } from "@/lib/auth";
 import { displayPhone, telHref, waNumber } from "@/lib/phone";
@@ -17,15 +23,24 @@ export const metadata: Metadata = { title: "Karton pacijenta" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ postoji?: string }> };
 
 export default async function PatientPage({ params, searchParams }: Props) {
-  const [, { id: rawId }, sp] = await Promise.all([requireSession(), params, searchParams]);
+  const [s, { id: rawId }, sp] = await Promise.all([requireSession(), params, searchParams]);
   const id = Number(rawId);
   if (!Number.isInteger(id)) notFound();
-  const [data, svcs] = await Promise.all([patientDetail(id), allServices()]);
+  const [data, svcs, plans] = await Promise.all([patientDetail(id), allServices(), plansForPatient(id)]);
   if (!data) notFound();
+  await audit(s, "view", "patient", { entityId: id, patientId: id });
   const { patient: p, appts, treatments, payments, balance } = data;
   const now = nowInClinic();
   const completed = appts.filter((a) => a.status === "completed").length;
   const noShows = appts.filter((a) => a.status === "no_show").length;
+  // Zubni karton: urađeni radovi i planirane stavke po zubu (polje „Zub“)
+  const teeth: Record<number, ToothEntry[]> = {};
+  const addTooth = (n: number, e: ToothEntry) => (teeth[n] ??= []).push(e);
+  for (const t of treatments) for (const n of parseTeeth(t.tooth)) addTooth(n, { kind: "done", text: t.description, date: fmtDateMedium(t.date, "sr") });
+  for (const pl of plans)
+    if (pl.plan.status !== "declined")
+      for (const it of pl.items) if (it.treatmentId == null) for (const n of parseTeeth(it.tooth)) addTooth(n, { kind: "planned", text: it.description });
+  const isChild = !!p.guardianName || (p.birthYear != null && now.date.slice(0, 4) !== "" && Number(now.date.slice(0, 4)) - p.birthYear < 12);
 
   return (
     <>
@@ -154,6 +169,39 @@ export default async function PatientPage({ params, searchParams }: Props) {
         </div>
 
         <div className="grid content-start gap-6">
+          <Panel title="Zubni karton">
+            <Odontogram teeth={teeth} child={isChild} />
+          </Panel>
+          <Panel title={`Planovi terapije (${plans.length})`} bodyClass="p-0">
+            {plans.length > 0 && (
+              <ul className="divide-y divide-slate-100">
+                {plans.map(({ plan, totals }) => {
+                  const st = PLAN_STATUS[plan.status] ?? PLAN_STATUS.draft;
+                  return (
+                    <li key={plan.id}>
+                      <Link href={`/admin/planovi/${plan.id}`} className="flex items-center justify-between gap-3 px-5 py-3 text-sm hover:bg-slate-50">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <FileText className="h-4 w-4 shrink-0 text-brand-600" />
+                          <span className="truncate font-semibold text-ink">{plan.title}</span>
+                        </span>
+                        <span className="flex shrink-0 items-center gap-2">
+                          <span className="font-semibold tabular-nums">{rsd(totals.total)}</span>
+                          <span className={`badge ring-1 ring-inset ${st.cls}`}>{st.label}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <form action={createPlanAction} className={`flex gap-2 p-5 ${plans.length ? "border-t border-slate-100" : ""}`}>
+              <input type="hidden" name="patientId" value={p.id} />
+              <input name="title" className="input py-2 text-sm" placeholder="Naziv, npr. „Protetska nadoknada gornje vilice“" />
+              <SubmitButton className="btn btn-brand shrink-0 py-2 text-sm">
+                <Plus className="h-4 w-4" /> Novi plan
+              </SubmitButton>
+            </form>
+          </Panel>
           <Panel title="Podaci o pacijentu">
             <PatientForm patient={p} />
           </Panel>
@@ -198,6 +246,29 @@ export default async function PatientPage({ params, searchParams }: Props) {
               </div>
             </form>
           </Panel>
+          {s.role === "admin" && (
+            <Panel title="Podaci na zahtev pacijenta">
+              <p className="text-sm text-slate-600">
+                Pacijent ima pravo da dobije svoje podatke i da zatraži brisanje. Zdravstveni i finansijski zapisi se po zakonu čuvaju, pa se uklanjaju samo
+                ime i kontakt podaci.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <a href={`/admin/pacijenti/${p.id}/izvoz`} className="btn btn-outline btn-sm">
+                  <Download className="h-4 w-4" /> Izvezi podatke (JSON)
+                </a>
+                {!p.anonymizedAt && (
+                  <form action={anonymizePatientAction}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <input type="hidden" name="confirm" value="1" />
+                    <ConfirmSubmit className="btn btn-sm btn-ghost text-red-700 hover:bg-red-50" question="Ukloniti ime i kontakt podatke?" confirmLabel="Da, ukloni">
+                      Ukloni kontakt podatke
+                    </ConfirmSubmit>
+                  </form>
+                )}
+              </div>
+              {p.anonymizedAt && <p className="mt-2 text-sm font-semibold text-slate-500">Kontakt podaci su uklonjeni na zahtev pacijenta.</p>}
+            </Panel>
+          )}
         </div>
       </div>
     </>

@@ -2,7 +2,10 @@ import "server-only";
 import { and, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { appointments, patients } from "@/db/schema";
+import { runBackup } from "@/lib/backup";
+import { sendEmail } from "@/lib/email";
 import { notifyAppointment } from "@/lib/notifications";
+import { absoluteUrl } from "@/lib/site";
 import { addDays, nowInClinic } from "@/lib/time";
 
 /**
@@ -88,5 +91,23 @@ export async function runDailyJobs() {
     recalls++;
   }
 
-  return { reminders: due.length, reviewRequests, recalls };
+  // 4) Šifrovana rezervna kopija baze (privatno Vercel Blob skladište), jednom dnevno
+  const backup = await runBackup();
+
+  // 5) Prvog u mesecu: vlasniku link ka mesečnom izveštaju za prethodni mesec
+  let monthlyReport = false;
+  if (now.date.endsWith("-01") && process.env.CLINIC_NOTIFY_EMAIL) {
+    const prev = addDays(now.date, -1).slice(0, 7);
+    const url = absoluteUrl(`/admin/izvestaji/mesecni?m=${prev}`);
+    await sendEmail({
+      to: process.env.CLINIC_NOTIFY_EMAIL,
+      subject: `Mesečni izveštaj ordinacije: ${prev}`,
+      html: `<p>Mesečni izveštaj za ${prev} je spreman: <a href="${url}">${url}</a></p>`,
+      text: `Mesečni izveštaj za ${prev} je spreman: ${url}`,
+      kind: "clinic_monthly_report",
+    });
+    monthlyReport = true;
+  }
+
+  return { reminders: due.length, reviewRequests, recalls, backup: backup.ok ? backup.name : `preskočeno: ${backup.skipped}`, monthlyReport };
 }

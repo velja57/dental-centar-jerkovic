@@ -3,6 +3,8 @@ import { PageHero } from "@/components/site/ui";
 import { clinic } from "@/content/clinic";
 import { getDict } from "@/lib/dictionaries";
 import { alternates, type Locale } from "@/lib/i18n";
+import { CONSENT_VERSION } from "@/lib/consent";
+import { fmtDateNumeric } from "@/lib/time";
 
 // NACRT politike privatnosti — pre objave proveriti sa pravnikom (Zakon o zaštiti podataka o ličnosti, "Sl. glasnik RS" 87/2018).
 
@@ -43,7 +45,7 @@ const content = {
       },
       {
         h: "Merenje posećenosti",
-        p: "Da bismo znali koje stranice su korisne i koliko ljudi nas pozove ili zakaže termin preko sajta, koristimo Vercel Web Analytics. On ne koristi kolačiće i ne prepoznaje vas lično: beleži samo zbirne podatke (posećena stranica, vrsta uređaja, zemlja) i klikove kao što su „poziv“ ili „zakazan termin“, bez vašeg imena, telefona, e-maila i podataka o zdravlju.",
+        p: "Da bismo znali koje stranice su korisne i koliko ljudi nas pozove ili zakaže termin preko sajta, koristimo Vercel Web Analytics i Speed Insights (brzina učitavanja). Ne koriste kolačiće i ne prepoznaju vas lično: beleže samo zbirne podatke (posećena stranica, vrsta uređaja, zemlja, brzina) i klikove kao što su „poziv“ ili „zakazan termin“, bez vašeg imena, telefona, e-maila i podataka o zdravlju. Uz online zakazivanje čuvamo i odakle ste došli na sajt (npr. Google ili Instagram), da znamo koji kanal pomaže pacijentima da nas pronađu.",
       },
       {
         h: "Kolačići",
@@ -85,7 +87,7 @@ const content = {
       },
       {
         h: "Visitor statistics",
-        p: "To learn which pages are useful and how many people call us or book through the website, we use Vercel Web Analytics. It uses no cookies and does not identify you: it records only aggregate data (page visited, device type, country) and clicks such as “call” or “appointment booked”, never your name, phone number, e-mail or health information.",
+        p: "To learn which pages are useful and how many people call us or book through the website, we use Vercel Web Analytics and Speed Insights (loading speed). They use no cookies and do not identify you: they record only aggregate data (page visited, device type, country, speed) and clicks such as “call” or “appointment booked”, never your name, phone number, e-mail or health information. With an online booking we also store where you came from (e.g. Google or Instagram), so we know which channels help patients find us.",
       },
       {
         h: "Cookies",
@@ -117,6 +119,9 @@ export default async function PrivacyPage({ params }: Props) {
               </div>
             ))}
           </div>
+          <p className="mt-10 border-t border-slate-100 pt-5 text-sm text-slate-500">
+            {locale === "sr" ? "Verzija" : "Version"}: {fmtDateNumeric(CONSENT_VERSION)}
+          </p>
         </div>
       </section>
     </>

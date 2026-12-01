@@ -65,6 +65,19 @@ a sajt ne obećava SMS. Poruke idu bez kvačica (jedna poruka = 160 znakova umes
 početne strane admina i iz termina. Kratak link `/recenzija` vodi na Google formular. Prave recenzije na sajtu (osvežavaju se jednom
 dnevno): `GOOGLE_PLACES_API_KEY` (Google Cloud, Places API); bez ključa se prikazuju ručno unete iz `src/content/reviews.ts`.
 
+**CRM u adminu:** planovi terapije po fazama (karton pacijenta → „Novi plan“) sa ponudom koju pacijent dobija preko WhatsApp-a
+(link `/ponuda/…`, može da je odštampa i prihvati jednim dodirom), grafički zubni karton (iz polja „Zub“ u radovima i planovima),
+„Pozivi“ (istekle kontrole, prihvaćeni planovi bez termina, ponude bez odgovora, ortodontske kontrole, dugovanja) sa gotovim porukama.
+
+**Bezbednost podataka:** evidencija ko je otvarao ili menjao karton (Podešavanja → Evidencija pristupa), izvoz podataka pacijenta i
+uklanjanje kontakt podataka na zahtev (karton pacijenta, samo administrator), verzija politike privatnosti uz svako online zakazivanje.
+Automatska šifrovana kopija baze svake noći (čuva se 30 dana) kada su na Vercelu podešeni `BLOB_READ_WRITE_TOKEN` (privatno Vercel Blob
+skladište) i `BACKUP_KEY` (tajni ključ, čuvati i van Vercela); dešifrovanje: `BACKUP_KEY=… node scripts/backup-decrypt.mjs fajl.bin > kopija.json`.
+Ručna kopija: Podešavanja → Podaci i kopije.
+
+**Merenje:** izvor posete (utm oznake ili sajt sa kog je pacijent došao) čuva se uz svako online zakazivanje; mesečni izveštaj za vlasnika
+(Izveštaji → „Izveštaj za vlasnika“, i mejl prvog u mesecu kada mejlovi rade); stvarna brzina sajta: uključiti Vercel → Speed Insights.
+
 **Izmene baze:** nove tabele i kolone su u `scripts/migrate.mjs` i izvršavaju se same pri svakoj objavi (`npm run build`);
 lokalno `npm run db:migrate`. Postojeći podaci se ne menjaju.
 

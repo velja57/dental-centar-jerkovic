@@ -5,10 +5,11 @@ import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { appointments, callbackRequests, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
+import { appointments, callbackRequests, contactLog, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
 import { BLOCKING_STATUSES, chairsFree } from "@/lib/availability";
 import { endSession, requireAdmin, requireSession, startSession, type Session } from "@/lib/auth";
 import { clearFailedLogins, clientIp, isLoginBlocked, recordFailedLogin } from "@/lib/login-guard";
+import { audit } from "@/lib/audit";
 import { runDailyJobs } from "@/lib/daily-jobs";
 import { notifyAppointment } from "@/lib/notifications";
 import { hashPassword, verifyPassword } from "@/lib/password";
@@ -130,6 +131,7 @@ export async function setStatusAction(fd: FormData) {
     })
     .where(eq(appointments.id, id));
   if (status === "cancelled" && str(fd, "notify") === "1") await notifyAppointment(id, "cancelled_clinic");
+  await audit(s, "update", "appointment", { entityId: id, patientId: a.patientId, detail: `status: ${status}` });
   revalidateAdmin();
 }
 
@@ -161,6 +163,7 @@ export async function scheduleAction(_prev: FormState, fd: FormData): Promise<Fo
     .set({ date, startMin: start, endMin: end, doctorId, status: "confirmed", reminderSentAt: null, updatedAt: nowIso() })
     .where(eq(appointments.id, id));
   if (notify) await notifyAppointment(id, wasPending ? "request_confirmed" : "rescheduled");
+  await audit(s, "update", "appointment", { entityId: id, patientId: a.patientId, detail: `termin: ${date} ${time}` });
   revalidateAdmin();
   return { ok: true, message: wasPending ? "Termin je zakazan." : "Termin je pomeren." };
 }
@@ -237,6 +240,7 @@ export async function createAppointmentAction(_prev: FormState, fd: FormData): P
     })
     .returning({ id: appointments.id });
   if (notify) await notifyAppointment(row.id, "confirmed");
+  await audit(s, "create", "appointment", { entityId: row.id, patientId, detail: `${date} ${time}` });
   revalidateAdmin();
   redirect(`/admin/termini/${row.id}?novo=1`);
 }
@@ -284,6 +288,7 @@ export async function addTreatmentAction(fd: FormData) {
     total: Math.round(unitPrice * quantity * (1 - discountPct / 100)),
     date,
   });
+  await audit(s, "create", "treatment", { patientId, detail: description });
   revalidateAdmin();
 }
 
@@ -293,6 +298,7 @@ export async function deleteTreatmentAction(fd: FormData) {
   const [row] = await db.select().from(treatments).where(eq(treatments.id, id));
   if (!row || !(s.role === "admin" || row.doctorId === s.id)) return;
   await db.delete(treatments).where(eq(treatments.id, id));
+  await audit(s, "delete", "treatment", { entityId: id, patientId: row.patientId, detail: `${row.description} (${row.total} RSD)` });
   revalidateAdmin();
 }
 
@@ -313,6 +319,7 @@ export async function addPaymentAction(fd: FormData) {
     date,
     note: str(fd, "note") || null,
   });
+  await audit(s, "create", "payment", { patientId, detail: `${amount} RSD, ${method}` });
   revalidateAdmin();
 }
 
@@ -322,6 +329,7 @@ export async function deletePaymentAction(fd: FormData) {
   const [row] = await db.select().from(payments).where(eq(payments.id, id));
   if (!row || !(s.role === "admin" || row.doctorId === s.id)) return;
   await db.delete(payments).where(eq(payments.id, id));
+  await audit(s, "delete", "payment", { entityId: id, patientId: row.patientId, detail: `${row.amount} RSD, ${row.method}` });
   revalidateAdmin();
 }
 
@@ -354,7 +362,7 @@ export async function createPatientAction(_prev: FormState, fd: FormData): Promi
 }
 
 export async function updatePatientAction(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireSession();
+  const s = await requireSession();
   const id = num(fd, "id");
   const fullName = str(fd, "fullName");
   const phone = normalizePhone(str(fd, "phone"));
@@ -372,6 +380,7 @@ export async function updatePatientAction(_prev: FormState, fd: FormData): Promi
       note: str(fd, "note") || null,
     })
     .where(eq(patients.id, id));
+  await audit(s, "update", "patient", { entityId: id, patientId: id });
   revalidateAdmin();
   return { ok: true, message: "Sačuvano." };
 }
@@ -564,4 +573,35 @@ export async function markCallbackDoneAction(fd: FormData) {
   if (!Number.isInteger(id)) return;
   await db.update(callbackRequests).set({ status: "done", handledBy: s.id, handledAt: nowIso() }).where(eq(callbackRequests.id, id));
   revalidateAdmin();
+}
+
+/**
+ * Zahtev pacijenta za brisanje podataka: uklanjamo ime i kontakt podatke, a zdravstveni i finansijski
+ * zapisi (termini, radovi, uplate) ostaju, jer ordinacija po zakonu mora da čuva medicinsku dokumentaciju.
+ * Samo administrator, uz potvrdu.
+ */
+export async function anonymizePatientAction(fd: FormData) {
+  const s = await requireAdmin();
+  const id = num(fd, "id");
+  if (!Number.isInteger(id) || str(fd, "confirm") !== "1") return;
+  const [p] = await db.select().from(patients).where(eq(patients.id, id));
+  if (!p || p.anonymizedAt) return;
+  await db
+    .update(patients)
+    .set({ fullName: `Anonimizovan pacijent #${id}`, phone: `anon-${id}`, email: null, guardianName: null, birthYear: null, note: null, anonymizedAt: nowIso() })
+    .where(eq(patients.id, id));
+  await db.delete(callbackRequests).where(eq(callbackRequests.phone, p.phone));
+  await audit(s, "anonymize", "patient", { entityId: id, patientId: id });
+  revalidateAdmin();
+}
+
+/** Ishod razgovora sa liste za pozivanje (sklanja pacijenta sa liste na neko vreme). */
+export async function logContactAction(fd: FormData) {
+  const s = await requireSession();
+  const patientId = num(fd, "patientId");
+  const reason = str(fd, "reason");
+  const outcome = str(fd, "outcome");
+  if (!Number.isInteger(patientId) || !["recall", "plan", "offer", "ortho", "debt"].includes(reason) || !["booked", "no_answer", "declined", "later"].includes(outcome)) return;
+  await db.insert(contactLog).values({ patientId, reason, outcome, note: str(fd, "note").slice(0, 300) || null, doctorId: s.id });
+  revalidatePath("/admin/pozivi");
 }
