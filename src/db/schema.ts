@@ -49,9 +49,10 @@ export const patients = sqliteTable(
     source: text("source").notNull().default("online"), // online | phone | admin | demo
     lastRecallAt: text("last_recall_at"),
     anonymizedAt: text("anonymized_at"), // kontakt podaci uklonjeni na zahtev pacijenta (zdravstveni zapisi ostaju po zakonu)
+    accountId: integer("account_id"), // nalog pacijenta (Klub Osmeh); jedan nalog može imati više pacijenata (porodica)
     createdAt: createdAt(),
   },
-  (t) => [index("patients_phone_idx").on(t.phone)],
+  (t) => [index("patients_phone_idx").on(t.phone), index("patients_account_idx").on(t.accountId)],
 );
 
 export const appointments = sqliteTable(
@@ -295,6 +296,18 @@ export const contentApprovals = sqliteTable("content_approvals", {
   doctorId: integer("doctor_id").notNull(),
   contentHash: text("content_hash").notNull(),
   approvedAt: text("approved_at").notNull().default(sql`(datetime('now'))`),
+});
+
+// Nalog pacijenta: broj telefona + lozinka; termini svih vezanih pacijenata na jednom mestu, Klub Osmeh
+export const patientAccounts = sqliteTable("patient_accounts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  phone: text("phone").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  displayName: text("display_name").notNull(),
+  marketingOptIn: integer("marketing_opt_in", { mode: "boolean" }).notNull().default(false),
+  marketingOptInAt: text("marketing_opt_in_at"),
+  lastLoginAt: text("last_login_at"),
+  createdAt: createdAt(),
 });
 
 // Spisak urađenih izmena baze (scripts/migrate.mjs)

@@ -5,7 +5,7 @@ import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { appointments, callbackRequests, contactLog, doctors, emailOutbox, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
+import { appointments, callbackRequests, contactLog, doctors, emailOutbox, patientAccounts, patients, payments, schedules, services, timeOff, treatments } from "@/db/schema";
 import { BLOCKING_STATUSES, chairsFree } from "@/lib/availability";
 import { endSession, requireAdmin, requireSession, startSession, type Session } from "@/lib/auth";
 import { clearFailedLogins, clientIp, isLoginBlocked, recordFailedLogin } from "@/lib/login-guard";
@@ -604,4 +604,17 @@ export async function logContactAction(fd: FormData) {
   if (!Number.isInteger(patientId) || !["recall", "plan", "offer", "ortho", "debt"].includes(reason) || !["booked", "no_answer", "declined", "later"].includes(outcome)) return;
   await db.insert(contactLog).values({ patientId, reason, outcome, note: str(fd, "note").slice(0, 300) || null, doctorId: s.id });
   revalidatePath("/admin/pozivi");
+}
+
+/** Pacijent je zaboravio lozinku naloga (javio se telefonom): osoblje postavlja novu i saopštava mu je. */
+export async function setPatientAccountPasswordAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const s = await requireAdmin();
+  const accountId = num(fd, "accountId");
+  const patientId = num(fd, "patientId");
+  const next = str(fd, "password");
+  if (!Number.isInteger(accountId)) return { error: "Nalog nije pronađen." };
+  if (next.length < 8) return { error: "Lozinka mora imati bar 8 znakova." };
+  await db.update(patientAccounts).set({ passwordHash: hashPassword(next) }).where(eq(patientAccounts.id, accountId));
+  await audit(s, "update", "patient", { entityId: Number.isInteger(patientId) ? patientId : null, patientId: Number.isInteger(patientId) ? patientId : null, detail: "nova lozinka naloga" });
+  return { ok: true, message: "Nova lozinka je postavljena. Saopštite je pacijentu i recite mu da je promeni u nalogu." };
 }

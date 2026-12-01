@@ -12,6 +12,7 @@ import {
   loginAction,
   runDailyJobsAction,
   scheduleAction,
+  setPatientAccountPasswordAction,
   updatePatientAction,
   type FormState,
   type TimeOffState,
@@ -298,19 +299,22 @@ export function TreatmentForm({
   appointmentId,
   services,
   defaultServiceId,
+  defaultDiscount = 0,
   today,
 }: {
   patientId: number;
   appointmentId?: number;
   services: { id: number; name: string; price: number }[];
   defaultServiceId?: number;
+  /** npr. 20% za Klub Osmeh (treća kontrola) */
+  defaultDiscount?: number;
   today: string;
 }) {
   const initial = services.find((s) => s.id === defaultServiceId);
   const [serviceId, setServiceId] = useState<number | null>(initial?.id ?? null);
   const [price, setPrice] = useState<number>(initial?.price ?? 0);
   const [qty, setQty] = useState(1);
-  const [disc, setDisc] = useState(0);
+  const [disc, setDisc] = useState(defaultDiscount);
   const total = Math.round(price * qty * (1 - disc / 100));
   return (
     <form action={addTreatmentAction} className="grid gap-3 sm:grid-cols-6">
@@ -511,6 +515,22 @@ export function TimeOffForm({
       <div>
         <SubmitButton>Dodaj</SubmitButton>
       </div>
+    </form>
+  );
+}
+
+// ——— Nova lozinka za nalog pacijenta (Klub Osmeh) ———
+export function AccountPasswordForm({ accountId, patientId }: { accountId: number; patientId: number }) {
+  const [state, action] = useActionState(setPatientAccountPasswordAction, {});
+  return (
+    <form action={action} className="grid gap-2">
+      <input type="hidden" name="accountId" value={accountId} />
+      <input type="hidden" name="patientId" value={patientId} />
+      <div className="flex gap-2">
+        <input name="password" type="text" autoComplete="off" minLength={8} placeholder="Nova lozinka (bar 8 znakova)" className="input py-2 text-sm" required />
+        <SubmitButton className="btn btn-outline shrink-0 py-2 text-sm">Postavi</SubmitButton>
+      </div>
+      <Feedback state={state} />
     </form>
   );
 }

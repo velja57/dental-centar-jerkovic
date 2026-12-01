@@ -28,6 +28,10 @@ const content = {
         p: "Podatke koristimo isključivo za zakazivanje i potvrdu termina, podsetnike, obaveštenja o promeni termina i poziv na kontrolni pregled. Ne prodajemo ih i ne koristimo za oglašavanje trećih strana.",
       },
       {
+        h: "Nalog i Klub Osmeh",
+        p: "Ako napravite nalog, čuvamo vaš broj telefona i lozinku u šifrovanom obliku (niko, ni ordinacija, ne vidi lozinku), kao i koje termine ste dodali u nalog. Obaveštenja o pogodnostima i akcijama šaljemo samo ako ste to posebno izabrali; pristanak isključujete jednim klikom u nalogu. Nalog i povezane podatke brišemo na vaš zahtev.",
+      },
+      {
         h: "Pravni osnov",
         p: "Vaš pristanak, dat pri zakazivanju, i preduzimanje radnji na vaš zahtev pre pružanja usluge. Pristanak možete povući u svakom trenutku.",
       },
@@ -68,6 +72,10 @@ const content = {
       {
         h: "Why we use it",
         p: "Only to book and confirm appointments, send reminders, notify you about changes and invite you to check-ups. We never sell your data or use it for third-party advertising.",
+      },
+      {
+        h: "Account and Smile Club",
+        p: "If you create an account, we store your phone number and your password in hashed form (no one, including the clinic, can see it), and which appointments you've added to the account. We only send news about offers and benefits if you've chosen to receive it; you can turn it off with one click in your account. We delete the account and related data on request.",
       },
       {
         h: "Legal basis",

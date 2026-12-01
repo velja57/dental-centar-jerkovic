@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, Phone, UserRound, X } from "lucide-react";
 import { switchLocalePath, type Locale } from "@/lib/i18n";
 import { WhatsAppIcon } from "./BrandIcons";
 
@@ -68,6 +68,7 @@ export function MobileNav({
   phone,
   telHref,
   waHref,
+  account,
 }: {
   items: NavItem[];
   homeHref: string;
@@ -76,6 +77,7 @@ export function MobileNav({
   phone: string;
   telHref: string;
   waHref: string;
+  account: { href: string; label: string };
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -132,6 +134,9 @@ export function MobileNav({
             <a href={telHref} onClick={close} className="btn btn-outline btn-lg w-full">
               <Phone className="h-5 w-5" /> {phone}
             </a>
+            <Link href={account.href} onClick={close} className="btn btn-ghost btn-lg w-full">
+              <UserRound className="h-5 w-5" /> {account.label}
+            </Link>
             <a href={waHref} target="_blank" rel="noopener" onClick={close} className="btn btn-lg w-full bg-[#25D366]/10 text-[#128C4B] hover:bg-[#25D366]/20">
               <WhatsAppIcon /> {labels.whatsapp}
             </a>

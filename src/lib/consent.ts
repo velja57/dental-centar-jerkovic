@@ -2,7 +2,7 @@
  * Verzija teksta politike privatnosti. Uz svako online zakazivanje čuvamo koju verziju je pacijent
  * prihvatio i kada (dokaz saglasnosti). Kada se politika privatnosti suštinski promeni, ovde upisati novi datum.
  */
-export const CONSENT_VERSION = "2026-11-29";
+export const CONSENT_VERSION = "2026-12-01";
 
 /** Izvor posete (utm_* ili sajt sa kog je pacijent došao), bez ličnih podataka. */
 export type Attribution = { source?: string; medium?: string; campaign?: string; referrer?: string };

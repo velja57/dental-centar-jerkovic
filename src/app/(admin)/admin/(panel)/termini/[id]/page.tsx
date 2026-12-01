@@ -18,6 +18,7 @@ import { ReviewRequestButton } from "@/components/admin/ReviewRequestButton";
 import { allDoctors, allServices, appointmentDetail, lastReviewRequest } from "@/lib/admin-data";
 import { href } from "@/lib/i18n";
 import { reviewRequestWaHref } from "@/lib/review-request";
+import { loyaltyDiscountFor } from "@/lib/loyalty";
 import { absoluteUrl } from "@/lib/site";
 import { audit } from "@/lib/audit";
 import { requireSession } from "@/lib/auth";
@@ -39,6 +40,7 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
   const { appt: a, treatments, payments, balance } = data;
   const lastAsk = a.status === "completed" ? await lastReviewRequest(a.patientId) : null;
   await audit(s, "view", "appointment", { entityId: a.id, patientId: a.patientId });
+  const clubDiscount = await loyaltyDiscountFor(a.id);
   const manageUrl = absoluteUrl(href(a.locale === "en" ? "en" : "sr", "appointment", a.token));
   const now = nowInClinic();
   const canEdit = s.role === "admin" || a.doctorId === null || a.doctorId === s.id;
@@ -82,6 +84,9 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
         subtitle={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StatusBadge status={a.status} />
+            {clubDiscount && (
+              <span className="badge bg-coral-50 text-coral-700 ring-1 ring-coral-200 ring-inset">Klub Osmeh: {clubDiscount}% popusta na ovu posetu</span>
+            )}
             {a.patientConfirmedAt && a.status === "confirmed" && (
               <span className="badge bg-green-50 text-green-800 ring-1 ring-green-200 ring-inset">
                 <CircleCheck className="h-3.5 w-3.5" /> Pacijent potvrdio dolazak
@@ -304,6 +309,7 @@ export default async function AppointmentDetailPage({ params, searchParams }: Pr
                 appointmentId={a.id}
                 services={svcs.filter((x) => x.active).map((x) => ({ id: x.id, name: x.nameSr, price: x.priceFrom }))}
                 defaultServiceId={treatments.length === 0 ? a.serviceId : undefined}
+                defaultDiscount={clubDiscount ?? 0}
                 today={a.date ?? now.date}
               />
             </div>

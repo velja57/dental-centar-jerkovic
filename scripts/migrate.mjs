@@ -90,6 +90,17 @@ const migrations = [
       },
     ],
   },
+  {
+    // Nalozi pacijenata (Klub Osmeh): prijava brojem telefona i lozinkom; pacijenti (i članovi porodice) se vezuju za nalog
+    id: "009-patient-accounts",
+    steps: [
+      {
+        sql: "CREATE TABLE IF NOT EXISTS patient_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, phone TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, display_name TEXT NOT NULL, marketing_opt_in INTEGER NOT NULL DEFAULT 0, marketing_opt_in_at TEXT, last_login_at TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))",
+      },
+      { addColumn: ["patients", "account_id", "INTEGER"] },
+      { sql: "CREATE INDEX IF NOT EXISTS patients_account_idx ON patients (account_id)" },
+    ],
+  },
 ];
 
 async function main() {

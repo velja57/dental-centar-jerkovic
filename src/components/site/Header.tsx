@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone } from "lucide-react";
+import { Phone, UserRound } from "lucide-react";
 import { clinic, telLink, waLink } from "@/content/clinic";
 import type { Dict } from "@/lib/dictionaries";
 import { href, type Locale } from "@/lib/i18n";
@@ -25,6 +25,10 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
         </Link>
         <NavLinks items={items} homeHref={homeHref} label={t.nav.mainNav} />
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link href={href(locale, "account")} className="hidden items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-brand-700 md:flex" aria-label={locale === "sr" ? "Moj nalog" : "My account"}>
+            <UserRound className="h-4 w-4" />
+            <span className="hidden 2xl:inline">{locale === "sr" ? "Moj nalog" : "My account"}</span>
+          </Link>
           <LangSwitch locale={locale} label={t.nav.language} />
           <a href={telLink} className="hidden items-center gap-2 text-sm font-bold text-ink hover:text-brand-700 xl:flex">
             <Phone className="h-4 w-4 text-brand-600" />
@@ -41,6 +45,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
             telHref={telLink}
             waHref={waLink(t.wa.greeting)}
             labels={{ menu: t.nav.menu, close: t.nav.close, book: t.nav.book, call: t.nav.call, whatsapp: t.floating.whatsapp }}
+            account={{ href: href(locale, "account"), label: locale === "sr" ? "Moj nalog (Klub Osmeh)" : "My account (Smile Club)" }}
           />
         </div>
       </div>

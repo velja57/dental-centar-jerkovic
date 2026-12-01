@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
+import { AccountCta } from "@/components/booking/AccountCta";
 import { ManageAppointment, type ManageData } from "@/components/booking/ManageAppointment";
+import { loyaltyEnabled } from "@/lib/features";
+import { getPatientSession } from "@/lib/patient-auth";
 import { clinic, telLink } from "@/content/clinic";
 import { db } from "@/db";
 import { appointments, doctors, patients, services } from "@/db/schema";
@@ -45,6 +48,7 @@ export default async function AppointmentPage({ params }: Props) {
   }
 
   const { a, s, d, p } = row;
+  const account = await getPatientSession();
   let preferences: string | null = null;
   if (a.preferences) {
     try {
@@ -110,6 +114,17 @@ export default async function AppointmentPage({ params }: Props) {
           bookingHref={href(locale, "booking")}
           cancelHours={clinic.booking.cancelHours}
         />
+        {!p.anonymizedAt && (a.status === "confirmed" || a.status === "pending" || a.status === "completed") && (
+          <AccountCta
+            token={a.token}
+            locale={locale}
+            loggedIn={!!account}
+            linked={!!account && p.accountId === account.id}
+            loyalty={loyaltyEnabled}
+            accountHref={href(locale, "account")}
+            loginHref={`${href(locale, "account")}?prijava=1`}
+          />
+        )}
       </div>
     </section>
   );

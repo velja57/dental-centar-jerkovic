@@ -15,3 +15,9 @@ export const emailEnabled = Boolean(process.env.RESEND_API_KEY && process.env.EM
  * plaća se po poruci). Dok nisu, poruke se samo beleže u admin → Poruke i sajt ne obećava SMS.
  */
 export const smsEnabled = Boolean(process.env.INFOBIP_BASE_URL && process.env.INFOBIP_API_KEY);
+
+/**
+ * Klub Osmeh (popust na svaku treću kontrolu ili čišćenje kamenca): uključuje se tek kada vlasnik odobri
+ * (i proveri pravila Stomatološke komore o popustima) — na Vercelu LOYALTY_ENABLED=1. Nalozi rade i bez toga.
+ */
+export const loyaltyEnabled = process.env.LOYALTY_ENABLED === "1";

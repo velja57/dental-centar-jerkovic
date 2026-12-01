@@ -8,7 +8,8 @@ import { categories } from "@/content/services";
 import { teamContent } from "@/content/team";
 import { parseSlugs } from "@/lib/availability";
 import { getDict } from "@/lib/dictionaries";
-import { emailEnabled } from "@/lib/features";
+import { emailEnabled, loyaltyEnabled } from "@/lib/features";
+import { getPatientSession } from "@/lib/patient-auth";
 import { initials, priceParts, priceText } from "@/lib/format";
 import { alternates, href, type Locale } from "@/lib/i18n";
 import { getActiveDoctors, getActiveServices } from "@/lib/public-data";
@@ -30,7 +31,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const locale = (await params).locale as Locale;
   const sp = await searchParams;
   const t = getDict(locale);
-  const [svcs, docs] = await Promise.all([getActiveServices(), getActiveDoctors()]);
+  const [svcs, docs, account] = await Promise.all([getActiveServices(), getActiveDoctors(), getPatientSession()]);
   const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
   const idBySlug = new Map(docs.map((d) => [d.slug, d.id]));
 
@@ -105,6 +106,10 @@ export default async function BookingPage({ params, searchParams }: Props) {
             privacyHref={href(locale, "privacy")}
             appointmentBase={href(locale, "appointment")}
             cancelHours={clinic.booking.cancelHours}
+            account={{ loggedIn: !!account, phone: account?.phone ?? null, name: account?.name ?? null }}
+            loyalty={loyaltyEnabled}
+            accountHref={href(locale, "account")}
+            loginHref={`${href(locale, "account")}?prijava=1`}
           />
         </div>
         <div className="mt-6">

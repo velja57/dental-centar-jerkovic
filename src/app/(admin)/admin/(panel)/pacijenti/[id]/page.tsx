@@ -4,7 +4,11 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarPlus, Download, FileText, Info, Mail, MessageCircle, Phone, Plus } from "lucide-react";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { Odontogram, type ToothEntry } from "@/components/admin/Odontogram";
-import { PatientForm, TreatmentForm } from "@/components/admin/forms";
+import { AccountPasswordForm, PatientForm, TreatmentForm } from "@/components/admin/forms";
+import { db } from "@/db";
+import { patientAccounts } from "@/db/schema";
+import { eq } from "drizzle-orm";
+import { loyaltyEnabled, loyaltyProgress } from "@/lib/loyalty";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Empty, METHOD_LABEL, PageHeader, Panel, rsd, StatTile, StatusBadge } from "@/components/admin/ui";
 import { addPaymentAction, anonymizePatientAction } from "@/lib/admin-actions";
@@ -16,7 +20,7 @@ import { allServices, patientDetail } from "@/lib/admin-data";
 import { requireSession } from "@/lib/auth";
 import { displayPhone, telHref, waNumber } from "@/lib/phone";
 import { doctorTitle } from "@/lib/site";
-import { fmtDateMedium, minToTime, nowInClinic } from "@/lib/time";
+import { fmtDateMedium, fmtStamp, minToTime, nowInClinic } from "@/lib/time";
 
 export const metadata: Metadata = { title: "Karton pacijenta" };
 
@@ -29,6 +33,10 @@ export default async function PatientPage({ params, searchParams }: Props) {
   const [data, svcs, plans] = await Promise.all([patientDetail(id), allServices(), plansForPatient(id)]);
   if (!data) notFound();
   await audit(s, "view", "patient", { entityId: id, patientId: id });
+  const [account] = data.patient.accountId
+    ? await db.select().from(patientAccounts).where(eq(patientAccounts.id, data.patient.accountId))
+    : [];
+  const club = account && loyaltyEnabled ? (await loyaltyProgress(account.id)).find((x) => x.patientId === id) : undefined;
   const { patient: p, appts, treatments, payments, balance } = data;
   const now = nowInClinic();
   const completed = appts.filter((a) => a.status === "completed").length;
@@ -202,6 +210,25 @@ export default async function PatientPage({ params, searchParams }: Props) {
               </SubmitButton>
             </form>
           </Panel>
+          {account && (
+            <Panel title="Nalog pacijenta (Klub Osmeh)">
+              <p className="text-sm text-slate-600">
+                Nalog od {fmtStamp(account.createdAt)} · prijava brojem {displayPhone(account.phone)} · obaveštenja o akcijama:{" "}
+                <strong className="text-ink">{account.marketingOptIn ? "da" : "ne"}</strong>
+              </p>
+              {club && (
+                <p className="mt-2 text-sm font-semibold text-coral-700">
+                  {club.nextDiscounted ? "Sledeća kontrola ili čišćenje kamenca: 20% popusta" : `Kontrola/čišćenje od učlanjenja: ${club.visits} (svaka treća sa popustom)`}
+                </p>
+              )}
+              {s.role === "admin" && (
+                <div className="mt-4">
+                  <p className="mb-2 text-xs text-slate-500">Pacijent je zaboravio lozinku? Postavite novu i saopštite mu je telefonom.</p>
+                  <AccountPasswordForm accountId={account.id} patientId={p.id} />
+                </div>
+              )}
+            </Panel>
+          )}
           <Panel title="Podaci o pacijentu">
             <PatientForm patient={p} />
           </Panel>

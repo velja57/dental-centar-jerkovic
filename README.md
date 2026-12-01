@@ -86,6 +86,13 @@ na stranici oblasti, u mapi sajta i sa oznakom „Stručno pregledao dr …“.
 **Kako do nas** (`/kako-do-nas`): navigacija, putanje iz okolnih mesta, radno vreme. Parking, prevoz i opis ulaza se upisuju u
 `src/content/clinic.ts` → `arrival` (dok su prazni, ne prikazuju se).
 
+**Nalozi pacijenata i Klub Osmeh:** posle zakazivanja pacijent bira samo lozinku (prijava brojem telefona) i dobija `/nalog`:
+termini cele porodice, planovi terapije, podsetnik za kontrolu, pristanak na obaveštenja o akcijama (poseban, dobrovoljan).
+Za nalog se vezuje samo pacijent iz termina; dete se dodaje kada roditelj zakaže dok je prijavljen ili sa stranice termina.
+Zaboravljena lozinka: admin → karton pacijenta → „Postavi“ novu lozinku. Popust (svaka treća kontrola ili čišćenje kamenca 20%)
+se prikazuje tek uz `LOYALTY_ENABLED=1` na Vercelu — uključiti kada vlasnik odobri i proveri pravila komore; tada admin na takvom
+terminu prikazuje „Klub Osmeh: 20% popusta“ i sam upisuje popust u rad.
+
 **Izmene baze:** nove tabele i kolone su u `scripts/migrate.mjs` i izvršavaju se same pri svakoj objavi (`npm run build`);
 lokalno `npm run db:migrate`. Postojeći podaci se ne menjaju.
 

@@ -10,6 +10,7 @@ import { chairsFree, doctorFreeIntervals, loadContext, parseSlugs, slotsFor, typ
 import { notifyAppointment } from "@/lib/notifications";
 import { sameName } from "@/lib/names";
 import { CONSENT_VERSION, cleanAttribution } from "@/lib/consent";
+import { getPatientSession } from "@/lib/patient-auth";
 import { normalizePhone } from "@/lib/phone";
 import { sendEmail } from "@/lib/email";
 import { sendSms } from "@/lib/sms";
@@ -51,7 +52,7 @@ export type BookingResult =
 
 async function findOrCreatePatient(
   exec: Executor,
-  p: { fullName: string; phone: string; email: string; guardianName: string | null },
+  p: { fullName: string; phone: string; email: string; guardianName: string | null; accountId?: number | null },
 ) {
   const candidates = await exec.select().from(patients).where(eq(patients.phone, p.phone));
   // Isto ime i bez kvačica: „Petrovic“ sa telefona je isti pacijent kao „Petrović“ iz ordinacije
@@ -59,13 +60,13 @@ async function findOrCreatePatient(
   if (match) {
     await exec
       .update(patients)
-      .set({ email: p.email || match.email, guardianName: p.guardianName || match.guardianName })
+      .set({ email: p.email || match.email, guardianName: p.guardianName || match.guardianName, accountId: match.accountId ?? p.accountId ?? null })
       .where(eq(patients.id, match.id));
     return match.id;
   }
   const [row] = await exec
     .insert(patients)
-    .values({ fullName: p.fullName, phone: p.phone, email: p.email || null, guardianName: p.guardianName, source: "online" })
+    .values({ fullName: p.fullName, phone: p.phone, email: p.email || null, guardianName: p.guardianName, source: "online", accountId: p.accountId ?? null })
     .returning({ id: patients.id });
   return row.id;
 }
@@ -125,11 +126,14 @@ export async function createBooking(raw: BookingInput): Promise<BookingResult> {
       srcCampaign: src?.campaign ?? null,
       srcReferrer: src?.referrer ?? null,
     };
+    // Prijavljen član Kluba Osmeh sa istim brojem telefona: termin (i dete) odmah ulaze u njegov nalog
+    const account = await getPatientSession();
     const patientData = {
       fullName: input.fullName,
       phone,
       email: input.email,
       guardianName: input.forChild ? input.guardianName : null,
+      accountId: account && account.phone === phone ? account.id : null,
     };
     const note = input.note || null;
 

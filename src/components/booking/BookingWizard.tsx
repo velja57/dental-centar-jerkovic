@@ -29,6 +29,7 @@ import { googleCalendarUrl } from "@/lib/calendar-links";
 import type { Dict } from "@/lib/dictionaries";
 import { normalizePhone } from "@/lib/phone";
 import { clinicToUtc, fmtDateLong, fmtDateMedium, minToTime, type Loc } from "@/lib/time";
+import { AccountCta } from "./AccountCta";
 import { PreferredDaysPicker, SlotPicker } from "./SlotPicker";
 
 export type WService = {
@@ -58,6 +59,11 @@ type Props = {
   privacyHref: string;
   appointmentBase: string;
   cancelHours: number;
+  /** Prijavljen član Kluba Osmeh (nalog pacijenta) i da li je popust uključen */
+  account: { loggedIn: boolean; phone: string | null; name: string | null };
+  loyalty: boolean;
+  accountHref: string;
+  loginHref: string;
 };
 
 type Form = {
@@ -133,10 +139,16 @@ export function BookingWizard(props: Props) {
   // Podaci sa prošlog zakazivanja na ovom uređaju (samo ako je pacijent tada to izabrao)
   useEffect(() => {
     const saved = readRemembered();
-    if (!saved) return;
-    setForm((f) => ({ ...f, ...saved }));
-    setRemember(true);
-    setRememberedShown(true);
+    if (saved) {
+      setForm((f) => ({ ...f, ...saved }));
+      setRemember(true);
+      setRememberedShown(true);
+    } else if (props.account.loggedIn && props.account.phone) {
+      // Član Kluba: broj telefona iz naloga (lokalni format), da se termin sam doda u nalog
+      const local = props.account.phone.startsWith("+381") ? "0" + props.account.phone.slice(4) : props.account.phone;
+      setForm((f) => ({ ...f, phone: f.phone || local, fullName: f.fullName || (props.account.name ?? "") }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const service = services.find((s) => s.id === serviceId) ?? null;
@@ -422,6 +434,15 @@ export function BookingWizard(props: Props) {
             labels={{ copy: t.copyLink, copied: t.copied, share: t.shareLink }}
           />
         )}
+        <AccountCta
+          token={result.token}
+          locale={locale}
+          loggedIn={props.account.loggedIn}
+          linked={props.account.loggedIn && normalizePhone(form.phone) === props.account.phone}
+          loyalty={props.loyalty}
+          accountHref={props.accountHref}
+          loginHref={props.loginHref}
+        />
         {confirmed && <p className="mt-5 text-sm text-slate-500">{t.cancelPolicy.replace("{h}", String(props.cancelHours))}</p>}
         <button
           type="button"
