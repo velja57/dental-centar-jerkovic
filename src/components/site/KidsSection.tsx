@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Award, CalendarCheck, HeartHandshake, MessagesSquare, Smile, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Award, CalendarCheck, HeartHandshake, MessagesSquare, Smile, Sparkles, Star } from "lucide-react";
 import { images } from "@/content/images";
 import type { Dict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
@@ -7,8 +7,25 @@ import { Photo } from "./Photo";
 
 const ICONS = [Smile, MessagesSquare, HeartHandshake, Award];
 
-/** „Za najmlađe“: zašto deca kod nas dolaze bez straha. Koristi se na početnoj i na stranici dečje stomatologije. */
-export function KidsSection({ t, locale, bookHref, free, className = "" }: { t: Dict; locale: Locale; bookHref: string; free: boolean; className?: string }) {
+/**
+ * „Za najmlađe“: zašto deca kod nas dolaze bez straha. Koristi se na početnoj i na stranici dečje stomatologije.
+ * Na početnoj „more“ dodaje link ka stranici dečje stomatologije (ta stranica je glavna za pretragu „dečji stomatolog“).
+ */
+export function KidsSection({
+  t,
+  locale,
+  bookHref,
+  free,
+  more,
+  className = "",
+}: {
+  t: Dict;
+  locale: Locale;
+  bookHref: string;
+  free: boolean;
+  more?: { href: string; label: string };
+  className?: string;
+}) {
   const k = t.kids;
   return (
     <section className={`relative overflow-hidden bg-coral-50/70 py-20 md:py-28 ${className}`}>
@@ -63,6 +80,11 @@ export function KidsSection({ t, locale, bookHref, free, className = "" }: { t: 
               </span>
             )}
           </div>
+          {more && (
+            <Link href={more.href} className="mt-6 inline-flex items-center gap-1.5 font-bold text-brand-700 hover:text-brand-800">
+              {more.label} <ArrowRight className="h-4 w-4" />
+            </Link>
+          )}
         </div>
       </div>
     </section>

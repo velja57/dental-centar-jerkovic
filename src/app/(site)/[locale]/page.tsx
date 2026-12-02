@@ -7,7 +7,6 @@ import {
   CalendarClock,
   CircleCheck,
   Clock,
-  Gift,
   HeartHandshake,
   MapPin,
   Phone,
@@ -21,6 +20,7 @@ import { DentalIcon } from "@/components/site/DentalIcon";
 import { HeroVideo } from "@/components/site/HeroVideo";
 import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
+import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
 import { PaymentStrip } from "@/components/site/Payment";
@@ -65,8 +65,8 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
 }
 
 /*
- * Redosled početne: ko smo i zakazivanje (hero sa recenzijom) → usluge → tim → cene i plaćanje → česta pitanja
- * → kontakt i lokacija. Svaka sekcija ima jednu namenu; zakazivanje je u zaglavlju, u hero delu, u kontaktu i
+ * Redosled početne: ko smo i zakazivanje (hero sa recenzijom) → usluge → za najmlađe (ponuda za roditelje) → tim
+ * → cene i plaćanje → česta pitanja → kontakt i lokacija. Svaka sekcija ima jednu namenu; zakazivanje je u zaglavlju, u hero delu, u kontaktu i
  * u traci na dnu ekrana na telefonu, a ostale sekcije vode dalje na detaljne stranice.
  */
 export default async function HomePage({ params }: Props) {
@@ -195,63 +195,35 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— USLUGE: sedam oblasti (dečja stomatologija istaknuta) + kratko „zašto mi“ ——— */}
+      {/* ——— USLUGE: sedam oblasti (iste kartice, poslednji red centriran) + kratko „zašto mi“ ——— */}
       <section className="bg-sand-50 py-20 md:py-28">
         <div className="container-page">
           <SectionHeading eyebrow={t.servicesSection.eyebrow} title={t.servicesSection.title} subtitle={t.servicesSection.subtitle} />
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 flex flex-wrap justify-center gap-4">
             {categories.map((cat) => {
               const min = lowestPrice(svcs.filter((s) => s.category === cat.key));
               const price = min !== null ? priceParts({ priceType: "from", priceFrom: min, priceTo: null }, locale, words).main : null;
-              const head = (
-                <div className="flex items-center gap-3.5 lg:gap-3 xl:gap-3.5">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white lg:h-10 lg:w-10 xl:h-12 xl:w-12">
-                    <DentalIcon name={cat.icon} className="h-7 w-7 lg:h-6 lg:w-6 xl:h-7 xl:w-7" />
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="text-lg leading-snug font-bold text-ink">{cat.title[locale]}</h3>
-                    {price && <p className="mt-0.5 text-sm font-bold text-brand-700">{price}</p>}
-                  </div>
-                </div>
-              );
-              const foot = (
-                <span className="mt-5 flex border-t border-slate-100 pt-4">
-                  <span className="inline-flex items-center gap-1 text-sm font-bold text-ink transition group-hover:text-brand-700">
-                    {t.common.learnMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
-                  </span>
-                </span>
-              );
-              const cardClass = "group flex flex-col rounded-3xl border border-sand-200 bg-white transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft";
-              if (cat.key === "decja") {
-                return (
-                  <Link key={cat.key} href={serviceCategoryHref(locale, cat.key)} className={`${cardClass} overflow-hidden sm:col-span-2 lg:col-span-1 lg:row-span-2`}>
-                    <span className="relative block aspect-[16/9] overflow-hidden bg-brand-50 sm:aspect-[21/9] lg:aspect-auto lg:min-h-52 lg:flex-1">
-                      <Photo
-                        src={cat.image.src}
-                        alt={cat.image.alt[locale]}
-                        fill
-                        sizes="(min-width: 1024px) 24vw, (min-width: 640px) 90vw, 100vw"
-                        className="object-cover transition duration-500 group-hover:scale-105"
-                      />
-                    </span>
-                    <div className="flex flex-col p-6 lg:p-5 xl:p-6">
-                      {head}
-                      <span className="mt-3 text-sm leading-relaxed text-slate-600">{cat.short[locale]}</span>
-                      {kidsFree && (
-                        <span className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full bg-coral-50 px-3 py-1 text-[13px] font-bold text-coral-700">
-                          <Gift className="h-3.5 w-3.5" /> {t.kids.free}
-                        </span>
-                      )}
-                      {foot}
-                    </div>
-                  </Link>
-                );
-              }
               return (
-                <Link key={cat.key} href={serviceCategoryHref(locale, cat.key)} className={`${cardClass} p-6 lg:p-5 xl:p-6`}>
-                  {head}
+                <Link
+                  key={cat.key}
+                  href={serviceCategoryHref(locale, cat.key)}
+                  className="group flex w-full flex-col rounded-3xl border border-sand-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)] lg:p-5 xl:p-6"
+                >
+                  <div className="flex items-center gap-3.5 lg:gap-3 xl:gap-3.5">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white lg:h-10 lg:w-10 xl:h-12 xl:w-12">
+                      <DentalIcon name={cat.icon} className="h-7 w-7 lg:h-6 lg:w-6 xl:h-7 xl:w-7" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-lg leading-snug font-bold text-ink">{cat.title[locale]}</h3>
+                      {price && <p className="mt-0.5 text-sm font-bold text-brand-700">{price}</p>}
+                    </div>
+                  </div>
                   <span className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{cat.short[locale]}</span>
-                  {foot}
+                  <span className="mt-5 flex border-t border-slate-100 pt-4">
+                    <span className="inline-flex items-center gap-1 text-sm font-bold text-ink transition group-hover:text-brand-700">
+                      {t.common.learnMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                    </span>
+                  </span>
                 </Link>
               );
             })}
@@ -280,6 +252,9 @@ export default async function HomePage({ params }: Props) {
           </section>
         </div>
       </section>
+
+      {/* ——— ZA NAJMLAĐE: ponuda za roditelje sa svojim dugmetom (pregled deteta je unapred izabran) ——— */}
+      <KidsSection t={t} locale={locale} bookHref={bookHref} free={kidsFree} more={{ href: serviceCategoryHref(locale, "decja"), label: t.kids.more }} />
 
       {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora) ——— */}
       <section className="bg-brand-50/60 py-20 md:py-28">
