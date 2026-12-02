@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone, Star } from "lucide-react";
 import { clinic, mapsDirectionsUrl, telLink } from "@/content/clinic";
 import { categories } from "@/content/services";
 import type { Dict } from "@/lib/dictionaries";
@@ -19,13 +19,10 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
   ];
   return (
     <footer className="bg-brand-950 text-brand-100">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.25fr_0.75fr_1fr_1.1fr_1fr]">
+      <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.1fr_0.75fr_1fr_1.1fr_1.15fr]">
         <div>
           <Logo light />
           <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-brand-100/75">{t.footer.tagline}</p>
-          <Link href={href(locale, "booking")} className="btn btn-primary mt-6">
-            {t.common.bookOnline}
-          </Link>
         </div>
         <div>
           <h2 className="text-sm font-bold tracking-wider text-white uppercase">{t.footer.explore}</h2>
@@ -74,6 +71,12 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
               <a href={`mailto:${clinic.email}`} className="flex items-center gap-2.5 break-all text-brand-100/80 hover:text-white">
                 <Mail className="h-4 w-4 shrink-0 text-brand-300" />
                 {clinic.email}
+              </a>
+            </li>
+            <li>
+              <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" className="flex items-center gap-2.5 text-brand-100/80 hover:text-white">
+                <Star className="h-4 w-4 shrink-0 text-brand-300" />
+                {t.footer.reviews}
               </a>
             </li>
             {clinic.social.instagram && (

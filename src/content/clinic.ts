@@ -20,8 +20,9 @@ export const clinic = {
   // Tačka sa Google Business profila (Google Mape, provereno 24.11.2026.)
   geo: { lat: 44.8941237, lng: 20.2870849 },
   google: {
+    // Ocena i broj recenzija sa Google profila (ručno provereno 2. 12. 2026.); uživo kada se podesi GOOGLE_PLACES_API_KEY
     rating: 4.9,
-    reviewCount: 13,
+    reviewCount: 14,
     // Google Business profil ordinacije (Place ID i CID provereni 24.11.2026. — vode na „Dental Centar Jerkovic“, Stevana Dubajića 53)
     placeId: "ChIJx3v2e0xnWkcRzMEXiwDmG6A",
     profileUrl: "https://www.google.com/maps?cid=11537067760447635916",

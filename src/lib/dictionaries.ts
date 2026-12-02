@@ -14,8 +14,8 @@ const sr = {
     prices: "Cenovnik",
     team: "Tim",
     contact: "Kontakt",
-    book: "Zakaži termin",
-    call: "Pozovi",
+    book: "Zakažite pregled",
+    call: "Pozovite",
     menu: "Meni",
     close: "Zatvori",
     skip: "Preskoči na sadržaj",
@@ -27,7 +27,7 @@ const sr = {
     allSlots: "Svi termini",
     bookOnline: "Zakaži online",
     breadcrumb: "Putanja",
-    learnMore: "Saznaj više",
+    learnMore: "Saznajte više",
     from: "od",
     free: "Besplatno",
     onRequest: "Na upit",
@@ -56,19 +56,7 @@ const sr = {
     nextSlotLabel: "Prvi slobodan termin",
     nextSlotService: "Besplatan prvi pregled",
     seeSlots: "Pogledajte slobodne termine",
-    ratingLabel: "ocena na Google-u",
     trust: ["Prva konsultacija besplatna", "Radimo i do 19h", "Plaćanje na rate", "Potvrda termina odmah"],
-  },
-  family: {
-    eyebrow: "Za celu porodicu",
-    title: "Jedna ordinacija za sve generacije",
-    subtitle:
-      "Od prvog mlečnog zuba do novog osmeha: tri oblasti stomatologije pod istim krovom, sa timom koji zajedno planira vašu terapiju.",
-    cards: [
-      { key: "decja", title: "Za najmlađe", text: "Prvi pregledi kroz igru, popravka mlečnih zuba i zaštita od karijesa, strpljivo i nežno." },
-      { key: "ortodoncija", title: "Za pravilan osmeh", text: "Mobilni i fiksni aparati i providne folije za decu, tinejdžere i odrasle." },
-      { key: "protetika", title: "Za funkciju i samopouzdanje", text: "Krunice, mostovi, proteze i implanti koji izgledaju i rade kao pravi zubi." },
-    ],
   },
   kids: {
     eyebrow: "Za najmlađe",
@@ -110,21 +98,25 @@ const sr = {
     stripTitle: "Moguće je plaćanje na rate",
     stripText: "Za veće radove ne morate da platite sve odjednom.",
   },
+  heroReview: {
+    source: "Google recenzija",
+    // ispred ide ocena („4,9/5“), {count} npr. „14 recenzija“
+    summary: "na Google-u · {count}",
+    // oblici reči za 1, 2–4 i 5+ (21 recenzija, 22 recenzije, 25 recenzija)
+    reviewWords: ["recenzija", "recenzije", "recenzija"] as [string, string, string],
+    allReviews: "Sve recenzije na Google-u",
+  },
   servicesSection: {
     eyebrow: "Usluge",
     title: "Sve što vašim zubima treba",
-    subtitle: "Pregledi, lečenje, estetika, ortodoncija i protetika, sa jasnim cenama unapred.",
+    subtitle: "Za decu i odrasle, od prvog pregleda do novog osmeha. Uz svaku oblast vidite okvirnu cenu.",
   },
-  how: {
-    eyebrow: "Online zakazivanje",
-    title: "Termin za manje od minuta",
-    subtitle: "Bez čekanja na telefonu i bez dopisivanja. Slobodni termini su uvek ažurni.",
-    steps: [
-      { title: "Izaberite uslugu", text: "Od besplatnog prvog pregleda do konsultacije za aparatić ili implant." },
-      { title: "Izaberite termin", text: "Vidite sve slobodne termine i birate onaj koji vam odgovara, i doktora ako želite." },
-      emailEnabled
-        ? { title: "Stiže potvrda", text: "Potvrda i podsetnik stižu na e-mail, a termin možete pomeriti jednim klikom." }
-        : { title: "Potvrda odmah", text: "Potvrdu vidite odmah na ekranu, termin dodajete u kalendar telefona i pomerate ga jednim klikom." },
+  trustStrip: {
+    title: "Zašto pacijenti biraju nas",
+    items: [
+      { title: "Tri specijalnosti, jedan tim", text: "Dečji stomatolog, ortodont i protetičar zajedno planiraju vašu terapiju." },
+      { title: "Plan terapije i cena unapred", text: "Posle pregleda znate šta je potrebno, kojim redom i koliko košta." },
+      { title: "Pažljivo i bez žurbe", text: "Svaki korak objasnimo unapred i radimo vašim tempom." },
     ],
   },
   why: {
@@ -145,31 +137,17 @@ const sr = {
     eyebrow: "Naš tim",
     title: "Ljudi kojima ćete poveriti osmeh",
     subtitle: "Mali tim i posvećen pristup. Pacijenti nas pamte po strpljenju i pažnji.",
-    cta: "Upoznajte tim",
-  },
-  reviewsSection: {
-    eyebrow: "Iskustva pacijenata",
-    title: "Šta kažu naši pacijenti",
-    subtitle: "Prosečna ocena {rating} na Google-u, na osnovu {count} recenzija.",
-    cta: "Sve recenzije na Google-u",
-    source: "Google recenzija",
-    write: "Bili ste kod nas? Ostavite recenziju na Google-u",
+    cta: "Upoznajte naš tim",
   },
   pricesSection: {
     eyebrow: "Cene",
     title: "Jasne cene, bez iznenađenja",
     subtitle: "Okvirne cene najčešćih usluga. Tačnu cenu dobijate na besplatnom prvom pregledu.",
-    paymentTitle: "Lakše plaćanje",
-    payment: [
-      "Plaćanje karticama na rate i čekovima",
-      "Saradnja sa privatnim osiguranjima",
-      "Besplatna prva konsultacija",
-      "Plan plaćanja u fazama za veće radove",
-    ],
+    cta: "Pogledajte kompletan cenovnik",
   },
   emergency: {
-    title: "Boli vas zub?",
-    text: "Hitne slučajeve (jak bol, otok, povreda zuba) primamo isključivo telefonom. Pozovite nas i dogovorićemo najbrži mogući termin.",
+    title: "Hitan slučaj?",
+    text: "Jak bol, otok ili povreda zuba: hitne slučajeve primamo isključivo telefonom. Pozovite nas i dogovorićemo najbrži mogući termin.",
     cta: "Pozovite odmah",
   },
   abroad: {
@@ -180,17 +158,14 @@ const sr = {
   faqSection: {
     eyebrow: "Česta pitanja",
     title: "Imate pitanje?",
-    more: "Niste pronašli odgovor? Pozovite nas ili pišite na WhatsApp.",
+    more: "Ne vidite svoje pitanje? Pozovite nas ili pišite na WhatsApp, rado ćemo odgovoriti.",
   },
   location: {
-    eyebrow: "Lokacija",
+    eyebrow: "Kontakt i lokacija",
+    writeUs: "Ili nam pišite:",
+    directionsPage: "Kako do nas",
     title: "Stomatološka ordinacija u Batajnici",
     subtitle: "Stevana Dubajića 53, Batajnica. Lako nam je doći i iz {nearby}.",
-  },
-  ctaBand: {
-    title: "Vaš novi osmeh je na klik od vas",
-    text: "Prvi pregled je besplatan. Zakažite termin koji vam odgovara.",
-    cta: "Zakaži besplatan pregled",
   },
   servicesPage: {
     title: "Usluge",
@@ -411,6 +386,7 @@ const sr = {
     staff: "Prijava za osoblje",
     photos: "Fotografije: Unsplash (privremeno)",
     follow: "Pratite nas na Instagramu",
+    reviews: "Recenzije na Google-u",
   },
   floating: {
     whatsapp: "Pišite nam na WhatsApp",
@@ -437,7 +413,7 @@ const en: Dict = {
     prices: "Prices",
     team: "Team",
     contact: "Contact",
-    book: "Book now",
+    book: "Book a visit",
     call: "Call",
     menu: "Menu",
     close: "Close",
@@ -479,19 +455,7 @@ const en: Dict = {
     nextSlotLabel: "Next available",
     nextSlotService: "Free first check-up",
     seeSlots: "See available times",
-    ratingLabel: "rating on Google",
     trust: ["Free first consultation", "Open until 7 pm", "Pay in instalments", "Instant confirmation"],
-  },
-  family: {
-    eyebrow: "For the whole family",
-    title: "One clinic for every generation",
-    subtitle:
-      "From the first baby tooth to a brand-new smile: three fields of dentistry under one roof, with a team that plans your treatment together.",
-    cards: [
-      { key: "decja", title: "For the little ones", text: "Playful first visits, baby tooth fillings and cavity prevention, with patience and care." },
-      { key: "ortodoncija", title: "For a straight smile", text: "Removable and fixed braces and clear aligners for children, teens and adults." },
-      { key: "protetika", title: "For function and confidence", text: "Crowns, bridges, dentures and implants that look and work like real teeth." },
-    ],
   },
   kids: {
     eyebrow: "For the little ones",
@@ -533,21 +497,23 @@ const en: Dict = {
     stripTitle: "Instalment payments available",
     stripText: "For larger treatments you don't have to pay everything at once.",
   },
+  heroReview: {
+    source: "Google review",
+    summary: "on Google · {count}",
+    reviewWords: ["review", "reviews", "reviews"],
+    allReviews: "All reviews on Google",
+  },
   servicesSection: {
     eyebrow: "Services",
     title: "Everything your teeth need",
-    subtitle: "Check-ups, treatment, cosmetic work, orthodontics and prosthodontics, with clear prices upfront.",
+    subtitle: "For children and adults, from the first check-up to a brand-new smile. Each area shows a guide price.",
   },
-  how: {
-    eyebrow: "Online booking",
-    title: "Book in under a minute",
-    subtitle: "No waiting on the phone and no back-and-forth messages. Available times are always up to date.",
-    steps: [
-      { title: "Choose a service", text: "From a free first check-up to a consultation for braces or implants." },
-      { title: "Pick a time", text: "See every available slot and choose the one that suits you, and your dentist if you like." },
-      emailEnabled
-        ? { title: "Get confirmation", text: "Confirmation and a reminder arrive by e-mail, and you can reschedule in one click." }
-        : { title: "Instant confirmation", text: "You see the confirmation on screen right away, add the appointment to your phone's calendar and reschedule in one click." },
+  trustStrip: {
+    title: "Why patients choose us",
+    items: [
+      { title: "Three specialties, one team", text: "A pediatric dentist, an orthodontist and a prosthodontist plan your treatment together." },
+      { title: "Treatment plan and price upfront", text: "After the check-up you know what's needed, in what order and what it costs." },
+      { title: "Careful, never rushed", text: "We explain every step in advance and work at your pace." },
     ],
   },
   why: {
@@ -568,31 +534,17 @@ const en: Dict = {
     eyebrow: "Our team",
     title: "The people you'll trust with your smile",
     subtitle: "A small team with a personal approach. Patients remember us for our patience and care.",
-    cta: "Meet the team",
-  },
-  reviewsSection: {
-    eyebrow: "Patient stories",
-    title: "What our patients say",
-    subtitle: "Average rating of {rating} on Google, based on {count} reviews.",
-    cta: "All reviews on Google",
-    source: "Google review",
-    write: "Been to see us? Leave a Google review",
+    cta: "Meet our team",
   },
   pricesSection: {
     eyebrow: "Prices",
     title: "Clear prices, no surprises",
     subtitle: "Guide prices for our most common treatments. You get an exact quote at your free first check-up.",
-    paymentTitle: "Easier payment",
-    payment: [
-      "Instalment cards and cheques",
-      "We work with private insurers",
-      "Free first consultation",
-      "Staged payment plans for larger treatments",
-    ],
+    cta: "See the full price list",
   },
   emergency: {
-    title: "Toothache?",
-    text: "We only take urgent cases (severe pain, swelling, a dental injury) by phone. Call us and we'll arrange the earliest possible appointment.",
+    title: "Dental emergency?",
+    text: "Severe pain, swelling or a dental injury: we only take urgent cases by phone. Call us and we'll arrange the earliest possible appointment.",
     cta: "Call now",
   },
   abroad: {
@@ -603,17 +555,14 @@ const en: Dict = {
   faqSection: {
     eyebrow: "FAQ",
     title: "Got a question?",
-    more: "Didn't find your answer? Call us or message us on WhatsApp.",
+    more: "Don't see your question? Call us or message us on WhatsApp and we'll be happy to help.",
   },
   location: {
-    eyebrow: "Location",
+    eyebrow: "Contact and location",
+    writeUs: "Or message us:",
+    directionsPage: "How to find us",
     title: "Our dental clinic in Batajnica",
     subtitle: "Stevana Dubajića 53, Batajnica, Belgrade. Easy to reach from {nearby} too.",
-  },
-  ctaBand: {
-    title: "Your new smile is one click away",
-    text: "Your first check-up is free. Book a time that suits you.",
-    cta: "Book a free check-up",
   },
   servicesPage: {
     title: "Services",
@@ -835,6 +784,7 @@ const en: Dict = {
     staff: "Staff login",
     photos: "Photos: Unsplash (temporary)",
     follow: "Follow us on Instagram",
+    reviews: "Reviews on Google",
   },
   floating: {
     whatsapp: "Message us on WhatsApp",

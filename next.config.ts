@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
     // Kasnije pravilo pobeđuje kada dva postavljaju isto zaglavlje (Referrer-Policy za privatne stranice).
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Probne (preview) verzije na Vercelu nikad u Google-u. Važi samo za VERCEL_ENV=preview; produkcija
+      // (vercel.app sada, sopstveni domen kasnije) ostaje vidljiva.
+      ...(process.env.VERCEL_ENV === "preview" ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
       { source: "/admin", headers: privateHeaders },
       { source: "/admin/:path*", headers: privateHeaders },
       { source: "/termin/:path*", headers: privateHeaders },

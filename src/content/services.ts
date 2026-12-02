@@ -100,6 +100,10 @@ export const categories: Category[] = [
           a: "Govorite o pregledu mirno i bez reči kao što su „boli“ ili „bocka“. Prvi dolazak je upoznavanje, a roditelj je sve vreme uz dete.",
         },
         {
+          q: "Moje dete se plaši zubara. Šta da radim?",
+          a: "Neka prvi dolazak bude samo upoznavanje. Naš dečji stomatolog radi kroz igru i bez prisile, a roditelj je uz dete sve vreme.",
+        },
+        {
           q: "Koliko često dete treba da ide na kontrolu?",
           a: "Najčešće na šest meseci, a češće ako je dete sklono karijesu. Raspored kontrola stomatolog predlaže posle pregleda.",
         },
@@ -116,6 +120,10 @@ export const categories: Category[] = [
         {
           q: "How can I prepare my child for the first visit?",
           a: "Talk about it calmly and avoid words like “hurt” or “needle”. The first visit is just getting to know us, and a parent stays with the child the whole time.",
+        },
+        {
+          q: "My child is afraid of the dentist. What should I do?",
+          a: "Make the first visit just a get-to-know-us. Our pediatric dentist works through play and never forces anything, and a parent stays with the child the whole time.",
         },
         {
           q: "How often should my child have a check-up?",
@@ -411,8 +419,8 @@ export const categories: Category[] = [
     seoTitle: { sr: "Lečenje i popravka zuba u Batajnici", en: "Fillings and root canal treatment in Batajnica" },
     h1: { sr: "Lečenje i popravka zuba", en: "Fillings, root canals and extractions" },
     short: {
-      sr: "Popravka zuba, lečenje kanala i vađenje, bezbolno, uz lokalnu anesteziju.",
-      en: "Fillings, root canals and extractions, pain-free with local anaesthesia.",
+      sr: "Popravka zuba, lečenje kanala i vađenje, uz savremenu lokalnu anesteziju.",
+      en: "Fillings, root canals and extractions, with modern local anaesthesia.",
     },
     intro: {
       sr: "Bilo da je u pitanju mali karijes ili zub koji boli, cilj nam je da sačuvamo prirodan zub kad god je moguće. Radimo pažljivo, uz lokalnu anesteziju, i pre početka uvek objasnimo šta radimo i koliko košta.",
@@ -452,7 +460,7 @@ export const categories: Category[] = [
       sr: [
         {
           q: "Da li je lečenje zuba bolno?",
-          a: "Uz savremenu lokalnu anesteziju intervencija je bezbolna. Ako se plašite, recite nam, idemo vašim tempom.",
+          a: "Pre intervencije dobijate savremenu lokalnu anesteziju, pa većina pacijenata oseti samo blag pritisak. Ako se plašite, recite nam, idemo vašim tempom.",
         },
         {
           q: "Šta da radim ako me boli zub?",
@@ -466,7 +474,7 @@ export const categories: Category[] = [
       en: [
         {
           q: "Does dental treatment hurt?",
-          a: "With modern local anaesthesia the treatment is pain-free. If you're anxious, tell us, and we'll go at your pace.",
+          a: "You get modern local anaesthesia before the procedure, so most patients feel only slight pressure. If you're anxious, tell us, and we'll go at your pace.",
         },
         {
           q: "What should I do if I have a toothache?",

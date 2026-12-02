@@ -5,7 +5,7 @@ import type { Dict } from "@/lib/dictionaries";
 import { href, type Locale } from "@/lib/i18n";
 import { ViberIcon, WhatsAppIcon } from "./BrandIcons";
 
-/** Desktop: plutajuća WhatsApp/Viber dugmad. Telefon: traka na dnu ekrana (Pozovi · WhatsApp · Zakaži). */
+/** Desktop: plutajuća WhatsApp/Viber dugmad. Telefon: traka na dnu ekrana (Pozovite · Zakažite pregled). */
 export function ContactDock({ locale, t }: { locale: Locale; t: Dict }) {
   return (
     <>
@@ -30,15 +30,12 @@ export function ContactDock({ locale, t }: { locale: Locale; t: Dict }) {
         </a>
       </div>
 
+      {/* Samo dve radnje (poziv i zakazivanje); WhatsApp i Viber su u meniju, u delu „Kontakt“ i na stranici Kontakt */}
       <div data-area="dock" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
-        <div className="grid grid-cols-[1fr_1fr_1.4fr] gap-2">
+        <div className="grid grid-cols-[1fr_1.5fr] gap-2">
           <a href={telLink} className="btn btn-outline px-2 py-2.5 text-sm">
             <Phone className="h-4 w-4" />
             {t.nav.call}
-          </a>
-          <a href={waLink(t.wa.greeting)} target="_blank" rel="noopener" className="btn bg-[#25D366]/12 px-2 py-2.5 text-sm text-[#128C4B]">
-            <WhatsAppIcon className="h-4 w-4" />
-            WhatsApp
           </a>
           <Link href={href(locale, "booking")} className="btn btn-primary px-2 py-2.5 text-sm">
             <CalendarCheck className="h-4 w-4" />

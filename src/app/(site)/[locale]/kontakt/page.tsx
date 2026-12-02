@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, CalendarCheck, Clock, Mail, MapPin, Phone, Siren } from "lucide-react";
 import { ViberIcon, WhatsAppIcon } from "@/components/site/BrandIcons";
+import { DentalIcon } from "@/components/site/DentalIcon";
 import { HoursList } from "@/components/site/HoursList";
 import { MapFacade } from "@/components/site/MapFacade";
 import { PageHero } from "@/components/site/ui";
@@ -58,6 +59,29 @@ export default async function ContactPage({ params }: Props) {
                 </span>
               </a>
             ))}
+          </div>
+          {/* Hitni slučajevi (samo telefonom) i pacijenti iz inostranstva (procena preko WhatsApp-a) */}
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="flex gap-4 rounded-3xl bg-coral-50 p-6">
+              <Siren className="mt-0.5 h-6 w-6 shrink-0 text-coral-600" />
+              <div>
+                <h2 className="text-lg font-bold text-ink">{t.emergency.title}</h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-slate-700">{t.emergency.text}</p>
+                <a href={telLink} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-coral-700 hover:text-coral-800">
+                  <Phone className="h-4 w-4" /> {clinic.phoneDisplay}
+                </a>
+              </div>
+            </div>
+            <div className="flex gap-4 rounded-3xl bg-brand-50 p-6">
+              <DentalIcon name="implant" className="mt-0.5 h-6 w-6 shrink-0 text-brand-700" />
+              <div>
+                <h2 className="text-lg font-bold text-ink">{t.abroad.title}</h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-slate-700">{t.abroad.text}</p>
+                <a href={waLink(t.wa.abroad)} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#128C4B] hover:underline">
+                  <WhatsAppIcon className="h-4 w-4" /> {t.abroad.cta}
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -25,16 +25,16 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
         </Link>
         <NavLinks items={items} homeHref={homeHref} label={t.nav.mainNav} />
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href={href(locale, "account")} className="hidden items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-brand-700 md:flex" aria-label={locale === "sr" ? "Moj nalog" : "My account"}>
+          <Link href={href(locale, "account")} className="hidden items-center gap-1.5 text-sm font-bold whitespace-nowrap text-slate-600 hover:text-brand-700 md:flex" aria-label={locale === "sr" ? "Moj nalog" : "My account"}>
             <UserRound className="h-4 w-4" />
             <span className="hidden 2xl:inline">{locale === "sr" ? "Moj nalog" : "My account"}</span>
           </Link>
           <LangSwitch locale={locale} label={t.nav.language} />
-          <a href={telLink} className="hidden items-center gap-2 text-sm font-bold text-ink hover:text-brand-700 xl:flex">
+          <a href={telLink} className="hidden items-center gap-2 text-sm font-bold whitespace-nowrap text-ink hover:text-brand-700 xl:flex">
             <Phone className="h-4 w-4 text-brand-600" />
             {clinic.phoneDisplay}
           </a>
-          <Link href={bookHref} className="btn btn-primary hidden sm:inline-flex">
+          <Link href={bookHref} className="btn btn-primary hidden whitespace-nowrap sm:inline-flex">
             {t.nav.book}
           </Link>
           <MobileNav

@@ -6,6 +6,17 @@ import type { Loc } from "@/lib/time";
 export type ReviewItem = { author: string; authorUrl?: string; rating: number; text: string; when?: string };
 export type ReviewsData = { rating: number; count: number; items: ReviewItem[]; live: boolean };
 
+const featuredStatic = staticReviews.find((r) => r.featured) ?? staticReviews[0];
+
+/**
+ * Recenzija za karticu na vrhu početne: uvek ista, ručno izabrana (content/reviews.ts). Ako je ista recenzija
+ * stigla i uživo sa Google-a, koristi se Google-ov tekst i link ka autoru.
+ */
+export function featuredReview(data: ReviewsData, locale: Loc): ReviewItem {
+  const live = data.live ? data.items.find((r) => r.author.trim().toLowerCase() === featuredStatic.author.toLowerCase()) : undefined;
+  return live ?? { author: featuredStatic.author, rating: featuredStatic.rating, text: featuredStatic.text[locale] };
+}
+
 type PlacesReview = {
   rating?: number;
   text?: { text?: string };
