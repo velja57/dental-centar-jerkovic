@@ -1,6 +1,8 @@
 // Tim ordinacije. Ime, boja u kalendaru i aktivnost menjaju se i u admin panelu (Podešavanja → Doktori);
 // biografije i oblasti rada menjaju se ovde.
 
+import type { SitePhoto } from "./images";
+
 type L = { sr: string; en: string };
 
 export type TeamMember = {
@@ -10,6 +12,9 @@ export type TeamMember = {
   role: L;
   bio: L;
   focus: { sr: string[]; en: string[] };
+  // Portret (uspravan 4:5, npr. 1200×1500, svetla pozadina). Fajl u public/tim/, npr. { src: "/tim/milos-jerkovic.jpg", alt: {...} }.
+  // Dok ga nema, prikazuje se kartica sa inicijalima u boji doktora.
+  photo?: SitePhoto;
   color: string; // boja u kalendaru
   username: string; // korisničko ime za admin panel
   isAdmin?: boolean;

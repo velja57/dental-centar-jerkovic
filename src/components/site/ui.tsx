@@ -1,6 +1,7 @@
 import { ChevronDown, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import { initials } from "@/lib/format";
+import { Photo } from "./Photo";
 
 export function SectionHeading({
   eyebrow,
@@ -52,8 +53,15 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
   );
 }
 
-export function DoctorAvatar({ name, color, size = "lg" }: { name: string; color: string; size?: "sm" | "md" | "lg" }) {
+export function DoctorAvatar({ name, color, size = "lg", photo }: { name: string; color: string; size?: "sm" | "md" | "lg"; photo?: string }) {
   const sizes = { sm: "h-9 w-9 text-sm", md: "h-14 w-14 text-lg", lg: "h-24 w-24 text-3xl" };
+  if (photo) {
+    return (
+      <span className={`relative inline-flex shrink-0 overflow-hidden rounded-full bg-sand-100 ${sizes[size]}`} aria-hidden="true">
+        <Photo src={photo} alt="" fill sizes="96px" className="object-cover object-top" />
+      </span>
+    );
+  }
   return (
     <span
       className={`relative inline-flex shrink-0 items-center justify-center rounded-full font-extrabold text-white ${sizes[size]}`}
@@ -62,6 +70,35 @@ export function DoctorAvatar({ name, color, size = "lg" }: { name: string; color
     >
       {initials(name)}
     </span>
+  );
+}
+
+/**
+ * Uspravan portret doktora (luk). Sa fotografijom: prava fotografija. Bez nje: površina u boji doktora sa
+ * inicijalima. U lokalnom pregledu (dev) dodatno piše gde ide fotografija, da se vidi raspored pre slikanja.
+ */
+export function DoctorPortrait({ name, color, photo, alt, sizes, note }: { name: string; color: string; photo?: string; alt?: string; sizes: string; note?: string }) {
+  return (
+    <div className="arch relative aspect-[4/5] overflow-hidden bg-sand-100 shadow-soft">
+      {photo ? (
+        <Photo src={photo} alt={alt ?? name} fill sizes={sizes} className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center" style={{ background: `linear-gradient(160deg, ${color}26, ${color}0d 55%, #fff 100%)` }}>
+          <span
+            className="flex h-28 w-28 items-center justify-center rounded-full text-4xl font-extrabold text-white shadow-lift"
+            style={{ background: `linear-gradient(140deg, ${color}, ${color}cc)` }}
+            aria-hidden="true"
+          >
+            {initials(name)}
+          </span>
+          {note && (
+            <span className="absolute inset-x-6 bottom-6 rounded-full border border-dashed border-slate-300 bg-white/80 px-3 py-1.5 text-center text-xs font-semibold text-slate-500">
+              {note}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

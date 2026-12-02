@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowRight, CalendarCheck, Clock, MapPin, Phone } from "lucide-react";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { JsonLd } from "@/components/site/JsonLd";
+import { KidsSection } from "@/components/site/KidsSection";
+import { PaymentStrip } from "@/components/site/Payment";
 import { Photo } from "@/components/site/Photo";
 import { Check, DoctorAvatar, FaqList } from "@/components/site/ui";
 import { categorySlugs } from "@/content/category-slugs";
@@ -199,9 +201,14 @@ export default async function CategoryPage({ params }: Props) {
               })}
             </ul>
             <p className="mt-3 text-sm text-slate-500">{t.servicesPage.priceNote}</p>
+            <PaymentStrip t={t} className="mt-6" />
           </div>
         </div>
       </section>
+
+      {cat.key === "decja" && (
+        <KidsSection t={t} locale={locale} bookHref={bookHref} free={svcs.find((s) => s.slug === "prvi-pregled-deteta")?.priceType === "free"} />
+      )}
 
       <section className="bg-sand-50 py-16 md:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
@@ -235,7 +242,7 @@ export default async function CategoryPage({ params }: Props) {
             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {catDoctors.map((d) => (
                 <div key={d.id} className="card flex items-center gap-4 p-5">
-                  <DoctorAvatar name={d.name} color={d.color} size="md" />
+                  <DoctorAvatar name={d.name} color={d.color} size="md" photo={teamContent(d.slug)?.photo?.src} />
                   <div className="min-w-0">
                     <Link href={`${href(locale, "team")}#${d.slug}`} className="font-bold text-ink hover:text-brand-700">
                       {doctorTitle(d.name, locale)}

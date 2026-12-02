@@ -63,3 +63,8 @@ export const images = {
     alt: { sr: "Moderna čekaonica", en: "Modern waiting room" },
   },
 } satisfies Record<string, SitePhoto>;
+
+// Kratak video ordinacije za vrh početne strane (umesto fotografije).
+// Kada stigne: 10–15 s, bez zvuka, uspravan kadar 4:5 (npr. 1080×1350), MP4 (H.264), do ~3 MB.
+// Fajlove staviti u public/video/ i ovde upisati, npr. { src: "/video/ordinacija.mp4", poster: "/video/ordinacija.jpg" }.
+export const heroVideo: { src: string; poster: string } | null = null;

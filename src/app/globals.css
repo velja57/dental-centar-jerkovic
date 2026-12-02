@@ -141,6 +141,10 @@
   .hatch {
     background-image: repeating-linear-gradient(135deg, rgb(148 163 184 / 0.28) 0 6px, transparent 6px 12px);
   }
+  /* Fotografija u obliku luka (portreti doktora, sekcija za decu) */
+  .arch {
+    border-radius: 999px 999px 2rem 2rem;
+  }
   .no-scrollbar {
     scrollbar-width: none;
   }

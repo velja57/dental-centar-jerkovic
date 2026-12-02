@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
-import { Check, DoctorAvatar, PageHero } from "@/components/site/ui";
+import { Check, DoctorPortrait, PageHero } from "@/components/site/ui";
 import { teamContent } from "@/content/team";
 import { getDict } from "@/lib/dictionaries";
 import { alternates, href, type Locale } from "@/lib/i18n";
@@ -22,6 +22,8 @@ export default async function TeamPage({ params }: Props) {
   const locale = (await params).locale as Locale;
   const t = getDict(locale);
   const docs = await getActiveDoctors();
+  // Lokalni pregled (npm run dev): na portretu piše gde ide fotografija
+  const preview = process.env.NODE_ENV !== "production";
 
   return (
     <>
@@ -31,14 +33,17 @@ export default async function TeamPage({ params }: Props) {
           {docs.map((d) => {
             const c = teamContent(d.slug);
             return (
-              <article key={d.id} id={d.slug} className="card flex scroll-mt-24 flex-col p-8">
-                <div className="flex items-center gap-5">
-                  <DoctorAvatar name={d.name} color={d.color} size="md" />
-                  <div>
-                    <h2 className="text-xl font-extrabold text-ink">{doctorTitle(d.name, locale)}</h2>
-                    <p className="text-sm font-bold text-brand-700">{c?.role[locale]}</p>
-                  </div>
-                </div>
+              <article key={d.id} id={d.slug} className="card group flex scroll-mt-24 flex-col p-6 sm:p-8">
+                <DoctorPortrait
+                  name={d.name}
+                  color={d.color}
+                  photo={c?.photo?.src}
+                  alt={c?.photo?.alt[locale]}
+                  sizes="(min-width: 1024px) 30vw, 92vw"
+                  note={preview ? (locale === "sr" ? "Ovde ide fotografija doktora" : "Doctor's photo goes here") : undefined}
+                />
+                <h2 className="mt-6 text-xl font-extrabold text-ink">{doctorTitle(d.name, locale)}</h2>
+                <p className="mt-1 text-sm font-bold text-brand-700">{c?.role[locale]}</p>
                 <p className="mt-6 text-[15px] leading-relaxed text-slate-600">{c?.bio[locale]}</p>
                 {c && (
                   <>

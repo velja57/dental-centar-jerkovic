@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CircleCheck, CreditCard } from "lucide-react";
+import { PaymentCard } from "@/components/site/Payment";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { PageHero } from "@/components/site/ui";
 import { isPhoneOnly, telLink } from "@/content/clinic";
@@ -113,20 +113,7 @@ export default async function PricesPage({ params }: Props) {
           </div>
 
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-3xl bg-brand-600 p-7 text-white shadow-lift">
-              <CreditCard className="h-8 w-8 text-brand-200" />
-              <h2 className="mt-4 text-xl font-extrabold">{t.pricesSection.paymentTitle}</h2>
-              <ul className="mt-4 grid gap-3">
-                {t.pricesSection.payment.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-[15px] text-brand-50">
-                    <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-200" /> {item}
-                  </li>
-                ))}
-              </ul>
-              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-light mt-6 w-full">
-                {t.ctaBand.cta}
-              </Link>
-            </div>
+            <PaymentCard t={t} bookHref={bookHref} compact />
           </aside>
         </div>
       </section>

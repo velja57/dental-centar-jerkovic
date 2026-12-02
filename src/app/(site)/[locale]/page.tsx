@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
   Bell,
   CalendarCheck,
   CalendarClock,
@@ -16,17 +17,22 @@ import {
   Siren,
   Users,
 } from "lucide-react";
+import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
+import { HeroVideo } from "@/components/site/HeroVideo";
 import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
+import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
+import { PaymentCard } from "@/components/site/Payment";
 import { Photo } from "@/components/site/Photo";
-import { DoctorAvatar, FaqList, SectionHeading, Stars } from "@/components/site/ui";
+import { DoctorPortrait, FaqList, SectionHeading, Stars } from "@/components/site/ui";
 import { clinic, mapsDirectionsUrl, mapsEmbedUrl, telLink, waLink } from "@/content/clinic";
 import { generalFaq } from "@/content/faq";
-import { images } from "@/content/images";
+import { heroVideo, images } from "@/content/images";
+import { results } from "@/content/results";
 import { getReviews } from "@/lib/google-reviews";
 import { categories, getCategory } from "@/content/services";
 import { teamContent } from "@/content/team";
@@ -65,6 +71,22 @@ export default async function HomePage({ params }: Props) {
   const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
   const popular = svcs.filter((s) => s.popular).slice(0, 7);
   const faq = generalFaq[locale];
+  const kidsVisit = svcs.find((s) => s.slug === "prvi-pregled-deteta");
+  // Lokalni pregled (npm run dev): vide se i mesta za fotografije koje još nisu stigle; na javnom sajtu ne
+  const preview = process.env.NODE_ENV !== "production";
+  const photoSoon = locale === "sr" ? "Ovde ide fotografija doktora" : "Doctor's photo goes here";
+  const resultItems = results.length
+    ? results.slice(0, 3).map((r) => ({
+        key: r.key,
+        title: r.title[locale],
+        detail: r.detail?.[locale],
+        href: serviceCategoryHref(locale, r.category),
+        before: { src: r.before.src, alt: r.before.alt[locale] },
+        after: { src: r.after.src, alt: r.after.alt[locale] },
+      }))
+    : preview
+      ? t.results.previewItems.map((title) => ({ key: title, title, detail: undefined, href: undefined, before: undefined, after: undefined }))
+      : [];
 
   return (
     <>
@@ -101,15 +123,19 @@ export default async function HomePage({ params }: Props) {
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-brand-100 shadow-lift">
-              <Photo
-                src={images.hero.src}
-                alt={images.hero.alt[locale]}
-                fill
-                loading="eager"
-                fetchPriority="high"
-                sizes="(min-width: 1024px) 42vw, (min-width: 640px) 28rem, 92vw"
-                className="object-cover"
-              />
+              {heroVideo ? (
+                <HeroVideo src={heroVideo.src} poster={heroVideo.poster} label={images.hero.alt[locale]} />
+              ) : (
+                <Photo
+                  src={images.hero.src}
+                  alt={images.hero.alt[locale]}
+                  fill
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(min-width: 1024px) 42vw, (min-width: 640px) 28rem, 92vw"
+                  className="object-cover"
+                />
+              )}
             </div>
             <a
               href={clinic.google.reviewsUrl}
@@ -184,6 +210,9 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* ——— ZA NAJMLAĐE ——— */}
+      <KidsSection t={t} locale={locale} bookHref={bookHref} free={kidsVisit?.priceType === "free"} />
 
       {/* ——— USLUGE ——— */}
       <section className="bg-sand-50 py-20 md:py-28">
@@ -288,23 +317,30 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— TIM ——— */}
+      {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora) ——— */}
       <section className="bg-brand-50/60 py-20 md:py-28">
         <div className="container-page">
           <SectionHeading eyebrow={t.teamSection.eyebrow} title={t.teamSection.title} subtitle={t.teamSection.subtitle} />
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
+          <div className="no-scrollbar -mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0">
             {docs.map((d) => {
               const c = teamContent(d.slug);
               return (
-                <div key={d.id} className="card flex flex-col items-center p-8 text-center">
-                  <DoctorAvatar name={d.name} color={d.color} />
-                  <h3 className="mt-5 text-xl font-bold text-ink">{doctorTitle(d.name, locale)}</h3>
+                <article key={d.id} className="group flex w-[78%] shrink-0 snap-start flex-col sm:w-[45%] md:w-auto">
+                  <DoctorPortrait
+                    name={d.name}
+                    color={d.color}
+                    photo={c?.photo?.src}
+                    alt={c?.photo?.alt[locale]}
+                    sizes="(min-width: 768px) 30vw, 78vw"
+                    note={preview ? photoSoon : undefined}
+                  />
+                  <h3 className="mt-6 text-xl font-bold text-ink">{doctorTitle(d.name, locale)}</h3>
                   <p className="mt-1 text-sm font-bold text-brand-700">{c?.role[locale]}</p>
-                  <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-slate-600">{c?.bio[locale]}</p>
-                  <Link href={`${bookHref}?doktor=${d.slug}`} className="btn btn-outline btn-sm mt-6">
-                    {t.teamPage.bookWith}
+                  <p className="mt-3 line-clamp-3 flex-1 text-[15px] leading-relaxed text-slate-600">{c?.bio[locale]}</p>
+                  <Link href={`${bookHref}?doktor=${d.slug}`} className="btn btn-outline btn-sm mt-5 self-start">
+                    {t.teamPage.bookWith} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                   </Link>
-                </div>
+                </article>
               );
             })}
           </div>
@@ -315,6 +351,43 @@ export default async function HomePage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {/* ——— PRE I POSLE (na javnom sajtu tek kada stignu fotografije) ——— */}
+      {resultItems.length > 0 && (
+        <section className="bg-sand-50 py-20 md:py-28">
+          <div className="container-page">
+            <SectionHeading eyebrow={t.results.eyebrow} title={t.results.title} subtitle={t.results.subtitle} />
+            {results.length === 0 && (
+              <p className="mx-auto mt-6 max-w-2xl rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-500">
+                {t.results.previewNote}
+              </p>
+            )}
+            <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
+              {resultItems.map((item) => (
+                <figure key={item.key}>
+                  <BeforeAfter before={item.before} after={item.after} labels={{ before: t.results.before, after: t.results.after }} ariaLabel={t.results.drag} />
+                  <figcaption className="mt-4 flex items-start justify-between gap-3">
+                    <span>
+                      <span className="block font-bold text-ink">{item.title}</span>
+                      {item.detail && <span className="mt-0.5 block text-sm text-slate-500">{item.detail}</span>}
+                    </span>
+                    {item.href && (
+                      <Link href={item.href} aria-label={item.title} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-brand-700 shadow-soft hover:bg-brand-600 hover:text-white">
+                        <ArrowUpRight className="h-4 w-4" />
+                      </Link>
+                    )}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="mt-12 text-center">
+              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-primary btn-lg">
+                <CalendarCheck className="h-5 w-5" /> {t.ctaBand.cta}
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ——— RECENZIJE ——— */}
       <section className="py-20 md:py-28">
@@ -395,20 +468,7 @@ export default async function HomePage({ params }: Props) {
               {t.common.viewPrices} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="self-start rounded-3xl bg-brand-600 p-8 text-white shadow-lift lg:mt-24">
-            <CreditCard className="h-9 w-9 text-brand-200" />
-            <h3 className="mt-5 text-2xl font-extrabold">{t.pricesSection.paymentTitle}</h3>
-            <ul className="mt-5 grid gap-3">
-              {t.pricesSection.payment.map((item) => (
-                <li key={item} className="flex gap-3 text-[15px] text-brand-50">
-                  <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand-200" /> {item}
-                </li>
-              ))}
-            </ul>
-            <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-light mt-7 w-full">
-              {t.ctaBand.cta}
-            </Link>
-          </div>
+          <PaymentCard t={t} bookHref={bookHref} className="self-start" />
         </div>
       </section>
 
