@@ -30,14 +30,15 @@ export function ContactDock({ locale, t }: { locale: Locale; t: Dict }) {
         </a>
       </div>
 
-      {/* Samo dve radnje (poziv i zakazivanje); WhatsApp i Viber su u meniju, u delu „Kontakt“ i na stranici Kontakt */}
-      <div data-area="dock" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
-        <div className="grid grid-cols-[1fr_1.5fr] gap-2">
-          <a href={telLink} className="btn btn-outline px-2 py-2.5 text-sm">
+      {/* Samo dve radnje (poziv i zakazivanje); WhatsApp i Viber su u meniju, u delu „Kontakt“ i na stranici Kontakt.
+          Na početnoj se pojavljuje kada dugmad sa vrha izađu sa ekrana, a na zakazivanju ostaje samo poziv (globals.css). */}
+      <div data-area="dock" data-dock="mobile" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <div className="flex gap-2">
+          <a href={telLink} className="btn btn-outline flex-[1] px-2 py-2.5 text-sm">
             <Phone className="h-4 w-4" />
             {t.nav.call}
           </a>
-          <Link href={href(locale, "booking")} className="btn btn-primary px-2 py-2.5 text-sm">
+          <Link href={href(locale, "booking")} data-dock-book="" className="btn btn-primary flex-[1.5] px-2 py-2.5 text-sm">
             <CalendarCheck className="h-4 w-4" />
             {t.nav.book}
           </Link>

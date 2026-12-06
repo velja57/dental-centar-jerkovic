@@ -29,7 +29,7 @@ export default async function ContactPage({ params }: Props) {
   const t = getDict(locale);
   const channels = [
     { href: telLink, label: t.nav.call, value: clinic.phoneDisplay, icon: <Phone className="h-6 w-6" />, tone: "bg-brand-50 text-brand-700", external: false },
-    { href: waLink(t.wa.greeting), label: t.contactPage.writeWhatsApp, value: "WhatsApp", icon: <WhatsAppIcon className="h-6 w-6" />, tone: "bg-[#25D366]/12 text-[#128C4B]", external: true },
+    { href: waLink(t.wa.greeting), label: t.contactPage.writeWhatsApp, value: "WhatsApp", icon: <WhatsAppIcon className="h-6 w-6" />, tone: "bg-[#25D366]/12 text-[#0F7A41]", external: true },
     { href: viberLink, label: t.contactPage.writeViber, value: "Viber", icon: <ViberIcon className="h-6 w-6" />, tone: "bg-[#7360F2]/10 text-[#5b48d6]", external: false },
     { href: `mailto:${clinic.email}`, label: t.contactPage.sendEmail, value: clinic.email, icon: <Mail className="h-6 w-6" />, tone: "bg-coral-50 text-coral-600", external: false },
   ];
@@ -77,7 +77,7 @@ export default async function ContactPage({ params }: Props) {
               <div>
                 <h2 className="text-lg font-bold text-ink">{t.abroad.title}</h2>
                 <p className="mt-1 text-[15px] leading-relaxed text-slate-700">{t.abroad.text}</p>
-                <a href={waLink(t.wa.abroad)} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#128C4B] hover:underline">
+                <a href={waLink(t.wa.abroad)} target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#0F7A41] hover:underline">
                   <WhatsAppIcon className="h-4 w-4" /> {t.abroad.cta}
                 </a>
               </div>
@@ -113,7 +113,7 @@ export default async function ContactPage({ params }: Props) {
               <Clock className="h-5 w-5 text-brand-600" /> {t.common.hours}
             </h3>
             <div className="mt-3">
-              <HoursList locale={locale} closedLabel={t.common.closed} />
+              <HoursList locale={locale} closedLabel={t.common.closed} status />
             </div>
           </div>
         </div>

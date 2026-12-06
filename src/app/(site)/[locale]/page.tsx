@@ -12,11 +12,13 @@ import {
   Phone,
   Receipt,
   Siren,
+  Star,
   Users,
 } from "lucide-react";
 import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { GoogleIcon, ViberIcon, WhatsAppIcon } from "@/components/site/BrandIcons";
 import { DentalIcon } from "@/components/site/DentalIcon";
+import { HeroCta } from "@/components/site/HeroCta";
 import { HeroVideo } from "@/components/site/HeroVideo";
 import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -85,6 +87,9 @@ export default async function HomePage({ params }: Props) {
   const popular = svcs.filter((s) => s.popular && !isPhoneOnly(s.slug)).slice(0, 6);
   const faq = generalFaq[locale];
   const kidsFree = svcs.find((s) => s.slug === "prvi-pregled-deteta")?.priceType === "free";
+  const kidsDoc = docs.find((d) => teamContent(d.slug)?.specialty === "pedijatrija");
+  const kidsDocContent = kidsDoc && teamContent(kidsDoc.slug);
+  const reviewSummary = fill(t.heroReview.summary, { count: countLabel(rv.count, t.heroReview.reviewWords, locale) });
   // Lokalni pregled (npm run dev): vide se i mesta za fotografije koje još nisu stigle; na javnom sajtu ne
   const preview = process.env.NODE_ENV !== "production";
   const photoSoon = locale === "sr" ? "Ovde ide fotografija doktora" : "Doctor's photo goes here";
@@ -117,15 +122,29 @@ export default async function HomePage({ params }: Props) {
               {t.hero.titleA} <span className="text-brand-600">{t.hero.titleB}</span>
             </h1>
             <p className="lead mt-6 max-w-xl">{t.hero.subtitle}</p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href={bookHref} className="btn btn-primary btn-lg">
+            {/* Besplatan prvi pregled je unapred izabran (na zakazivanju stoji „Promeni“ za drugu uslugu) */}
+            <HeroCta className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-primary btn-lg">
                 <CalendarCheck className="h-5 w-5" /> {t.nav.book}
               </Link>
               <a href={telLink} className="btn btn-outline btn-lg">
                 <Phone className="h-5 w-5" /> {t.hero.callCta} {clinic.phoneDisplay}
               </a>
-            </div>
-            <ul className="mt-9 grid max-w-lg grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+            </HeroCta>
+            {/* Na telefonu i tabletu je recenzija tek ispod fotografije, pa ocena stoji i odmah uz dugmad */}
+            <a
+              href={clinic.google.reviewsUrl}
+              target="_blank"
+              rel="noopener"
+              data-track="reviews_click"
+              className="mt-3 flex min-h-11 items-center justify-center gap-2 text-[15px] text-slate-600 sm:justify-start lg:hidden"
+            >
+              <Star className="h-5 w-5 shrink-0 fill-amber-400 text-amber-400" />
+              <span>
+                <strong className="font-extrabold text-ink">{rating}</strong> {reviewSummary}
+              </span>
+            </a>
+            <ul className="mt-5 grid lg:mt-9 max-w-lg grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
               {t.hero.trust.map((item) => (
                 <li key={item} className="flex items-center gap-2.5 text-[15px] font-semibold text-slate-700">
                   <CircleCheck className="h-5 w-5 shrink-0 text-brand-500" /> {item}
@@ -181,11 +200,18 @@ export default async function HomePage({ params }: Props) {
                   <GoogleIcon className="h-4 w-4" /> {t.heroReview.source}
                 </span>
               </span>
-              <blockquote className="mt-3 line-clamp-4 text-[15px] leading-relaxed font-medium text-ink">„{review.text}“</blockquote>
-              <span className="mt-2 block text-sm font-semibold text-slate-500">{review.author}</span>
+              <blockquote className="mt-3 line-clamp-4 text-[15px] leading-relaxed font-medium text-ink">
+                {t.heroReview.quote[0]}
+                {review.text}
+                {t.heroReview.quote[1]}
+              </blockquote>
+              <span className="mt-2 block text-sm font-semibold text-slate-500">
+                {review.author}
+                {t.heroReview.translated && <span className="font-normal"> · {t.heroReview.translated}</span>}
+              </span>
               <span className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-600">
                 <span>
-                  <strong className="font-extrabold text-ink">{rating}/5</strong> {fill(t.heroReview.summary, { count: countLabel(rv.count, t.heroReview.reviewWords, locale) })}
+                  <strong className="font-extrabold text-ink">{rating}/5</strong> {reviewSummary}
                 </span>
                 <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" />
                 <span className="sr-only">{t.heroReview.allReviews}</span>
@@ -195,31 +221,40 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— USLUGE: sedam oblasti (iste kartice, poslednji red centriran) + kratko „zašto mi“ ——— */}
+      {/* ——— USLUGE: sedam oblasti + kratko „zašto mi“. Telefon: pločice u dve kolone (ikonica, naziv, cena) ——— */}
       <section className="bg-sand-50 py-20 md:py-28">
         <div className="container-page">
-          <SectionHeading eyebrow={t.servicesSection.eyebrow} title={t.servicesSection.title} subtitle={t.servicesSection.subtitle} />
-          <div className="mt-12 flex flex-wrap justify-center gap-4">
+          <SectionHeading title={t.servicesSection.title} subtitle={t.servicesSection.subtitle} />
+          <div className="mt-10 flex flex-wrap justify-center gap-3 sm:mt-12 sm:gap-4">
             {categories.map((cat) => {
-              const min = lowestPrice(svcs.filter((s) => s.category === cat.key));
-              const price = min !== null ? priceParts({ priceType: "from", priceFrom: min, priceTo: null }, locale, words).main : null;
+              const inCat = svcs.filter((s) => s.category === cat.key);
+              const min = lowestPrice(inCat);
+              const price = min !== null ? priceParts({ priceType: "from", priceFrom: min, priceTo: null }, locale, words) : null;
+              // Oblasti u kojima je prvi pregled: „od 2.000 RSD“ bi demantovalo „prvi pregled besplatan“
+              const firstFree = inCat.some((s) => s.priceType === "free" && s.slug.startsWith("prvi-pregled"));
               return (
                 <Link
                   key={cat.key}
                   href={serviceCategoryHref(locale, cat.key)}
-                  className="group flex w-full flex-col rounded-3xl border border-sand-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)] lg:p-5 xl:p-6"
+                  className="group flex w-[calc((100%-0.75rem)/2)] flex-col rounded-3xl border border-sand-200 bg-white p-4 transition last:w-full last:flex-row last:items-center last:justify-between hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft sm:w-[calc((100%-1rem)/2)] sm:p-6 sm:last:w-[calc((100%-1rem)/2)] sm:last:flex-col sm:last:items-stretch sm:last:justify-start lg:w-[calc((100%-3rem)/4)] lg:p-5 lg:last:w-[calc((100%-3rem)/4)] xl:p-6"
                 >
-                  <div className="flex items-center gap-3.5 lg:gap-3 xl:gap-3.5">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white lg:h-10 lg:w-10 xl:h-12 xl:w-12">
+                  <div className="flex flex-col gap-2 group-last:flex-row group-last:gap-3 group-last:items-center sm:flex-row sm:items-center sm:gap-3.5 lg:gap-3 xl:gap-3.5">
+                    <span className="shrink-0 text-brand-600 transition sm:flex sm:h-12 sm:w-12 sm:items-center sm:justify-center sm:rounded-2xl sm:bg-brand-50 sm:text-brand-700 sm:group-hover:bg-brand-600 sm:group-hover:text-white lg:h-10 lg:w-10 xl:h-12 xl:w-12">
                       <DentalIcon name={cat.icon} className="h-7 w-7 lg:h-6 lg:w-6 xl:h-7 xl:w-7" />
                     </span>
-                    <div className="min-w-0">
-                      <h3 className="text-lg leading-snug font-bold text-ink">{cat.title[locale]}</h3>
-                      {price && <p className="mt-0.5 text-sm font-bold text-brand-700">{price}</p>}
-                    </div>
+                    <h3 className="min-w-0 leading-snug font-bold text-ink sm:text-lg">{cat.title[locale]}</h3>
                   </div>
-                  <span className="mt-3 flex-1 text-sm leading-relaxed text-slate-600">{cat.short[locale]}</span>
-                  <span className="mt-5 flex border-t border-slate-100 pt-4">
+                  <div className="mt-1 text-sm group-last:mt-0 sm:mt-3.5 sm:group-last:mt-3.5">
+                    {firstFree && <p className="font-bold text-brand-700">{t.servicesSection.firstFree}</p>}
+                    {price && (
+                      <p className={firstFree ? "text-slate-600" : "font-bold text-brand-700"}>
+                        {firstFree ? fill(t.servicesSection.rest, { price: price.main.replaceAll(" ", " ") }) : price.main}
+                        {price.eur && <span className="block text-xs font-normal text-slate-500">{price.eur}</span>}
+                      </p>
+                    )}
+                  </div>
+                  <span className="mt-2 hidden flex-1 text-sm leading-relaxed text-slate-600 sm:block">{cat.short[locale]}</span>
+                  <span className="mt-5 hidden border-t border-slate-100 pt-4 sm:flex">
                     <span className="inline-flex items-center gap-1 text-sm font-bold text-ink transition group-hover:text-brand-700">
                       {t.common.learnMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
                     </span>
@@ -238,7 +273,7 @@ export default async function HomePage({ params }: Props) {
                 const Icon = TRUST_ICONS[i] ?? CircleCheck;
                 return (
                   <li key={item.title} className="flex gap-4 md:px-7 md:first:pl-0 md:last:pr-0">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-coral-50 text-coral-600">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
                       <Icon className="h-5 w-5" />
                     </span>
                     <div>
@@ -254,12 +289,30 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* ——— ZA NAJMLAĐE: ponuda za roditelje sa svojim dugmetom (pregled deteta je unapred izabran) ——— */}
-      <KidsSection t={t} locale={locale} bookHref={bookHref} free={kidsFree} more={{ href: serviceCategoryHref(locale, "decja"), label: t.kids.more }} />
+      <KidsSection
+        t={t}
+        locale={locale}
+        bookHref={bookHref}
+        free={kidsFree}
+        more={{ href: serviceCategoryHref(locale, "decja"), label: t.kids.more }}
+        doctor={
+          kidsDoc && kidsDocContent
+            ? {
+                name: kidsDoc.name,
+                title: doctorTitle(kidsDoc.name, locale),
+                role: kidsDocContent.role[locale].toLowerCase(),
+                color: kidsDoc.color,
+                photo: kidsDocContent.photo?.src,
+                href: `${teamHref}#${kidsDoc.slug}`,
+              }
+            : undefined
+        }
+      />
 
       {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora) ——— */}
       <section className="bg-brand-50/60 py-20 md:py-28">
         <div className="container-page">
-          <SectionHeading eyebrow={t.teamSection.eyebrow} title={t.teamSection.title} subtitle={t.teamSection.subtitle} />
+          <SectionHeading title={t.teamSection.title} subtitle={t.teamSection.subtitle} />
           <div className="no-scrollbar -mx-4 mt-12 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 md:mx-auto md:scroll-px-0 md:grid md:max-w-5xl md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0">
             {docs.map((d) => {
               const c = teamContent(d.slug);
@@ -275,7 +328,7 @@ export default async function HomePage({ params }: Props) {
                   />
                   <h3 className="mt-6 text-xl font-bold text-ink transition group-hover:text-brand-700">{doctorTitle(d.name, locale)}</h3>
                   <p className="mt-1 text-sm font-bold text-brand-700">{c?.role[locale]}</p>
-                  <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-slate-600">{c?.bio[locale]}</p>
+                  <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{c?.short[locale]}</p>
                 </Link>
               );
             })}
@@ -292,7 +345,7 @@ export default async function HomePage({ params }: Props) {
       {resultItems.length > 0 && (
         <section className="py-20 md:py-28">
           <div className="container-page">
-            <SectionHeading eyebrow={t.results.eyebrow} title={t.results.title} subtitle={t.results.subtitle} />
+            <SectionHeading title={t.results.title} subtitle={t.results.subtitle} />
             {results.length === 0 && (
               <p className="mx-auto mt-6 max-w-2xl rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-500">
                 {t.results.previewNote}
@@ -322,9 +375,9 @@ export default async function HomePage({ params }: Props) {
 
       {/* ——— CENE + PLAĆANJE NA RATE (kao sporedni element) ——— */}
       <section className="bg-sand-50 py-20 md:py-28">
-        <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-x-16">
+        <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-16">
           <div className="lg:col-start-1 lg:row-start-1">
-            <SectionHeading eyebrow={t.pricesSection.eyebrow} title={t.pricesSection.title} subtitle={t.pricesSection.subtitle} align="left" />
+            <SectionHeading title={t.pricesSection.title} subtitle={t.pricesSection.subtitle} align="left" />
           </div>
           <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <ul className="divide-y divide-sand-200 overflow-hidden rounded-3xl border border-sand-200 bg-white">
@@ -341,16 +394,25 @@ export default async function HomePage({ params }: Props) {
                     <span className="text-right">
                       <span className={`block font-bold whitespace-nowrap ${s.priceType === "free" ? "text-brand-600" : "text-ink"}`}>{p.main}</span>
                       {p.eur && <span className="block text-xs text-slate-500">{p.eur}</span>}
+                      {s.priceType === "free" && (
+                        <Link
+                          href={`${bookHref}?usluga=${s.slug}`}
+                          aria-label={`${t.pricesSection.bookFree}: ${locale === "sr" ? s.nameSr : s.nameEn}`}
+                          className="relative inline-flex items-center gap-1 text-sm font-bold text-coral-700 after:absolute after:-inset-x-3 after:-inset-y-3 hover:underline"
+                        >
+                          {t.pricesSection.bookFree} <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
                     </span>
                   </li>
                 );
               })}
             </ul>
-            <Link href={href(locale, "prices")} className="mt-6 inline-flex items-center gap-1.5 font-bold text-brand-700 hover:text-brand-800">
+            <Link href={href(locale, "prices")} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-bold text-brand-700 hover:text-brand-800">
               {t.pricesSection.cta} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
-          <PaymentStrip t={t} className="lg:col-start-1 lg:row-start-2 lg:self-end" />
+          <PaymentStrip t={t} className="lg:col-start-1 lg:row-start-2 lg:self-start" />
         </div>
       </section>
 
@@ -358,8 +420,18 @@ export default async function HomePage({ params }: Props) {
       <section className="bg-brand-50/60 py-20 md:py-28">
         <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <SectionHeading eyebrow={t.faqSection.eyebrow} title={t.faqSection.title} align="left" />
-            <p className="lead mt-4">{t.faqSection.more}</p>
+            <SectionHeading title={t.faqSection.title} align="left" />
+            <p className="lead mt-4">
+              {t.faqSection.more.lead}{" "}
+              <a href={telLink} className="font-bold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
+                {t.faqSection.more.call}
+              </a>{" "}
+              {t.faqSection.more.or}{" "}
+              <a href={waLink(t.wa.greeting)} target="_blank" rel="noopener" className="font-bold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
+                {t.faqSection.more.write}
+              </a>
+              {t.faqSection.more.tail}
+            </p>
           </div>
           <FaqList items={faq} />
         </div>
@@ -368,9 +440,9 @@ export default async function HomePage({ params }: Props) {
       {/* ——— KONTAKT I LOKACIJA (sa hitnim slučajevima) ——— */}
       <section className="py-20 md:py-28">
         <div className="container-page">
-          <SectionHeading eyebrow={t.location.eyebrow} title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} />
-          <div className="mt-12 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-            <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
+          <SectionHeading title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} />
+          {/* Prvo adresa i radno vreme, pa mapa (na telefonu je mapa inače bila ispred adrese) */}
+          <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_1.15fr]">
             <div className="card flex flex-col p-6 sm:p-8">
               <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
                 <MapPin className="h-5 w-5 text-brand-600" /> {t.common.address}
@@ -378,20 +450,20 @@ export default async function HomePage({ params }: Props) {
               <p className="mt-2 text-[15px] text-slate-700">
                 {clinic.address.street}, {clinic.address.postalCode} {clinic.address.city}, {clinic.address.region}
               </p>
-              <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-                <a href={mapsDirectionsUrl} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-800">
-                  {t.common.directions} <ArrowRight className="h-4 w-4" />
+              <div className="mt-1 flex flex-wrap gap-x-5">
+                <a href={mapsDirectionsUrl} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-800">
+                  {t.common.openInMaps} <ArrowUpRight className="h-4 w-4" />
                 </a>
-                <Link href={href(locale, "directions")} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-800">
+                <Link href={href(locale, "directions")} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-800">
                   {t.location.directionsPage} <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
 
-              <h3 className="mt-7 flex items-center gap-2 text-lg font-bold text-ink">
+              <h3 className="mt-5 flex items-center gap-2 text-lg font-bold text-ink">
                 <Clock className="h-5 w-5 text-brand-600" /> {t.common.hours}
               </h3>
               <div className="mt-3">
-                <HoursList locale={locale} closedLabel={t.common.closed} />
+                <HoursList locale={locale} closedLabel={t.common.closed} status />
               </div>
 
               <div className="mt-7 flex gap-3 rounded-2xl bg-coral-50 p-4">
@@ -409,16 +481,26 @@ export default async function HomePage({ params }: Props) {
                   <Phone className="h-4 w-4" /> {clinic.phoneDisplay}
                 </a>
               </div>
-              <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold text-slate-500">
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 text-sm font-semibold text-slate-600">
                 {t.location.writeUs}
-                <a href={waLink(t.wa.greeting)} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-[#128C4B] hover:underline">
+                <a href={waLink(t.wa.greeting)} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1.5 text-[#0F7A41] hover:underline">
                   <WhatsAppIcon className="h-4 w-4" /> WhatsApp
                 </a>
-                <a href={viberLink} className="inline-flex items-center gap-1.5 text-[#5b48d6] hover:underline">
+                <a href={viberLink} className="inline-flex min-h-11 items-center gap-1.5 text-[#5b48d6] hover:underline">
                   <ViberIcon className="h-4 w-4" /> Viber
                 </a>
               </p>
+              {/* Samo engleska verzija: pacijenti iz inostranstva (opširnije na stranici Kontakt) */}
+              {locale === "en" && (
+                <p className="text-sm text-slate-600">
+                  {t.abroad.title}{" "}
+                  <a href={waLink(t.wa.abroad)} target="_blank" rel="noopener" className="font-bold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
+                    {t.abroad.cta}
+                  </a>
+                </p>
+              )}
             </div>
+            <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
           </div>
         </div>
       </section>

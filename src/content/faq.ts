@@ -5,17 +5,22 @@ import { clinic } from "./clinic";
 // ispod, u delu „Kontakt i lokacija“, a pitanje o detetu koje se plaši zubara je na stranici dečje stomatologije.
 export const generalFaq = {
   sr: [
+    // Isti tekst kao na stranici „Lečenje zuba“ (services.ts); izmenu potvrđuje stomatolog
     {
-      q: "Da li je prvi pregled besplatan?",
-      a: "Da. Na prvom pregledu pregledamo zube, razgovaramo o onome što vas muči i dobijate plan terapije sa cenom, bez ikakve obaveze.",
+      q: "Da li popravka zuba boli?",
+      a: "Pre intervencije dobijate savremenu lokalnu anesteziju, pa većina pacijenata oseti samo blag pritisak. Ako se plašite, recite nam, idemo vašim tempom.",
+    },
+    {
+      q: "Šta me čeka na prvom pregledu?",
+      a: "Pregledamo zube, razgovaramo o onome što vas muči i dobijate plan terapije sa cenom. Prvi pregled je besplatan i ni na šta vas ne obavezuje.",
     },
     {
       q: "Kako da zakažem, pomerim ili otkažem termin?",
       a: `Termin zakazujete online u bilo koje doba ili telefonom na ${clinic.phoneDisplay}. Posle zakazivanja dobijate link „Pomeri ili otkaži termin“${emailEnabled ? " (i u e-mailu potvrde)" : ""}, preko koga sami menjate termin najkasnije ${clinic.booking.cancelHours} sata pre dolaska. Kasnije izmene dogovaramo telefonom.`,
     },
     {
-      q: "Da li je moguće plaćanje na rate?",
-      a: "Da, karticama na rate i čekovima, a za veće radove pravimo plan plaćanja u fazama. Sarađujemo i sa privatnim osiguravajućim kućama: javite nam pre dolaska koje osiguranje imate, pa ćemo proveriti šta pokriva.",
+      q: "Mogu li da platim na rate ili preko osiguranja?",
+      a: "Na rate možete karticama i čekovima, a za veće radove pravimo plan plaćanja u fazama. Sarađujemo i sa privatnim osiguravajućim kućama: javite nam pre dolaska koje osiguranje imate, pa ćemo proveriti šta pokriva.",
     },
     {
       q: "Da li primate hitne slučajeve?",
@@ -24,16 +29,20 @@ export const generalFaq = {
   ],
   en: [
     {
-      q: "Is the first check-up free?",
-      a: "Yes. At your first visit we examine your teeth, talk about what's bothering you and give you a treatment plan with prices, with no obligation.",
+      q: "Does having a tooth fixed hurt?",
+      a: "You get modern local anaesthesia before the procedure, so most patients feel only slight pressure. If you're anxious, tell us, and we'll go at your pace.",
+    },
+    {
+      q: "What happens at the first check-up?",
+      a: "We examine your teeth, talk about what's bothering you and give you a treatment plan with prices. The first check-up is free and there's no obligation.",
     },
     {
       q: "How do I book, reschedule or cancel?",
       a: `Book online at any time or call us on ${clinic.phoneE164}. After booking you get a “Reschedule or cancel” link${emailEnabled ? " (also in your confirmation e-mail)" : ""} that lets you change the appointment yourself up to ${clinic.booking.cancelHours} hours before your visit. Later changes can be arranged by phone.`,
     },
     {
-      q: "Can I pay in instalments?",
-      a: "Yes, with instalment-enabled cards and cheques, and for larger treatments we set up a staged payment plan. We also work with private insurance companies: let us know which insurer you have before your visit and we'll check what's covered.",
+      q: "Can I pay in instalments or through insurance?",
+      a: "You can pay in instalments with instalment-enabled cards and cheques, and for larger treatments we set up a staged payment plan. We also work with private insurance companies: let us know which insurer you have before your visit and we'll check what's covered.",
     },
     {
       q: "Do you take emergencies?",

@@ -35,7 +35,7 @@ export function BeforeAfter({ before, after, labels, ariaLabel }: { before?: Img
         )}
       </div>
       <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-ink/70 px-3 py-1 text-xs font-bold tracking-wide text-white uppercase">{labels.before}</span>
-      <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-brand-600/90 px-3 py-1 text-xs font-bold tracking-wide text-white uppercase">{labels.after}</span>
+      <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-brand-700 px-3 py-1 text-xs font-bold tracking-wide text-white uppercase">{labels.after}</span>
       {/* Linija i ručica */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.06)]" style={{ left: `${pos}%` }}>
         <span className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-700 shadow-lift">

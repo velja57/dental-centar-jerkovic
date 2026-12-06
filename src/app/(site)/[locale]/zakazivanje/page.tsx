@@ -74,7 +74,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
+    <section data-page="booking" className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
       <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand-100/70 blur-3xl" />
       <div className="container-page relative py-10 md:py-14">
         <div className="max-w-2xl">

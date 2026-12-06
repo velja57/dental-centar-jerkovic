@@ -1,3 +1,4 @@
+import { ShieldCheck, Smile } from "lucide-react";
 import type { DentalIconName } from "@/content/services";
 
 const TOOTH =
@@ -5,6 +6,9 @@ const TOOTH =
 
 /** Sopstvene stomatološke ikonice (isti stil kao lucide: linija 1.7, zaobljeni krajevi). */
 export function DentalIcon({ name, className = "h-6 w-6" }: { name: DentalIconName; className?: string }) {
+  // Dečja stomatologija i prevencija imaju svoj oblik, da se oblasti razlikuju na prvi pogled
+  if (name === "child") return <Smile className={className} strokeWidth={1.7} aria-hidden="true" />;
+  if (name === "shield") return <ShieldCheck className={className} strokeWidth={1.7} aria-hidden="true" />;
   if (name === "implant") {
     return (
       <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -19,14 +23,6 @@ export function DentalIcon({ name, className = "h-6 w-6" }: { name: DentalIconNa
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <g transform="translate(0 -1.25)">
         <path d={TOOTH} />
-        {name === "child" && (
-          <>
-            <circle cx="9.8" cy="10" r=".55" fill="currentColor" />
-            <circle cx="14.2" cy="10" r=".55" fill="currentColor" />
-            <path d="M9.7 12.2c.7.7 1.4 1 2.3 1s1.6-.3 2.3-1" />
-          </>
-        )}
-        {name === "shield" && <path d="M9.3 11l1.8 1.8 3.6-3.6" />}
         {name === "braces" && (
           <>
             <path d="M5.7 11.3h12.6" />

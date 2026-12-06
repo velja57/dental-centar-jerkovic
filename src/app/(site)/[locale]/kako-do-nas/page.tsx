@@ -141,7 +141,7 @@ export default async function DirectionsPage({ params }: Props) {
                 <Clock className="h-5 w-5 text-brand-600" /> {t.hours}
               </h2>
               <div className="mt-3">
-                <HoursList locale={locale} closedLabel={d.common.closed} />
+                <HoursList locale={locale} closedLabel={d.common.closed} status />
               </div>
             </div>
             <div className="card p-6">
@@ -150,7 +150,7 @@ export default async function DirectionsPage({ params }: Props) {
                 <a href={telLink} className="btn btn-outline">
                   <Phone className="h-4 w-4" /> {clinic.phoneDisplay}
                 </a>
-                <a href={waLink(d.wa.greeting)} target="_blank" rel="noopener" className="btn bg-[#25D366]/12 text-[#128C4B]">
+                <a href={waLink(d.wa.greeting)} target="_blank" rel="noopener" className="btn bg-[#25D366]/12 text-[#0F7A41]">
                   <WhatsAppIcon className="h-4 w-4" /> WhatsApp
                 </a>
               </div>

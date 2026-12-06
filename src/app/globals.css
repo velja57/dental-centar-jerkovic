@@ -69,6 +69,13 @@
     outline-offset: 2px;
     border-radius: 6px;
   }
+  /* Bez usamljene reči u poslednjem redu na javnim stranicama */
+  #main p {
+    text-wrap: pretty;
+  }
+  #main h3 {
+    text-wrap: balance;
+  }
   summary {
     cursor: pointer;
     list-style: none;
@@ -151,6 +158,20 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Traka na dnu telefona: na početnoj tek kada dugmad sa vrha izađu sa ekrana (HeroCta), na zakazivanju samo poziv */
+[data-dock="mobile"] {
+  transition:
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.25s;
+}
+body:has([data-hero-cta="visible"]) [data-dock="mobile"] {
+  visibility: hidden;
+  transform: translateY(100%);
+}
+body:has([data-page="booking"]) [data-dock-book] {
+  display: none;
 }
 
 /* Štampa (ponuda plana terapije, QR kartica, mesečni izveštaj): bez zaglavlja, podnožja i plutajućih dugmadi sajta */

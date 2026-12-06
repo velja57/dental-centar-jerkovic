@@ -51,7 +51,7 @@ export function LangSwitch({ locale, label }: { locale: Locale; label: string })
           href={switchLocalePath(pathname, l) + search}
           hrefLang={l}
           aria-current={l === locale ? "true" : undefined}
-          className={`rounded-full px-2.5 py-1 uppercase transition ${l === locale ? "bg-brand-600 text-white" : "text-slate-500 hover:text-ink"}`}
+          className={`relative rounded-full px-3 py-1 uppercase transition after:absolute after:inset-x-0 after:-inset-y-2.5 sm:px-2.5 ${l === locale ? "bg-brand-600 text-white" : "text-slate-500 hover:text-ink"}`}
         >
           {l}
         </Link>
@@ -137,7 +137,7 @@ export function MobileNav({
             <Link href={account.href} onClick={close} className="btn btn-ghost btn-lg w-full">
               <UserRound className="h-5 w-5" /> {account.label}
             </Link>
-            <a href={waHref} target="_blank" rel="noopener" onClick={close} className="btn btn-lg w-full bg-[#25D366]/10 text-[#128C4B] hover:bg-[#25D366]/20">
+            <a href={waHref} target="_blank" rel="noopener" onClick={close} className="btn btn-lg w-full bg-[#25D366]/10 text-[#0F7A41] hover:bg-[#25D366]/20">
               <WhatsAppIcon /> {labels.whatsapp}
             </a>
           </div>

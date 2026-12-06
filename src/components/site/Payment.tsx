@@ -93,7 +93,7 @@ export function PaymentStrip({ t, className = "" }: { t: Dict; className?: strin
     <div className={`relative overflow-hidden rounded-3xl border border-brand-100 bg-linear-to-br from-brand-50 via-white to-white p-5 sm:p-6 ${className}`}>
       <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-coral-100/60 blur-2xl" />
       <div className="relative flex items-center gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br from-coral-500 to-coral-600 text-white shadow-[0_10px_20px_-10px_rgb(214_63_26/0.8)]">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-white">
           <CreditCard className="h-6 w-6" />
         </span>
         <span>
@@ -101,12 +101,12 @@ export function PaymentStrip({ t, className = "" }: { t: Dict; className?: strin
           <span className="block text-sm text-slate-600">{p.stripText}</span>
         </span>
       </div>
-      <ul className="relative mt-5 grid gap-2 sm:grid-cols-2">
+      <ul className="relative mt-5 grid gap-x-6 gap-y-3 border-t border-brand-100 pt-5 sm:grid-cols-2">
         {p.options.map((o, i) => {
           const Icon = ICONS[i] ?? CreditCard;
           return (
-            <li key={o.title} className="flex items-center gap-2.5 rounded-xl bg-white px-3.5 py-3 text-sm font-semibold text-ink shadow-[0_1px_2px_rgb(16_41_42/0.05)] ring-1 ring-slate-200/80">
-              <Icon className="h-4 w-4 shrink-0 text-brand-600" /> {o.title}
+            <li key={o.title} className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+              <Icon className="h-5 w-5 shrink-0 text-brand-600" /> {o.title}
             </li>
           );
         })}

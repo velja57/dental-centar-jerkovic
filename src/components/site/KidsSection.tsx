@@ -4,12 +4,14 @@ import { images } from "@/content/images";
 import type { Dict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
 import { Photo } from "./Photo";
+import { DoctorAvatar } from "./ui";
 
 const ICONS = [Smile, MessagesSquare, HeartHandshake, Award];
 
 /**
  * „Za najmlađe“: zašto deca kod nas dolaze bez straha. Koristi se na početnoj i na stranici dečje stomatologije.
- * Na početnoj „more“ dodaje link ka stranici dečje stomatologije (ta stranica je glavna za pretragu „dečji stomatolog“).
+ * Na početnoj „more“ dodaje link ka stranici dečje stomatologije (ta stranica je glavna za pretragu „dečji stomatolog“),
+ * a „doctor“ pokazuje ko pregleda dete (stranica dečje stomatologije već ima deo „Ko vas leči“).
  */
 export function KidsSection({
   t,
@@ -17,6 +19,7 @@ export function KidsSection({
   bookHref,
   free,
   more,
+  doctor,
   className = "",
 }: {
   t: Dict;
@@ -24,14 +27,22 @@ export function KidsSection({
   bookHref: string;
   free: boolean;
   more?: { href: string; label: string };
+  doctor?: { name: string; title: string; role: string; color: string; photo?: string; href: string };
   className?: string;
 }) {
   const k = t.kids;
   return (
     <section className={`relative overflow-hidden bg-coral-50/70 py-20 md:py-28 ${className}`}>
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-coral-100/70 blur-3xl" />
-      <div className="container-page relative grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-        <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
+      {/* Telefon: naslov, pa fotografija, pa detalji. Računar: fotografija levo, sav tekst desno. */}
+      <div className="container-page relative grid lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16">
+        <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
+          <p className="eyebrow">{k.eyebrow}</p>
+          <h2 className="h2 mt-4">{k.title}</h2>
+          <p className="lead mt-4">{k.subtitle}</p>
+        </div>
+
+        <div className="relative mx-auto mt-10 w-full max-w-sm lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-center">
           <div className="arch relative aspect-[4/5] overflow-hidden bg-coral-100 shadow-soft">
             <Photo src={images.kidsBrushing.src} alt={images.kidsBrushing.alt[locale]} fill sizes="(min-width: 1024px) 36vw, 92vw" className="object-cover" />
           </div>
@@ -50,11 +61,8 @@ export function KidsSection({
           </div>
         </div>
 
-        <div>
-          <p className="eyebrow">{k.eyebrow}</p>
-          <h2 className="h2 mt-4">{k.title}</h2>
-          <p className="lead mt-4">{k.subtitle}</p>
-          <ul className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+        <div className="mt-16 lg:col-start-2 lg:row-start-2 lg:mt-10 lg:self-start">
+          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
             {k.items.map((item, i) => {
               const Icon = ICONS[i] ?? Smile;
               return (
@@ -70,7 +78,18 @@ export function KidsSection({
               );
             })}
           </ul>
-          <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
+          {doctor && (
+            <Link href={doctor.href} className="group mt-9 inline-flex items-center gap-3.5">
+              <DoctorAvatar name={doctor.name} color={doctor.color} photo={doctor.photo} size="md" />
+              <span>
+                <span className="block text-sm text-slate-600">{k.doctorLead}</span>
+                <span className="block font-bold text-ink group-hover:text-brand-700">
+                  {doctor.title}, <span className="whitespace-nowrap">{doctor.role}</span>
+                </span>
+              </span>
+            </Link>
+          )}
+          <div className={`${doctor ? "mt-8" : "mt-10"} flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5`}>
             <Link href={`${bookHref}?usluga=prvi-pregled-deteta`} className="btn btn-primary btn-lg">
               <CalendarCheck className="h-5 w-5" /> {k.cta}
             </Link>
@@ -81,7 +100,7 @@ export function KidsSection({
             )}
           </div>
           {more && (
-            <Link href={more.href} className="mt-6 inline-flex items-center gap-1.5 font-bold text-brand-700 hover:text-brand-800">
+            <Link href={more.href} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-bold text-brand-700 hover:text-brand-800">
               {more.label} <ArrowRight className="h-4 w-4" />
             </Link>
           )}

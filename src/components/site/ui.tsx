@@ -4,13 +4,11 @@ import { initials } from "@/lib/format";
 import { Photo } from "./Photo";
 
 export function SectionHeading({
-  eyebrow,
   title,
   subtitle,
   align = "center",
   id,
 }: {
-  eyebrow?: string;
   title: string;
   subtitle?: string;
   align?: "center" | "left";
@@ -18,8 +16,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h2 id={id} className="h2 mt-4">
+      <h2 id={id} className="h2">
         {title}
       </h2>
       {subtitle && <p className="lead mt-4">{subtitle}</p>}

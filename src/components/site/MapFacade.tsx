@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MapPin } from "lucide-react";
+import { clinic } from "@/content/clinic";
 
 /** Google mapa se učitava tek na klik: brža stranica i bez Google kolačića dok korisnik ne želi mapu. */
 export function MapFacade({ embedUrl, title, buttonLabel, note }: { embedUrl: string; title: string; buttonLabel: string; note: string }) {
@@ -31,11 +32,14 @@ export function MapFacade({ embedUrl, title, buttonLabel, note }: { embedUrl: st
         <path d="M300 0 L260 300" fill="none" stroke="currentColor" strokeWidth="6" />
         <path d="M0 90 L400 60" fill="none" stroke="currentColor" strokeWidth="5" />
       </svg>
-      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-coral-600 text-white shadow-lift transition group-hover:scale-110">
+      <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lift transition group-hover:scale-110">
         <MapPin className="h-7 w-7" />
       </span>
-      <span className="relative text-base font-bold text-brand-900">{buttonLabel}</span>
-      <span className="relative max-w-xs px-4 text-xs text-brand-800/70">{note}</span>
+      <span className="relative rounded-full bg-white px-4 py-1.5 text-[15px] font-bold text-ink shadow-soft">
+        {clinic.address.street}, {clinic.address.city}
+      </span>
+      <span className="relative text-base font-bold text-brand-800 underline decoration-brand-300 underline-offset-4 group-hover:decoration-brand-600">{buttonLabel}</span>
+      <span className="relative max-w-xs px-4 text-[13px] text-balance text-brand-800">{note}</span>
     </button>
   );
 }

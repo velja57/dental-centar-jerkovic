@@ -29,7 +29,7 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
         <div className="flex items-center gap-2 sm:gap-3">
           <Link href={href(locale, "account")} className="hidden items-center gap-1.5 text-sm font-bold whitespace-nowrap text-slate-600 hover:text-brand-700 md:flex" aria-label={locale === "sr" ? "Moj nalog" : "My account"}>
             <UserRound className="h-4 w-4" />
-            <span className="hidden 2xl:inline">{locale === "sr" ? "Moj nalog" : "My account"}</span>
+            <span className="hidden xl:inline">{locale === "sr" ? "Moj nalog" : "My account"}</span>
           </Link>
           <LangSwitch locale={locale} label={t.nav.language} />
           <a href={telLink} className="hidden items-center gap-2 text-sm font-bold whitespace-nowrap text-ink hover:text-brand-700 xl:flex">
