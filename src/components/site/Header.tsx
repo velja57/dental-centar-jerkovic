@@ -17,8 +17,10 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
   ];
   const bookHref = href(locale, "booking");
 
+  // Zamućenje je na ::before sloju, ne na samom zaglavlju: backdrop-filter na <header> postaje okvir za „fixed“
+  // meni na telefonu, pa se meni otvarao kao uska traka visine zaglavlja umesto preko celog ekrana.
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-md supports-[backdrop-filter]:bg-white/75">
+    <header className="sticky top-0 z-50 border-b border-slate-200/70 before:absolute before:inset-0 before:-z-10 before:bg-white/85 before:backdrop-blur-md supports-[backdrop-filter]:before:bg-white/75">
       <div className="container-page flex h-[68px] items-center justify-between gap-4">
         <Link href={homeHref} aria-label={`${clinic.name}, ${t.nav.home}`} className="shrink-0">
           <Logo />
