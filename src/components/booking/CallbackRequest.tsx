@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CircleCheck, LoaderCircle, PhoneCall, PhoneIncoming, X } from "lucide-react";
+import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { requestCallback } from "@/lib/booking-actions";
 import type { Dict } from "@/lib/dictionaries";
 import { normalizePhone } from "@/lib/phone";
@@ -22,7 +23,7 @@ export function ContactOptions({
 }: {
   locale: "sr" | "en";
   labels: Labels;
-  emergency: { title: string; text: string; call: string };
+  emergency: { title: string; text: string; call: string; danger: string };
   phone: string;
   telHref: string;
 }) {
@@ -32,10 +33,11 @@ export function ContactOptions({
         <p className="flex items-center gap-2 font-extrabold text-red-900">
           <PhoneCall className="h-5 w-5" /> {emergency.title}
         </p>
-        <p className="mt-2 flex-1 text-sm leading-relaxed text-red-900/80">{emergency.text}</p>
+        <p className="mt-2 text-sm leading-relaxed text-red-900/80">{emergency.text}</p>
         <a href={telHref} data-track="phone_click" className="btn mt-4 self-start bg-red-600 text-white hover:bg-red-700">
           <PhoneCall className="h-4 w-4" /> {emergency.call} {phone}
         </a>
+        <AmbulanceNote text={emergency.danger} className="mt-4 text-sm leading-relaxed text-red-900/80" />
       </div>
       <CallbackRequest locale={locale} labels={labels} />
     </div>
@@ -73,7 +75,7 @@ export function CallbackRequest({ locale, labels }: { locale: "sr" | "en"; label
         </p>
       ) : !open ? (
         <>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{labels.text}</p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">{labels.text}</p>
           <button type="button" onClick={() => setOpen(true)} className="btn btn-outline mt-4 self-start bg-white">
             <PhoneIncoming className="h-4 w-4" /> {labels.open}
           </button>

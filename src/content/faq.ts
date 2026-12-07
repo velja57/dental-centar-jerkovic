@@ -24,7 +24,7 @@ export const generalFaq = {
     },
     {
       q: "Da li primate hitne slučajeve?",
-      a: `Da, ali isključivo telefonom: pozovite nas na ${clinic.phoneDisplay}, i van radnog vremena, i dogovorićemo najbrži mogući termin. Hitne intervencije se ne zakazuju online.`,
+      a: `Da, ali isključivo telefonom: pozovite nas na ${clinic.phoneDisplay} i dogovorićemo najraniji mogući termin. Isti broj važi i van radnog vremena. Ako teško dišete ili gutate, otok se brzo širi ili krvarenje ne staje, odmah zovite Hitnu pomoć na 194.`,
     },
   ],
   en: [
@@ -46,7 +46,7 @@ export const generalFaq = {
     },
     {
       q: "Do you take emergencies?",
-      a: `Yes, but by phone only: call us on ${clinic.phoneE164}, even outside opening hours, and we'll arrange the earliest possible appointment. Emergency visits can't be booked online.`,
+      a: `Yes, but by phone only: call us on ${clinic.phoneE164} and we'll arrange the earliest possible appointment. The same number applies outside opening hours. If you have trouble breathing or swallowing, the swelling is spreading fast or the bleeding won't stop, call an ambulance straight away on 194.`,
     },
   ],
 };

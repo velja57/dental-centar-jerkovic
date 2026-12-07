@@ -177,7 +177,7 @@ async function main() {
 
     const byKind = (kinds: string[]) => patientIds.filter((p) => kinds.includes(p.kind));
     const plan: Record<string, { services: string[]; patients: { id: number; kind: string }[] }> = {
-      "jovana-jovanovic": {
+      "ana-jovanovic": {
         services: ["prvi-pregled-deteta", "popravka-mlecnog-zuba", "zalivanje-fisura", "fluorizacija-dece", "popravka-mlecnog-zuba", "lecenje-mlecnog-zuba", "bela-plomba"],
         patients: byKind(["child", "child", "adult"]),
       },

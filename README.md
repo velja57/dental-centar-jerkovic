@@ -11,7 +11,7 @@ npm run dev          # http://localhost:3100
 ```
 
 - Sajt: http://localhost:3100 (srpski) i http://localhost:3100/en (engleski)
-- Admin panel: http://localhost:3100/admin — korisnici `jerkovic` (administrator), `jovana`, `milosevic`, lozinka `demo1234`
+- Admin panel: http://localhost:3100/admin — korisnici `jerkovic` (administrator), `ana`, `milosevic`, lozinka `demo1234`
   → **promenite lozinke** (Podešavanja → Moj nalog) i **obrišite demo podatke** (Podešavanja → Podaci) pre početka rada.
   Posle 5 pogrešnih lozinki za isto korisničko ime prijava sa te adrese je pauzirana 15 minuta (zaštita od pogađanja lozinke).
 - Ispočetka: `npm run db:reset` (briše SVE i puni ponovo). Bez demo podataka: `npm run db:seed -- --no-demo`.

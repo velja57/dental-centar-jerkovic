@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Trash } from "lucide-react";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
-import { PasswordForm, TimeOffForm } from "@/components/admin/forms";
+import { DoctorPasswordForm, PasswordForm, TimeOffForm } from "@/components/admin/forms";
 import { KeepForm } from "@/components/admin/KeepForm";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { PageHeader, Panel, SPECIALTY_LABEL } from "@/components/admin/ui";
@@ -47,6 +47,7 @@ const AUDIT_LABEL: Record<string, string> = {
   "export:backup": "preuzeo kopiju baze",
   "anonymize:patient": "uklonio kontakt podatke",
   "backup:backup": "automatska kopija baze",
+  "update:doctor": "postavio lozinku doktoru",
 };
 
 export default async function SettingsPage({ searchParams }: Props) {
@@ -339,6 +340,8 @@ export default async function SettingsPage({ searchParams }: Props) {
                   </SubmitButton>
                 </div>
               </form>
+              {/* Svoju lozinku administrator menja u kartici „Moj nalog“ (uz trenutnu lozinku) */}
+              {d.id !== s.id && <DoctorPasswordForm id={d.id} />}
             </Panel>
           ))}
           <p className="text-sm text-slate-500 lg:col-span-3">Biografije i oblasti rada na stranici „Tim“ menjaju se u fajlu src/content/team.ts.</p>

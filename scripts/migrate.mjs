@@ -107,6 +107,18 @@ const migrations = [
     id: "010-ime-ana-jovanovic",
     steps: [{ sql: "UPDATE doctors SET name = 'Ana Jovanović' WHERE slug = 'jovana-jovanovic' AND name = 'Jovana Jovanović'" }],
   },
+  {
+    // Korisničko ime i interna oznaka prate ispravljeno ime (7. 12. 2026). Lozinka, termini i pacijenti ostaju isti
+    // (vezani su za id doktora). Ako bi „ana“ već postojala, red se preskače, da objava ne stane.
+    id: "011-korisnik-ana",
+    steps: [
+      { sql: "UPDATE doctors SET username = 'ana' WHERE username = 'jovana' AND NOT EXISTS (SELECT 1 FROM doctors WHERE username = 'ana')" },
+      {
+        sql: `UPDATE services SET doctor_slugs = REPLACE(doctor_slugs, '"jovana-jovanovic"', '"ana-jovanovic"') WHERE NOT EXISTS (SELECT 1 FROM doctors WHERE slug = 'ana-jovanovic')`,
+      },
+      { sql: "UPDATE doctors SET slug = 'ana-jovanovic' WHERE slug = 'jovana-jovanovic' AND NOT EXISTS (SELECT 1 FROM doctors WHERE slug = 'ana-jovanovic')" },
+    ],
+  },
 ];
 
 async function main() {

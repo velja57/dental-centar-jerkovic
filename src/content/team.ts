@@ -44,7 +44,7 @@ export const team: TeamMember[] = [
     isAdmin: true,
   },
   {
-    slug: "jovana-jovanovic", // interna oznaka (veze u bazi i korisničko ime ostaju iste i posle ispravke imena)
+    slug: "ana-jovanovic",
     name: "Ana Jovanović",
     specialty: "pedijatrija",
     role: { sr: "Dečji stomatolog", en: "Pediatric dentist" },
@@ -61,7 +61,7 @@ export const team: TeamMember[] = [
       en: ["First visits and getting acquainted", "Baby tooth fillings", "Fissure sealants and fluoride", "Cavity prevention"],
     },
     color: "#22988e",
-    username: "jovana",
+    username: "ana",
   },
   {
     slug: "milos-milosevic",

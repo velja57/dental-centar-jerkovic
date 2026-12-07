@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, Clock, Mail, MapPin, Phone, Siren } from "lucide-react";
 import { ViberIcon, WhatsAppIcon } from "@/components/site/BrandIcons";
+import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { HoursList } from "@/components/site/HoursList";
 import { MapFacade } from "@/components/site/MapFacade";
@@ -67,9 +68,10 @@ export default async function ContactPage({ params }: Props) {
               <div>
                 <h2 className="text-lg font-bold text-ink">{t.emergency.title}</h2>
                 <p className="mt-1 text-[15px] leading-relaxed text-slate-700">{t.emergency.text}</p>
-                <a href={telLink} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-coral-700 hover:text-coral-800">
+                <a href={telLink} className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-bold text-coral-700 hover:text-coral-800">
                   <Phone className="h-4 w-4" /> {clinic.phoneDisplay}
                 </a>
+                <AmbulanceNote text={t.emergency.danger} className="mt-1 text-sm leading-relaxed text-slate-700" />
               </div>
             </div>
             <div className="flex gap-4 rounded-3xl bg-brand-50 p-6">

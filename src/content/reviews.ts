@@ -35,3 +35,12 @@ export const reviews = [
     },
   },
 ] as const;
+
+// Deo za decu na početnoj: prve dve rečenice recenzije Milice Vasić (gore je cela), uz ime dečjeg stomatologa.
+export const kidsReview = {
+  author: "Milica Vasić",
+  text: {
+    sr: "Doktorka Ana je pokazala puno strpljenja u radu sa decom. Mojoj ćerki je popravila 2 zubića, bez anestezije, a i bez ijedne suze.",
+    en: "Doctor Ana showed a lot of patience in working with children. She fixed two of my daughter's teeth, without anaesthesia and without a single tear.",
+  },
+};

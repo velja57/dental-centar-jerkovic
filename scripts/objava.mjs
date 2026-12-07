@@ -57,7 +57,7 @@ if (!password) {
   password = randomBytes(9).toString("base64url");
   writeFileSync(
     secretsFile,
-    `# Početna lozinka za admin naloge na objavljenom sajtu (jerkovic, jovana, milosevic).\n# Promenite je posle prve prijave: Podešavanja → Moj nalog. Ovaj fajl se ne objavljuje.\nADMIN_PASSWORD=${password}\n`,
+    `# Početna lozinka za admin naloge na objavljenom sajtu (jerkovic, ana, milosevic).\n# Promenite je posle prve prijave: Podešavanja → Moj nalog. Ovaj fajl se ne objavljuje.\nADMIN_PASSWORD=${password}\n`,
   );
 }
 run("npx tsx src/db/seed.ts --no-demo", { env: { ...dbEnv, SEED_PASSWORD: password } });
@@ -65,4 +65,4 @@ run("npx tsx src/db/seed.ts --no-demo", { env: { ...dbEnv, SEED_PASSWORD: passwo
 step(6, "Objava");
 run("vercel deploy --prod --yes");
 console.log(`\n\x1b[32mGotovo!\x1b[0m Adresa sajta je ispisana iznad (…vercel.app).`);
-console.log(`Admin: <adresa>/admin — korisnici jerkovic, jovana, milosevic; lozinka je u fajlu ${secretsFile}.`);
+console.log(`Admin: <adresa>/admin — korisnici jerkovic, ana, milosevic; lozinka je u fajlu ${secretsFile}.`);

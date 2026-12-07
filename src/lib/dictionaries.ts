@@ -152,7 +152,9 @@ const sr = {
   },
   emergency: {
     title: "Hitan slučaj?",
-    text: "Jak bol, otok ili povreda zuba: hitne slučajeve primamo isključivo telefonom. Pozovite nas, i van radnog vremena, i dogovorićemo najbrži mogući termin.",
+    text: "Za jak bol, otok ili povredu zuba ne zakazujte online, nego nas pozovite. Isti broj važi i van radnog vremena, a dogovorićemo najraniji mogući termin.",
+    // iza teksta ide broj Hitne pomoći (194) kao link za poziv
+    danger: "Teško dišete ili gutate, otok se brzo širi ili krvarenje ne staje? Odmah zovite Hitnu pomoć:",
     cta: "Pozovite odmah",
   },
   abroad: {
@@ -296,7 +298,7 @@ const sr = {
     remembered: "Popunili smo podatke sa vašeg prošlog zakazivanja.",
     forget: "Nisu moji, obriši",
     emergencyTitle: "Hitno? Jak bol, otok ili povreda zuba",
-    emergencyText: "Hitne slučajeve primamo isključivo telefonom. Pozovite nas, i van radnog vremena, i dogovorićemo najbrži mogući termin.",
+    emergencyText: "Hitne slučajeve primamo isključivo telefonom. Isti broj važi i van radnog vremena, a dogovorićemo najraniji mogući termin.",
     emergencyCall: "Pozovite",
     callback: {
       open: "Pozovite me",
@@ -552,7 +554,8 @@ const en: Dict = {
   },
   emergency: {
     title: "Dental emergency?",
-    text: "Severe pain, swelling or a dental injury: we only take urgent cases by phone. Call us, even outside opening hours, and we'll arrange the earliest possible appointment.",
+    text: "For severe pain, swelling or a dental injury, call us instead of booking online. The same number applies outside opening hours, and we'll arrange the earliest possible appointment.",
+    danger: "Trouble breathing or swallowing, swelling that's spreading fast, or bleeding that won't stop? Call an ambulance straight away:",
     cta: "Call now",
   },
   abroad: {
@@ -697,7 +700,7 @@ const en: Dict = {
     remembered: "We've filled in your details from your last booking.",
     forget: "Not me, clear",
     emergencyTitle: "Urgent? Severe pain, swelling or a dental injury",
-    emergencyText: "We only take urgent cases by phone. Call us, even outside opening hours, and we'll arrange the earliest possible appointment.",
+    emergencyText: "We only take urgent cases by phone. The same number applies outside opening hours, and we'll arrange the earliest possible appointment.",
     emergencyCall: "Call",
     callback: {
       open: "Call me back",

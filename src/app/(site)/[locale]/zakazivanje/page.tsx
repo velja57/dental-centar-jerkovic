@@ -116,7 +116,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
           <ContactOptions
             locale={locale}
             labels={t.booking.callback}
-            emergency={{ title: t.booking.emergencyTitle, text: t.booking.emergencyText, call: t.booking.emergencyCall }}
+            emergency={{ title: t.booking.emergencyTitle, text: t.booking.emergencyText, call: t.booking.emergencyCall, danger: t.emergency.danger }}
             phone={clinic.phoneDisplay}
             telHref={telLink}
           />

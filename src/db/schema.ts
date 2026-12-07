@@ -280,7 +280,7 @@ export const auditLog = sqliteTable(
     id: integer("id").primaryKey({ autoIncrement: true }),
     doctorId: integer("doctor_id"),
     action: text("action").notNull(), // view | create | update | delete | export | anonymize | backup
-    entity: text("entity").notNull(), // patient | appointment | treatment | payment | plan | backup
+    entity: text("entity").notNull(), // patient | appointment | treatment | payment | plan | backup | doctor
     entityId: integer("entity_id"),
     patientId: integer("patient_id"),
     detail: text("detail"),

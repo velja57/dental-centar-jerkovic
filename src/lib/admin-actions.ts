@@ -530,6 +530,21 @@ export async function updateDoctorAction(fd: FormData) {
   revalidatePath("/", "layout");
 }
 
+/** Doktor je zaboravio lozinku (ili prvi put dobija nalog): administrator postavlja novu. Svoju menja u „Moj nalog“. */
+export async function setDoctorPasswordAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const s = await requireAdmin();
+  const id = num(fd, "id");
+  const next = str(fd, "password");
+  if (id === s.id) return { error: "Svoju lozinku menjate u kartici „Moj nalog“." };
+  const [d] = Number.isInteger(id) ? await db.select({ id: doctors.id, username: doctors.username }).from(doctors).where(eq(doctors.id, id)) : [];
+  if (!d) return { error: "Doktor nije pronađen." };
+  if (next.length < 8) return { error: "Lozinka mora imati bar 8 znakova." };
+  // Nova lozinka odjavljuje tog doktora sa svih uređaja (otisak lozinke u kolačiću više ne važi)
+  await db.update(doctors).set({ passwordHash: hashPassword(next) }).where(eq(doctors.id, d.id));
+  await audit(s, "update", "doctor", { entityId: d.id, detail: `nova lozinka: ${d.username}` });
+  return { ok: true, message: `Nova lozinka za korisnika „${d.username}“ je postavljena.` };
+}
+
 export async function deleteDemoDataAction(fd: FormData) {
   await requireAdmin();
   if (str(fd, "confirm") !== "1") return;

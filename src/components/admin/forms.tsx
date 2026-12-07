@@ -12,6 +12,7 @@ import {
   loginAction,
   runDailyJobsAction,
   scheduleAction,
+  setDoctorPasswordAction,
   setPatientAccountPasswordAction,
   updatePatientAction,
   type FormState,
@@ -425,6 +426,22 @@ export function PasswordForm() {
       <div>
         <SubmitButton>Promeni lozinku</SubmitButton>
       </div>
+    </form>
+  );
+}
+
+// ——— Nova lozinka za drugog doktora (samo administrator) ———
+export function DoctorPasswordForm({ id }: { id: number }) {
+  const [state, action] = useActionState(setDoctorPasswordAction, {});
+  return (
+    <form action={action} className="mt-5 grid gap-2 border-t border-slate-100 pt-4">
+      <input type="hidden" name="id" value={id} />
+      <FieldLabel htmlFor={`password-${id}`}>Nova lozinka (bar 8 znakova)</FieldLabel>
+      <div className="flex gap-2">
+        <input id={`password-${id}`} name="password" type="password" autoComplete="new-password" minLength={8} className="input min-w-0" required />
+        <SubmitButton className="btn btn-outline btn-sm shrink-0">Postavi</SubmitButton>
+      </div>
+      <Feedback state={state} />
     </form>
   );
 }

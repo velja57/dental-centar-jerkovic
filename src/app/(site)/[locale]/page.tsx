@@ -22,6 +22,7 @@ import { HeroCta } from "@/components/site/HeroCta";
 import { HeroVideo } from "@/components/site/HeroVideo";
 import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
+import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
@@ -33,6 +34,7 @@ import { generalFaq } from "@/content/faq";
 import { heroVideo, images } from "@/content/images";
 import { results } from "@/content/results";
 import { categories } from "@/content/services";
+import { kidsReview } from "@/content/reviews";
 import { teamContent } from "@/content/team";
 import { getNextAvailable } from "@/lib/availability";
 import { fill, getDict } from "@/lib/dictionaries";
@@ -192,24 +194,24 @@ export default async function HomePage({ params }: Props) {
               target="_blank"
               rel="noopener"
               data-track="reviews_click"
-              className="relative z-10 mx-3 -mt-16 block rounded-3xl bg-white p-5 shadow-lift ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 sm:absolute sm:-bottom-10 sm:-left-6 sm:mx-0 sm:mt-0 sm:w-[23.5rem]"
+              className="relative z-10 mx-3 -mt-16 block rounded-3xl bg-white p-5 shadow-lift ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 sm:absolute sm:-bottom-8 sm:-left-6 sm:mx-0 sm:mt-0 sm:w-[18.75rem] sm:rounded-2xl sm:p-4"
             >
               <span className="flex items-center justify-between gap-3">
-                <Stars rating={review.rating} />
+                <Stars rating={review.rating} className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <GoogleIcon className="h-4 w-4" /> {t.heroReview.source}
                 </span>
               </span>
-              <blockquote className="mt-3 line-clamp-4 text-[15px] leading-relaxed font-medium text-ink">
+              <blockquote className="mt-3 line-clamp-5 text-[15px] leading-relaxed font-medium text-ink sm:mt-2 sm:text-sm sm:leading-normal">
                 {t.heroReview.quote[0]}
                 {review.text}
                 {t.heroReview.quote[1]}
               </blockquote>
-              <span className="mt-2 block text-sm font-semibold text-slate-500">
+              <span className="mt-2 block text-sm font-semibold text-slate-500 sm:mt-1.5 sm:text-[13px]">
                 {review.author}
                 {review.about && <span className="font-normal">, {review.about}</span>}
               </span>
-              <span className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-600">
+              <span className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-600 sm:mt-3 sm:pt-2.5 sm:text-[13px]">
                 <span>
                   <strong className="font-extrabold text-ink">{rating}/5</strong> {reviewSummary}
                 </span>
@@ -304,6 +306,7 @@ export default async function HomePage({ params }: Props) {
                 color: kidsDoc.color,
                 photo: kidsDocContent.photo?.src,
                 href: `${teamHref}#${kidsDoc.slug}`,
+                review: { author: kidsReview.author, text: kidsReview.text[locale] },
               }
             : undefined
         }
@@ -468,9 +471,12 @@ export default async function HomePage({ params }: Props) {
 
               <div className="mt-7 flex gap-3 rounded-2xl bg-coral-50 p-4">
                 <Siren className="mt-0.5 h-5 w-5 shrink-0 text-coral-600" />
-                <p className="text-sm leading-relaxed text-slate-700">
-                  <strong className="text-ink">{t.emergency.title}</strong> {t.emergency.text}
-                </p>
+                <div className="text-sm leading-relaxed text-slate-700">
+                  <p>
+                    <strong className="text-ink">{t.emergency.title}</strong> {t.emergency.text}
+                  </p>
+                  <AmbulanceNote text={t.emergency.danger} className="mt-2" />
+                </div>
               </div>
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">

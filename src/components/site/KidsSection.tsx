@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, Award, CalendarCheck, HeartHandshake, MessagesSquare, Smile, Sparkles, Star } from "lucide-react";
+import { clinic } from "@/content/clinic";
 import { images } from "@/content/images";
 import type { Dict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
@@ -27,7 +28,7 @@ export function KidsSection({
   bookHref: string;
   free: boolean;
   more?: { href: string; label: string };
-  doctor?: { name: string; title: string; role: string; color: string; photo?: string; href: string };
+  doctor?: { name: string; title: string; role: string; color: string; photo?: string; href: string; review: { author: string; text: string } };
   className?: string;
 }) {
   const k = t.kids;
@@ -89,7 +90,23 @@ export function KidsSection({
               </span>
             </Link>
           )}
-          <div className={`${doctor ? "mt-8" : "mt-10"} flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5`}>
+          {/* Recenzija roditelja uz doktorku: običan tekst, bez kartice i zvezdica, da ne nadjača sadržaj */}
+          {doctor && (
+            <figure className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-600">
+              <blockquote>
+                {t.heroReview.quote[0]}
+                {doctor.review.text}
+                {t.heroReview.quote[1]}
+              </blockquote>
+              <figcaption className="text-sm text-slate-500">
+                {doctor.review.author},{" "}
+                <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" data-track="reviews_click" className="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-brand-700">
+                  {t.heroReview.source}
+                </a>
+              </figcaption>
+            </figure>
+          )}
+          <div className={`${doctor ? "mt-6" : "mt-10"} flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5`}>
             <Link href={`${bookHref}?usluga=prvi-pregled-deteta`} className="btn btn-primary btn-lg">
               <CalendarCheck className="h-5 w-5" /> {k.cta}
             </Link>
