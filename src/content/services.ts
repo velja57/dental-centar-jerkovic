@@ -464,7 +464,7 @@ export const categories: Category[] = [
         },
         {
           q: "Šta da radim ako me boli zub?",
-          a: "Pozovite nas: hitne slučajeve primamo isključivo telefonom i dogovaramo najbrži mogući termin.",
+          a: "Pozovite nas, i van radnog vremena: hitne slučajeve primamo isključivo telefonom i dogovaramo najbrži mogući termin.",
         },
         {
           q: "Da li je bolje izvaditi ili lečiti zub?",
@@ -478,7 +478,7 @@ export const categories: Category[] = [
         },
         {
           q: "What should I do if I have a toothache?",
-          a: "Call us: we only take urgent cases by phone and arrange the earliest possible appointment.",
+          a: "Call us, even outside opening hours: we only take urgent cases by phone and arrange the earliest possible appointment.",
         },
         {
           q: "Is it better to extract or to save a tooth?",

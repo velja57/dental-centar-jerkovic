@@ -3,7 +3,7 @@ import { clinic } from "@/content/clinic";
 import { reviews as staticReviews } from "@/content/reviews";
 import type { Loc } from "@/lib/time";
 
-export type ReviewItem = { author: string; authorUrl?: string; rating: number; text: string; when?: string };
+export type ReviewItem = { author: string; authorUrl?: string; rating: number; text: string; when?: string; about?: string };
 export type ReviewsData = { rating: number; count: number; items: ReviewItem[]; live: boolean };
 
 const featuredStatic = staticReviews.find((r) => r.featured) ?? staticReviews[0];
@@ -14,7 +14,8 @@ const featuredStatic = staticReviews.find((r) => r.featured) ?? staticReviews[0]
  */
 export function featuredReview(data: ReviewsData, locale: Loc): ReviewItem {
   const live = data.live ? data.items.find((r) => r.author.trim().toLowerCase() === featuredStatic.author.toLowerCase()) : undefined;
-  return live ?? { author: featuredStatic.author, rating: featuredStatic.rating, text: featuredStatic.text[locale] };
+  const base = live ?? { author: featuredStatic.author, rating: featuredStatic.rating, text: featuredStatic.text[locale] };
+  return { ...base, about: featuredStatic.about?.[locale] };
 }
 
 type PlacesReview = {

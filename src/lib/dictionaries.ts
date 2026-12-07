@@ -107,7 +107,6 @@ const sr = {
     reviewWords: ["recenzija", "recenzije", "recenzija"] as [string, string, string],
     allReviews: "Sve recenzije na Google-u",
     quote: ["„", "“"] as [string, string],
-    translated: "", // samo na engleskom: recenzija je prevedena
   },
   servicesSection: {
     eyebrow: "Usluge",
@@ -153,7 +152,7 @@ const sr = {
   },
   emergency: {
     title: "Hitan slučaj?",
-    text: "Jak bol, otok ili povreda zuba: hitne slučajeve primamo isključivo telefonom. Pozovite nas i dogovorićemo najbrži mogući termin.",
+    text: "Jak bol, otok ili povreda zuba: hitne slučajeve primamo isključivo telefonom. Pozovite nas, i van radnog vremena, i dogovorićemo najbrži mogući termin.",
     cta: "Pozovite odmah",
   },
   abroad: {
@@ -297,7 +296,7 @@ const sr = {
     remembered: "Popunili smo podatke sa vašeg prošlog zakazivanja.",
     forget: "Nisu moji, obriši",
     emergencyTitle: "Hitno? Jak bol, otok ili povreda zuba",
-    emergencyText: "Hitne slučajeve primamo isključivo telefonom. Pozovite nas i dogovorićemo najbrži mogući termin.",
+    emergencyText: "Hitne slučajeve primamo isključivo telefonom. Pozovite nas, i van radnog vremena, i dogovorićemo najbrži mogući termin.",
     emergencyCall: "Pozovite",
     callback: {
       open: "Pozovite me",
@@ -503,12 +502,11 @@ const en: Dict = {
     stripText: "For larger treatments you don't have to pay everything at once.",
   },
   heroReview: {
-    source: "Google review",
+    source: "Google review, translated",
     summary: "on Google · {count}",
     reviewWords: ["review", "reviews", "reviews"],
     allReviews: "All reviews on Google",
     quote: ["“", "”"],
-    translated: "Translated from Serbian",
   },
   servicesSection: {
     eyebrow: "Services",
@@ -554,7 +552,7 @@ const en: Dict = {
   },
   emergency: {
     title: "Dental emergency?",
-    text: "Severe pain, swelling or a dental injury: we only take urgent cases by phone. Call us and we'll arrange the earliest possible appointment.",
+    text: "Severe pain, swelling or a dental injury: we only take urgent cases by phone. Call us, even outside opening hours, and we'll arrange the earliest possible appointment.",
     cta: "Call now",
   },
   abroad: {
@@ -699,7 +697,7 @@ const en: Dict = {
     remembered: "We've filled in your details from your last booking.",
     forget: "Not me, clear",
     emergencyTitle: "Urgent? Severe pain, swelling or a dental injury",
-    emergencyText: "We only take urgent cases by phone. Call us and we'll arrange the earliest possible appointment.",
+    emergencyText: "We only take urgent cases by phone. Call us, even outside opening hours, and we'll arrange the earliest possible appointment.",
     emergencyCall: "Call",
     callback: {
       open: "Call me back",

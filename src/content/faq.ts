@@ -20,11 +20,11 @@ export const generalFaq = {
     },
     {
       q: "Mogu li da platim na rate ili preko osiguranja?",
-      a: "Na rate možete karticama i čekovima, a za veće radove pravimo plan plaćanja u fazama. Sarađujemo i sa privatnim osiguravajućim kućama: javite nam pre dolaska koje osiguranje imate, pa ćemo proveriti šta pokriva.",
+      a: "Na rate možete karticama i čekovima, a za veće radove pravimo plan plaćanja u fazama. Sarađujemo i sa privatnim osiguravajućim kućama: javite nam pre dolaska koje osiguranje imate, pa ćemo proveriti šta pokriva. Mi smo privatna ordinacija i ne radimo preko RFZO-a (zdravstvene knjižice).",
     },
     {
       q: "Da li primate hitne slučajeve?",
-      a: `Da, ali isključivo telefonom: pozovite nas na ${clinic.phoneDisplay} i dogovorićemo najbrži mogući termin. Hitne intervencije se ne zakazuju online.`,
+      a: `Da, ali isključivo telefonom: pozovite nas na ${clinic.phoneDisplay}, i van radnog vremena, i dogovorićemo najbrži mogući termin. Hitne intervencije se ne zakazuju online.`,
     },
   ],
   en: [
@@ -42,11 +42,11 @@ export const generalFaq = {
     },
     {
       q: "Can I pay in instalments or through insurance?",
-      a: "You can pay in instalments with instalment-enabled cards and cheques, and for larger treatments we set up a staged payment plan. We also work with private insurance companies: let us know which insurer you have before your visit and we'll check what's covered.",
+      a: "You can pay in instalments with instalment-enabled cards and cheques, and for larger treatments we set up a staged payment plan. We also work with private insurance companies: let us know which insurer you have before your visit and we'll check what's covered. We're a private clinic and don't work with Serbian public health insurance (RFZO).",
     },
     {
       q: "Do you take emergencies?",
-      a: `Yes, but by phone only: call us on ${clinic.phoneE164} and we'll arrange the earliest possible appointment. Emergency visits can't be booked online.`,
+      a: `Yes, but by phone only: call us on ${clinic.phoneE164}, even outside opening hours, and we'll arrange the earliest possible appointment. Emergency visits can't be booked online.`,
     },
   ],
 };

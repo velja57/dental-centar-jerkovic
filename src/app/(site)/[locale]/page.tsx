@@ -207,7 +207,7 @@ export default async function HomePage({ params }: Props) {
               </blockquote>
               <span className="mt-2 block text-sm font-semibold text-slate-500">
                 {review.author}
-                {t.heroReview.translated && <span className="font-normal"> · {t.heroReview.translated}</span>}
+                {review.about && <span className="font-normal">, {review.about}</span>}
               </span>
               <span className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-600">
                 <span>

@@ -101,6 +101,12 @@ const migrations = [
       { sql: "CREATE INDEX IF NOT EXISTS patients_account_idx ON patients (account_id)" },
     ],
   },
+  {
+    // Ispravka imena dečjeg stomatologa (potvrđeno 7. 12. 2026). Menja se samo ime koje se prikazuje; slug i
+    // korisničko ime ostaju, a ako je ime već promenjeno u admin panelu, ne dira se.
+    id: "010-ime-ana-jovanovic",
+    steps: [{ sql: "UPDATE doctors SET name = 'Ana Jovanović' WHERE slug = 'jovana-jovanovic' AND name = 'Jovana Jovanović'" }],
+  },
 ];
 
 async function main() {
