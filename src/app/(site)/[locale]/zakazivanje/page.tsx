@@ -68,7 +68,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
   const initSlot = initService && isValidDate(slotDate) && isValidTime(slotTime) ? { date: slotDate, start: timeToMin(slotTime) } : undefined;
   const perks = [
     { icon: CalendarCheck, text: t.hero.trust[3] },
-    { icon: ShieldCheck, text: t.hero.trust[0] },
+    { icon: ShieldCheck, text: t.servicesSection.firstFree },
     // „Podsetnik za kontrolu“ kada sajt šalje mejlove, inače „Zakazivanje 0–24“ (vidi features.ts)
     { icon: emailEnabled ? BellRing : CalendarClock, text: t.why.items[5].title },
   ];

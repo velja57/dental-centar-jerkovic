@@ -5,7 +5,7 @@ import { images } from "@/content/images";
 import type { Dict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
 import { Photo } from "./Photo";
-import { DoctorAvatar } from "./ui";
+import { DoctorLink, type DoctorRef } from "./ui";
 
 const ICONS = [Smile, MessagesSquare, HeartHandshake, Award];
 
@@ -28,7 +28,7 @@ export function KidsSection({
   bookHref: string;
   free: boolean;
   more?: { href: string; label: string };
-  doctor?: { name: string; title: string; role: string; color: string; photo?: string; href: string; review: { author: string; text: string } };
+  doctor?: DoctorRef & { review: { author: string; text: string } };
   className?: string;
 }) {
   const k = t.kids;
@@ -79,17 +79,7 @@ export function KidsSection({
               );
             })}
           </ul>
-          {doctor && (
-            <Link href={doctor.href} className="group mt-9 inline-flex items-center gap-3.5">
-              <DoctorAvatar name={doctor.name} color={doctor.color} photo={doctor.photo} size="md" />
-              <span>
-                <span className="block text-sm text-slate-600">{k.doctorLead}</span>
-                <span className="block font-bold text-ink group-hover:text-brand-700">
-                  {doctor.title}, <span className="whitespace-nowrap">{doctor.role}</span>
-                </span>
-              </span>
-            </Link>
-          )}
+          {doctor && <DoctorLink lead={k.doctorLead} doctor={doctor} className="mt-9" />}
           {/* Recenzija roditelja uz doktorku: običan tekst, bez kartice i zvezdica, da ne nadjača sadržaj */}
           {doctor && (
             <figure className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-600">

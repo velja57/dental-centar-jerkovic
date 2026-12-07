@@ -52,11 +52,12 @@ const sr = {
     titleB: "bez straha i čekanja",
     subtitle:
       "Vaš porodični zubar: dečja stomatologija, ortodoncija i protetika na jednom mestu. Zakažite termin online za minut i odmah dobijte potvrdu.",
+    bookCta: "Zakažite besplatan pregled",
     callCta: "Pozovite",
     nextSlotLabel: "Prvi slobodan termin",
     nextSlotService: "Besplatan prvi pregled",
     seeSlots: "Pogledajte slobodne termine",
-    trust: ["Prvi pregled besplatan", "Radimo i do 19h", "Plaćanje na rate", "Potvrda termina odmah"],
+    trust: ["Plan i cena unapred", "Radimo i do 19h", "Plaćanje na rate", "Potvrda termina odmah"],
   },
   kids: {
     eyebrow: "Za najmlađe",
@@ -74,6 +75,23 @@ const sr = {
     doctorLead: "Vaše dete pregleda",
     free: "Prvi pregled deteta je besplatan",
     diploma: { title: "Diploma hrabrosti", text: "za najhrabrijeg pacijenta" },
+  },
+  // Ortodoncija na početnoj; nazivi i cene aparata dolaze iz cenovnika, ovde je samo kome je koji namenjen
+  ortho: {
+    title: "Aparatić, za dete ili za vas",
+    subtitle:
+      "Prvi pregled kod ortodonta preporučuje se oko sedme godine, kada se mnoge nepravilnosti uoče na vreme. Ni za odrasle nije kasno: zubi se pomeraju u svakom uzrastu.",
+    notes: {
+      "mobilni-aparat": "Za decu u razvoju",
+      "fiksni-metalni-aparat": "Za decu i odrasle",
+      "fiksni-safirni-aparat": "Diskretniji fiksni aparat",
+      "providne-folije": "Skoro se ne vide, skidaju se za jelo",
+    } as Record<string, string>,
+    doctorLead: "Terapiju vodi",
+    cta: "Zakažite konsultaciju",
+    free: "Konsultacija je besplatna",
+    payNote: "Terapiju možete platiti na rate.",
+    more: "Sve o ortodonciji",
   },
   results: {
     title: "Pre i posle: osmesi koje smo vratili",
@@ -113,14 +131,17 @@ const sr = {
     title: "Sve što vašim zubima treba",
     subtitle: "Za decu i odrasle, od prvog pregleda do novog osmeha. Prvi pregled je besplatan, a uz svaku oblast vidite okvirnu cenu.",
     firstFree: "Prvi pregled besplatan",
+    consultFree: "Konsultacija besplatna",
     rest: "ostalo {price}",
   },
   trustStrip: {
-    title: "Zašto pacijenti biraju nas",
+    title: "Prvo pregled i cena, pa vi odlučujete",
+    text: "Prvi pregled je besplatan i ni na šta vas ne obavezuje.",
+    cta: "Zakažite besplatan pregled",
     items: [
-      { title: "Tri specijalnosti, jedan tim", text: "Dečji stomatolog, ortodont i protetičar zajedno planiraju vašu terapiju." },
-      { title: "Plan terapije i cena unapred", text: "Posle pregleda znate šta je potrebno, kojim redom i koliko košta." },
-      { title: "Pažljivo i bez žurbe", text: "Svaki korak objasnimo unapred i radimo vašim tempom." },
+      { title: "Cenu znate pre početka", text: "Posle pregleda dobijate plan: šta je potrebno, kojim redom i koliko košta." },
+      { title: "Objasnimo, pa radimo", text: "Svaki korak znate unapred i idemo vašim tempom." },
+      { title: "Cela porodica na jednoj adresi", text: "Dečji stomatolog, ortodont i protetičar zajedno planiraju terapiju." },
     ],
   },
   why: {
@@ -456,11 +477,12 @@ const en: Dict = {
     titleB: "without fear or waiting",
     subtitle:
       "Pediatric dentistry, orthodontics and prosthodontics under one roof. Book online in a minute and get instant confirmation.",
+    bookCta: "Book a free check-up",
     callCta: "Call",
     nextSlotLabel: "Next available",
     nextSlotService: "Free first check-up",
     seeSlots: "See available times",
-    trust: ["Free first check-up", "Open until 7 pm", "Pay in instalments", "Instant confirmation"],
+    trust: ["Plan and price upfront", "Open until 7 pm", "Pay in instalments", "Instant confirmation"],
   },
   kids: {
     eyebrow: "For the little ones",
@@ -478,6 +500,22 @@ const en: Dict = {
     doctorLead: "Your child will be seen by",
     free: "A child's first check-up is free",
     diploma: { title: "Bravery certificate", text: "for our bravest patient" },
+  },
+  ortho: {
+    title: "Braces, for your child or for you",
+    subtitle:
+      "A first visit to the orthodontist is recommended around the age of seven, when many problems can be spotted early. It's not too late for adults either: teeth can move at any age.",
+    notes: {
+      "mobilni-aparat": "For growing children",
+      "fiksni-metalni-aparat": "For children and adults",
+      "fiksni-safirni-aparat": "More discreet fixed braces",
+      "providne-folije": "Almost invisible, removed for meals",
+    },
+    doctorLead: "Your treatment is led by",
+    cta: "Book a consultation",
+    free: "The consultation is free",
+    payNote: "You can pay for treatment in instalments.",
+    more: "More about orthodontics",
   },
   results: {
     title: "Before and after: smiles we've restored",
@@ -515,14 +553,17 @@ const en: Dict = {
     title: "Everything your teeth need",
     subtitle: "For children and adults, from the first check-up to a brand-new smile. The first check-up is free, and each area shows a guide price.",
     firstFree: "First check-up free",
+    consultFree: "Consultation free",
     rest: "then {price}",
   },
   trustStrip: {
-    title: "Why patients choose us",
+    title: "Check-up and price first, then you decide",
+    text: "The first check-up is free and there's no obligation.",
+    cta: "Book a free check-up",
     items: [
-      { title: "Three specialties, one team", text: "A pediatric dentist, an orthodontist and a prosthodontist plan your treatment together." },
-      { title: "Treatment plan and price upfront", text: "After the check-up you know what's needed, in what order and what it costs." },
-      { title: "Careful, never rushed", text: "We explain every step in advance and work at your pace." },
+      { title: "You know the price before we start", text: "After the check-up you get a plan: what's needed, in what order and what it costs." },
+      { title: "We explain first, then treat", text: "You know every step in advance and we go at your pace." },
+      { title: "The whole family at one address", text: "A pediatric dentist, an orthodontist and a prosthodontist plan treatment together." },
     ],
   },
   why: {

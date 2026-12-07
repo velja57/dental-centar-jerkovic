@@ -18,7 +18,10 @@ export async function getActiveDoctors() {
 export type PublicDoctor = Awaited<ReturnType<typeof getActiveDoctors>>[number];
 
 /** Najniža cena u grupi usluga (za "od X RSD"). */
+/** Dolasci uz terapiju koja je već započeta ili popravke: „Ortodoncija od 3.500 RSD“ (cena kontrole) bi zavaralo. */
+const FOLLOW_UPS = new Set(["kontrola-aparata", "retejner", "reparatura-proteze"]);
+
 export function lowestPrice(list: Service[]) {
-  const priced = list.filter((s) => s.priceType !== "free" && s.priceType !== "request" && s.priceFrom > 0);
+  const priced = list.filter((s) => s.priceType !== "free" && s.priceType !== "request" && s.priceFrom > 0 && !FOLLOW_UPS.has(s.slug));
   return priced.length ? Math.min(...priced.map((s) => s.priceFrom)) : null;
 }

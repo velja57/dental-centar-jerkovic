@@ -1,4 +1,5 @@
 import { ChevronDown, Star } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { initials } from "@/lib/format";
 import { Photo } from "./Photo";
@@ -67,6 +68,23 @@ export function DoctorAvatar({ name, color, size = "lg", photo }: { name: string
     >
       {initials(name)}
     </span>
+  );
+}
+
+export type DoctorRef = { name: string; title: string; role: string; color: string; photo?: string; href: string };
+
+/** „Vaše dete pregleda dr …, dečji stomatolog“: mala slika i ime, vodi na stranicu Tim. */
+export function DoctorLink({ lead, doctor, className = "" }: { lead: string; doctor: DoctorRef; className?: string }) {
+  return (
+    <Link href={doctor.href} className={`group inline-flex items-center gap-3.5 ${className}`}>
+      <DoctorAvatar name={doctor.name} color={doctor.color} photo={doctor.photo} size="md" />
+      <span>
+        <span className="block text-sm text-slate-600">{lead}</span>
+        <span className="block font-bold text-ink group-hover:text-brand-700">
+          {doctor.title}, <span className="whitespace-nowrap">{doctor.role}</span>
+        </span>
+      </span>
+    </Link>
   );
 }
 

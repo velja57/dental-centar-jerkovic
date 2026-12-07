@@ -10,7 +10,7 @@ import {
   HeartHandshake,
   MapPin,
   Phone,
-  Receipt,
+  ReceiptText,
   Siren,
   Star,
   Users,
@@ -26,6 +26,7 @@ import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
+import { OrthoSection } from "@/components/site/OrthoSection";
 import { PaymentStrip } from "@/components/site/Payment";
 import { Photo } from "@/components/site/Photo";
 import { DoctorPortrait, FaqList, SectionHeading, Stars } from "@/components/site/ui";
@@ -35,7 +36,7 @@ import { heroVideo, images } from "@/content/images";
 import { results } from "@/content/results";
 import { categories } from "@/content/services";
 import { kidsReview } from "@/content/reviews";
-import { teamContent } from "@/content/team";
+import { teamContent, type TeamMember } from "@/content/team";
 import { getNextAvailable } from "@/lib/availability";
 import { fill, getDict } from "@/lib/dictionaries";
 import { priceParts } from "@/lib/format";
@@ -56,8 +57,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: { absolute: t.meta.siteTitle }, description: t.meta.siteDescription, alternates: alternates(locale, "home") };
 }
 
-// Traka „zašto mi“: tim, plan i cena unapred, pristup (redom kao t.trustStrip.items)
-const TRUST_ICONS = [Users, Receipt, HeartHandshake];
+// Poziv na besplatan pregled sa tri razloga: cena unapred, objašnjenje, ceo tim (redom kao t.trustStrip.items)
+const TRUST_ICONS = [ReceiptText, HeartHandshake, Users];
+
+// Dve usluge koje početna ističe (svaka ima i svoju sekciju), pa su i prve među oblastima
+const FEATURED = ["decja", "ortodoncija"];
+const homeCategories = [...categories.filter((c) => FEATURED.includes(c.key)), ...categories.filter((c) => !FEATURED.includes(c.key))];
 
 /** „14 recenzija“, „22 recenzije“, „21 recenzija“; na engleskom „14 reviews“. */
 function countLabel(n: number, words: readonly [string, string, string], locale: Locale) {
@@ -69,8 +74,8 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
 }
 
 /*
- * Redosled početne: ko smo i zakazivanje (hero sa recenzijom) → usluge → za najmlađe (ponuda za roditelje) → tim
- * → cene i plaćanje → česta pitanja → kontakt i lokacija. Svaka sekcija ima jednu namenu; zakazivanje je u zaglavlju, u hero delu, u kontaktu i
+ * Redosled početne: ko smo i zakazivanje (hero sa recenzijom) → usluge i poziv na besplatan pregled → za najmlađe → aparatići → tim
+ * → cene i plaćanje → česta pitanja → kontakt i lokacija. Svaka sekcija ima jednu namenu; zakazivanje je u zaglavlju, u hero delu, uz istaknute usluge, u kontaktu i
  * u traci na dnu ekrana na telefonu, a ostale sekcije vode dalje na detaljne stranice.
  */
 export default async function HomePage({ params }: Props) {
@@ -89,8 +94,15 @@ export default async function HomePage({ params }: Props) {
   const popular = svcs.filter((s) => s.popular && !isPhoneOnly(s.slug)).slice(0, 6);
   const faq = generalFaq[locale];
   const kidsFree = svcs.find((s) => s.slug === "prvi-pregled-deteta")?.priceType === "free";
-  const kidsDoc = docs.find((d) => teamContent(d.slug)?.specialty === "pedijatrija");
-  const kidsDocContent = kidsDoc && teamContent(kidsDoc.slug);
+  const orthoFree = svcs.find((s) => s.slug === "ortodontska-konsultacija")?.priceType === "free";
+  const doctorRef = (specialty: TeamMember["specialty"]) => {
+    const d = docs.find((x) => teamContent(x.slug)?.specialty === specialty);
+    const c = d && teamContent(d.slug);
+    return d && c
+      ? { name: d.name, title: doctorTitle(d.name, locale), role: c.role[locale].toLowerCase(), color: d.color, photo: c.photo?.src, href: `${teamHref}#${d.slug}` }
+      : undefined;
+  };
+  const kidsDoc = doctorRef("pedijatrija");
   const reviewSummary = fill(t.heroReview.summary, { count: countLabel(rv.count, t.heroReview.reviewWords, locale) });
   // Lokalni pregled (npm run dev): vide se i mesta za fotografije koje još nisu stigle; na javnom sajtu ne
   const preview = process.env.NODE_ENV !== "production";
@@ -125,12 +137,15 @@ export default async function HomePage({ params }: Props) {
             </h1>
             <p className="lead mt-6 max-w-xl">{t.hero.subtitle}</p>
             {/* Besplatan prvi pregled je unapred izabran (na zakazivanju stoji „Promeni“ za drugu uslugu) */}
-            <HeroCta className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-primary btn-lg">
-                <CalendarCheck className="h-5 w-5" /> {t.nav.book}
+            <HeroCta className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-primary btn-lg lg:max-xl:px-4">
+                <CalendarCheck className="h-5 w-5" /> {t.hero.bookCta}
               </Link>
-              <a href={telLink} className="btn btn-outline btn-lg">
-                <Phone className="h-5 w-5" /> {t.hero.callCta} {clinic.phoneDisplay}
+              <a href={telLink} className="btn btn-outline btn-lg lg:max-xl:px-4">
+                <Phone className="h-5 w-5" />
+                <span>
+                  <span className="lg:sr-only">{t.hero.callCta}</span> {clinic.phoneDisplay}
+                </span>
               </a>
             </HeroCta>
             {/* Na telefonu i tabletu je recenzija tek ispod fotografije, pa ocena stoji i odmah uz dugmad */}
@@ -228,12 +243,13 @@ export default async function HomePage({ params }: Props) {
         <div className="container-page">
           <SectionHeading title={t.servicesSection.title} subtitle={t.servicesSection.subtitle} />
           <div className="mt-10 flex flex-wrap justify-center gap-3 sm:mt-12 sm:gap-4">
-            {categories.map((cat) => {
+            {homeCategories.map((cat) => {
               const inCat = svcs.filter((s) => s.category === cat.key);
               const min = lowestPrice(inCat);
               const price = min !== null ? priceParts({ priceType: "from", priceFrom: min, priceTo: null }, locale, words) : null;
-              // Oblasti u kojima je prvi pregled: „od 2.000 RSD“ bi demantovalo „prvi pregled besplatan“
-              const firstFree = inCat.some((s) => s.priceType === "free" && s.slug.startsWith("prvi-pregled"));
+              // Oblasti sa besplatnim prvim dolaskom: sama cena „od 2.000 RSD“ bi demantovala „prvi pregled besplatan“
+              const freeVisit = inCat.find((s) => s.priceType === "free");
+              const freeLabel = freeVisit && (freeVisit.slug.startsWith("prvi-pregled") ? t.servicesSection.firstFree : t.servicesSection.consultFree);
               return (
                 <Link
                   key={cat.key}
@@ -247,10 +263,10 @@ export default async function HomePage({ params }: Props) {
                     <h3 className="min-w-0 leading-snug font-bold text-ink sm:text-lg">{cat.title[locale]}</h3>
                   </div>
                   <div className="mt-1 text-sm group-last:mt-0 sm:mt-3.5 sm:group-last:mt-3.5">
-                    {firstFree && <p className="font-bold text-brand-700">{t.servicesSection.firstFree}</p>}
+                    {freeLabel && <p className="font-bold text-brand-700">{freeLabel}</p>}
                     {price && (
-                      <p className={firstFree ? "text-slate-600" : "font-bold text-brand-700"}>
-                        {firstFree ? fill(t.servicesSection.rest, { price: price.main.replaceAll(" ", " ") }) : price.main}
+                      <p className={freeLabel ? "text-slate-600" : "font-bold text-brand-700"}>
+                        {freeLabel ? fill(t.servicesSection.rest, { price: price.main.replaceAll(" ", " ") }) : price.main}
                         {price.eur && <span className="block text-xs font-normal text-slate-500">{price.eur}</span>}
                       </p>
                     )}
@@ -266,21 +282,29 @@ export default async function HomePage({ params }: Props) {
             })}
           </div>
 
-          <section aria-labelledby="zasto-mi" className="mt-10">
-            <h2 id="zasto-mi" className="sr-only">
-              {t.trustStrip.title}
-            </h2>
-            <ul className="grid gap-6 rounded-3xl bg-white p-6 shadow-soft ring-1 ring-sand-200 sm:p-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-sand-200">
+          {/* Razlog da dođu: prvi korak je besplatan i bez obaveze */}
+          <section
+            aria-labelledby="zasto-mi"
+            className="mt-10 grid gap-8 rounded-[2rem] bg-brand-900 p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-14 lg:p-12"
+          >
+            <div>
+              <h2 id="zasto-mi" className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
+                {t.trustStrip.title}
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-brand-100">{t.trustStrip.text}</p>
+              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-primary btn-lg mt-7 w-full shadow-none sm:w-auto">
+                <CalendarCheck className="h-5 w-5" /> {t.trustStrip.cta}
+              </Link>
+            </div>
+            <ul className="grid gap-6">
               {t.trustStrip.items.map((item, i) => {
                 const Icon = TRUST_ICONS[i] ?? CircleCheck;
                 return (
-                  <li key={item.title} className="flex gap-4 md:px-7 md:first:pl-0 md:last:pr-0">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
-                      <Icon className="h-5 w-5" />
-                    </span>
+                  <li key={item.title} className="flex gap-4">
+                    <Icon className="mt-0.5 h-6 w-6 shrink-0 text-brand-300" />
                     <div>
-                      <h3 className="font-bold text-ink">{item.title}</h3>
-                      <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{item.text}</p>
+                      <h3 className="text-lg leading-snug font-bold">{item.title}</h3>
+                      <p className="mt-1 text-[15px] leading-relaxed text-brand-100">{item.text}</p>
                     </div>
                   </li>
                 );
@@ -297,19 +321,18 @@ export default async function HomePage({ params }: Props) {
         bookHref={bookHref}
         free={kidsFree}
         more={{ href: serviceCategoryHref(locale, "decja"), label: t.kids.more }}
-        doctor={
-          kidsDoc && kidsDocContent
-            ? {
-                name: kidsDoc.name,
-                title: doctorTitle(kidsDoc.name, locale),
-                role: kidsDocContent.role[locale].toLowerCase(),
-                color: kidsDoc.color,
-                photo: kidsDocContent.photo?.src,
-                href: `${teamHref}#${kidsDoc.slug}`,
-                review: { author: kidsReview.author, text: kidsReview.text[locale] },
-              }
-            : undefined
-        }
+        doctor={kidsDoc && { ...kidsDoc, review: { author: kidsReview.author, text: kidsReview.text[locale] } }}
+      />
+
+      {/* ——— APARATIĆI: druga istaknuta usluga, sa cenama i besplatnom konsultacijom ——— */}
+      <OrthoSection
+        t={t}
+        locale={locale}
+        bookHref={bookHref}
+        moreHref={serviceCategoryHref(locale, "ortodoncija")}
+        services={svcs}
+        free={orthoFree}
+        doctor={doctorRef("ortodoncija")}
       />
 
       {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora) ——— */}
