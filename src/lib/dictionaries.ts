@@ -47,8 +47,8 @@ const sr = {
     viewPrices: "Ceo cenovnik",
   },
   hero: {
-    eyebrow: "Stevana Dubajića 53, Batajnica",
-    titleA: "Stomatolog u Batajnici za celu porodicu,",
+    // \u00a0 je neraskidivi razmak: na telefonu red ne sme da se završi sa „u“ ili „za“
+    titleA: "Stomatolog u\u00a0Batajnici za\u00a0celu\u00a0porodicu,",
     titleB: "bez straha i čekanja",
     subtitle:
       "Vaš porodični zubar: dečja stomatologija, ortodoncija i protetika na jednom mestu. Zakažite termin online za minut i odmah dobijte potvrdu.",
@@ -60,7 +60,6 @@ const sr = {
     trust: ["Plan i cena unapred", "Radimo i do 19h", "Plaćanje na rate", "Potvrda termina odmah"],
   },
   kids: {
-    eyebrow: "Za najmlađe",
     title: "Prvi zubar koga će dete zavoleti",
     subtitle:
       "Strah od zubara najčešće nastaje posle lošeg prvog iskustva. Zato kod nas dete prvo upozna ordinaciju, a tek onda, kada je spremno, krećemo sa lečenjem.",
@@ -472,7 +471,6 @@ const en: Dict = {
     viewPrices: "Full price list",
   },
   hero: {
-    eyebrow: "Stevana Dubajića 53, Batajnica, Belgrade",
     titleA: "Family dentist in Batajnica,",
     titleB: "without fear or waiting",
     subtitle:
@@ -485,7 +483,6 @@ const en: Dict = {
     trust: ["Plan and price upfront", "Open until 7 pm", "Pay in instalments", "Instant confirmation"],
   },
   kids: {
-    eyebrow: "For the little ones",
     title: "A dentist your child will actually like",
     subtitle:
       "Fear of the dentist usually starts with a bad first experience. That's why children first get to know our clinic, and we only start treatment once they're ready.",

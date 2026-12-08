@@ -4,12 +4,16 @@ import { useState } from "react";
 import { MapPin } from "lucide-react";
 import { clinic } from "@/content/clinic";
 
+// Dugme nestaje kada se mapa učita; fokus prelazi na mapu da korisnik tastature ne bude vraćen na vrh strane
+const focusMap = (el: HTMLIFrameElement | null) => el?.focus();
+
 /** Google mapa se učitava tek na klik: brža stranica i bez Google kolačića dok korisnik ne želi mapu. */
 export function MapFacade({ embedUrl, title, buttonLabel, note }: { embedUrl: string; title: string; buttonLabel: string; note: string }) {
   const [show, setShow] = useState(false);
   if (show) {
     return (
       <iframe
+        ref={focusMap}
         src={embedUrl}
         title={title}
         className="h-full min-h-80 w-full rounded-3xl border-0"

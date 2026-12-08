@@ -38,8 +38,7 @@ export function KidsSection({
       {/* Telefon: naslov, pa fotografija, pa detalji. Računar: fotografija levo, sav tekst desno. */}
       <div className="container-page relative grid lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16">
         <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
-          <p className="eyebrow">{k.eyebrow}</p>
-          <h2 className="h2 mt-4">{k.title}</h2>
+          <h2 className="h2">{k.title}</h2>
           <p className="lead mt-4">{k.subtitle}</p>
         </div>
 
@@ -63,7 +62,8 @@ export function KidsSection({
         </div>
 
         <div className="mt-16 lg:col-start-2 lg:row-start-2 lg:mt-10 lg:self-start">
-          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+          {/* Od 1024 do 1280 px desna kolona je uska, pa su tu stavke jedna ispod druge */}
+          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {k.items.map((item, i) => {
               const Icon = ICONS[i] ?? Smile;
               return (
@@ -96,7 +96,7 @@ export function KidsSection({
               </figcaption>
             </figure>
           )}
-          <div className={`${doctor ? "mt-6" : "mt-10"} flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5`}>
+          <div className={`${doctor ? "mt-6" : "mt-10"} flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5`}>
             <Link href={`${bookHref}?usluga=prvi-pregled-deteta`} className="btn btn-primary btn-lg">
               <CalendarCheck className="h-5 w-5" /> {k.cta}
             </Link>

@@ -17,9 +17,10 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
     { href: href(locale, "contact"), label: t.nav.contact },
     { href: href(locale, "directions"), label: locale === "sr" ? "Kako do nas" : "How to find us" },
   ];
+  const [emailName, emailDomain] = clinic.email.split("@");
   return (
     <footer className="bg-brand-950 text-brand-100">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.1fr_0.75fr_1fr_1.1fr_1.15fr]">
+      <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.05fr_0.7fr_1fr_1.2fr_1.15fr]">
         <div>
           <Logo light />
           <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-brand-100/75">{t.footer.tagline}</p>
@@ -68,9 +69,13 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
               </a>
             </li>
             <li>
-              <a href={`mailto:${clinic.email}`} className="flex items-center gap-2.5 break-all text-brand-100/80 hover:text-white">
+              <a href={`mailto:${clinic.email}`} className="flex items-center gap-2.5 text-brand-100/80 hover:text-white">
                 <Mail className="h-4 w-4 shrink-0 text-brand-300" />
-                {clinic.email}
+                {/* U uskoj koloni adresa se prelama ispred „@“, a ne usred reči */}
+                <span className="min-w-0 wrap-anywhere">
+                  {emailName}
+                  <wbr />@{emailDomain}
+                </span>
               </a>
             </li>
             <li>
@@ -97,7 +102,8 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-3 py-6 text-sm text-brand-100/60 md:flex-row md:items-center md:justify-between">
+        {/* lg do xl: desni razmak da plutajuća Viber/WhatsApp dugmad ne prekriju poslednji red strane */}
+        <div className="container-page flex flex-col gap-3 py-6 text-sm text-brand-100/60 lg:flex-row lg:items-center lg:justify-between lg:pr-24 xl:pr-8">
           <p>
             © {new Date().getFullYear()} {clinic.name}. {t.footer.rights}
           </p>

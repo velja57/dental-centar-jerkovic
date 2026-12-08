@@ -32,7 +32,7 @@ export function OrthoSection({
   const rows = Object.keys(o.notes).flatMap((slug) => services.find((s) => s.slug === slug) ?? []);
   return (
     <section className="py-20 md:py-28">
-      <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-16">
+      <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-start lg:gap-16">
         <div>
           <h2 className="h2">{o.title}</h2>
           <p className="lead mt-4">{o.subtitle}</p>

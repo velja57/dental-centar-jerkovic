@@ -28,6 +28,8 @@ export type PriceWords = { free: string; onRequest: string; from: string };
 /** Glavni prikaz cene + opciono evri za stranu publiku. */
 export function priceParts(p: PriceInfo, loc: Loc, words: PriceWords) {
   const unit = loc === "sr" ? p.priceUnitSr : p.priceUnitEn;
+  // Evri se prikazuju samo na engleskom, pa i hiljade idu po engleskom pravilu (€2,135)
+  const eur = (rsd: number) => fmtNumber(toEur(rsd), "en");
   let main: string;
   let eurText: string | null = null;
   switch (p.priceType) {
@@ -39,15 +41,15 @@ export function priceParts(p: PriceInfo, loc: Loc, words: PriceWords) {
       break;
     case "range":
       main = `${fmtNumber(p.priceFrom, loc)} – ${fmtRsd(p.priceTo ?? p.priceFrom, loc)}`;
-      eurText = `≈ €${toEur(p.priceFrom)}–${toEur(p.priceTo ?? p.priceFrom)}`;
+      eurText = `≈ €${eur(p.priceFrom)}–${eur(p.priceTo ?? p.priceFrom)}`;
       break;
     case "from":
       main = `${words.from} ${fmtRsd(p.priceFrom, loc)}`;
-      eurText = `≈ ${words.from} €${toEur(p.priceFrom)}`;
+      eurText = `≈ ${words.from} €${eur(p.priceFrom)}`;
       break;
     default:
       main = fmtRsd(p.priceFrom, loc);
-      eurText = `≈ €${toEur(p.priceFrom)}`;
+      eurText = `≈ €${eur(p.priceFrom)}`;
   }
   return { main, unit: unit ?? null, eur: loc === "en" ? eurText : null };
 }

@@ -13,7 +13,8 @@ type Img = { src: string; alt: string };
 export function BeforeAfter({ before, after, labels, ariaLabel }: { before?: Img; after?: Img; labels: { before: string; after: string }; ariaLabel: string }) {
   const [pos, setPos] = useState(50);
   return (
-    <div className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[1.5rem] bg-sand-100 select-none">
+    // Klizač je nevidljiv, pa okvir fokusa sa tastature crta ceo kadar
+    <div className="relative aspect-[4/3] touch-pan-y overflow-hidden rounded-[1.5rem] bg-sand-100 select-none has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-coral-400">
       {/* POSLE (ceo kadar) */}
       <div className="absolute inset-0">
         {after ? (

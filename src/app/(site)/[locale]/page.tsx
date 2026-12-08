@@ -127,13 +127,11 @@ export default async function HomePage({ params }: Props) {
       <section className="relative overflow-hidden bg-linear-to-b from-brand-50 via-white to-white">
         <div aria-hidden="true" className="pointer-events-none absolute -top-40 -right-40 h-[36rem] w-[36rem] rounded-full bg-brand-100/60 blur-3xl" />
         <div aria-hidden="true" className="pointer-events-none absolute top-1/2 -left-40 h-80 w-80 rounded-full bg-coral-100/50 blur-3xl" />
-        <div className="container-page relative grid items-center gap-12 pt-10 pb-20 md:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-14 lg:pb-28">
+        <div className="container-page relative grid items-center gap-12 pt-10 pb-20 md:pt-16 lg:grid-cols-[1.2fr_1fr] lg:gap-14 lg:pb-28">
           <div className="animate-fade-up">
-            <p className="eyebrow">
-              <MapPin className="h-3.5 w-3.5" /> {t.hero.eyebrow}
-            </p>
-            <h1 className="mt-5 text-[2.5rem] leading-[1.06] font-extrabold tracking-tight text-balance text-ink sm:text-6xl lg:text-[4rem]">
-              {t.hero.titleA} <span className="text-brand-600">{t.hero.titleB}</span>
+            {/* Veličine su birane da se fraze ne lome: „bez straha i čekanja“ ostaje u jednom redu */}
+            <h1 className="text-[length:clamp(2rem,9.8vw,2.375rem)] leading-[1.06] font-extrabold tracking-tight text-balance text-ink sm:text-[3.25rem] md:text-6xl lg:text-[2.75rem] xl:text-[3.25rem]">
+              {t.hero.titleA} <span className="block text-brand-600">{t.hero.titleB}</span>
             </h1>
             <p className="lead mt-6 max-w-xl">{t.hero.subtitle}</p>
             {/* Besplatan prvi pregled je unapred izabran (na zakazivanju stoji „Promeni“ za drugu uslugu) */}
@@ -215,6 +213,7 @@ export default async function HomePage({ params }: Props) {
                 <Stars rating={review.rating} className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <GoogleIcon className="h-4 w-4" /> {t.heroReview.source}
+                  <ArrowUpRight className="h-4 w-4 text-slate-400 lg:hidden" />
                 </span>
               </span>
               <blockquote className="mt-3 line-clamp-5 text-[15px] leading-relaxed font-medium text-ink sm:mt-2 sm:text-sm sm:leading-normal">
@@ -226,13 +225,14 @@ export default async function HomePage({ params }: Props) {
                 {review.author}
                 {review.about && <span className="font-normal">, {review.about}</span>}
               </span>
-              <span className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-sm text-slate-600 sm:mt-3 sm:pt-2.5 sm:text-[13px]">
+              {/* Ukupna ocena: ispod lg već stoji uz dugmad na vrhu, pa se ovde ne ponavlja */}
+              <span className="mt-3 hidden items-center justify-between gap-3 border-t border-slate-100 pt-2.5 text-[13px] text-slate-600 lg:flex">
                 <span>
                   <strong className="font-extrabold text-ink">{rating}/5</strong> {reviewSummary}
                 </span>
                 <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400" />
-                <span className="sr-only">{t.heroReview.allReviews}</span>
               </span>
+              <span className="sr-only">{t.heroReview.allReviews}</span>
             </a>
           </div>
         </div>
@@ -254,7 +254,7 @@ export default async function HomePage({ params }: Props) {
                 <Link
                   key={cat.key}
                   href={serviceCategoryHref(locale, cat.key)}
-                  className="group flex w-[calc((100%-0.75rem)/2)] flex-col rounded-3xl border border-sand-200 bg-white p-4 transition last:w-full last:flex-row last:items-center last:justify-between hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft sm:w-[calc((100%-1rem)/2)] sm:p-6 sm:last:w-[calc((100%-1rem)/2)] sm:last:flex-col sm:last:items-stretch sm:last:justify-start lg:w-[calc((100%-3rem)/4)] lg:p-5 lg:last:w-[calc((100%-3rem)/4)] xl:p-6"
+                  className="group flex w-[calc((100%-0.75rem)/2)] flex-col rounded-3xl border border-sand-200 bg-white px-3 py-4 transition last:w-full last:flex-row last:items-center last:justify-between hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-soft sm:w-[calc((100%-1rem)/2)] sm:p-6 sm:last:w-[calc((100%-1rem)/2)] sm:last:flex-col sm:last:items-stretch sm:last:justify-start lg:w-[calc((100%-3rem)/4)] lg:p-5 lg:last:w-[calc((100%-3rem)/4)] xl:p-6"
                 >
                   <div className="flex flex-col gap-2 group-last:flex-row group-last:gap-3 group-last:items-center sm:flex-row sm:items-center sm:gap-3.5 lg:gap-3 xl:gap-3.5">
                     <span className="shrink-0 text-brand-600 transition sm:flex sm:h-12 sm:w-12 sm:items-center sm:justify-center sm:rounded-2xl sm:bg-brand-50 sm:text-brand-700 sm:group-hover:bg-brand-600 sm:group-hover:text-white lg:h-10 lg:w-10 xl:h-12 xl:w-12">
@@ -262,7 +262,7 @@ export default async function HomePage({ params }: Props) {
                     </span>
                     <h3 className="min-w-0 leading-snug font-bold text-ink sm:text-lg">{cat.title[locale]}</h3>
                   </div>
-                  <div className="mt-1 text-sm group-last:mt-0 sm:mt-3.5 sm:group-last:mt-3.5">
+                  <div className="mt-1 text-[13px] group-last:mt-0 sm:mt-3.5 sm:text-sm sm:group-last:mt-3.5">
                     {freeLabel && <p className="font-bold text-brand-700">{freeLabel}</p>}
                     {price && (
                       <p className={freeLabel ? "text-slate-600" : "font-bold text-brand-700"}>
@@ -292,7 +292,7 @@ export default async function HomePage({ params }: Props) {
                 {t.trustStrip.title}
               </h2>
               <p className="mt-4 text-lg leading-relaxed text-brand-100">{t.trustStrip.text}</p>
-              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-primary btn-lg mt-7 w-full shadow-none sm:w-auto">
+              <Link href={`${bookHref}?usluga=prvi-pregled`} className="btn btn-primary btn-lg mt-7 w-full px-4 text-center whitespace-normal shadow-none sm:w-auto sm:px-6 sm:whitespace-nowrap">
                 <CalendarCheck className="h-5 w-5" /> {t.trustStrip.cta}
               </Link>
             </div>
@@ -410,7 +410,7 @@ export default async function HomePage({ params }: Props) {
               {popular.map((s) => {
                 const p = priceParts(s, locale, words);
                 return (
-                  <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
+                  <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-4 max-[360px]:gap-3 max-[360px]:px-4 sm:px-6">
                     <span>
                       <span className="block font-semibold text-ink">{locale === "sr" ? s.nameSr : s.nameEn}</span>
                       <span className="block text-sm text-slate-500">

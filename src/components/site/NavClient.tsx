@@ -51,7 +51,7 @@ export function LangSwitch({ locale, label }: { locale: Locale; label: string })
           href={switchLocalePath(pathname, l) + search}
           hrefLang={l}
           aria-current={l === locale ? "true" : undefined}
-          className={`relative rounded-full px-3 py-1 uppercase transition after:absolute after:inset-x-0 after:-inset-y-2.5 sm:px-2.5 ${l === locale ? "bg-brand-600 text-white" : "text-slate-500 hover:text-ink"}`}
+          className={`relative rounded-full px-3 py-1 uppercase transition after:absolute after:inset-x-0 after:-inset-y-2.5 max-[360px]:px-2 sm:px-2.5 ${l === locale ? "bg-brand-600 text-white" : "text-slate-500 hover:text-ink"}`}
         >
           {l}
         </Link>
