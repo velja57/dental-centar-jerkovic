@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, Clock, Phone, ShieldCheck } from "lucide-react";
+import { CalendarCheck, Clock, Phone, ShieldCheck } from "@/components/site/icons";
 import { QuickSlots } from "@/components/site/QuickSlots";
 import { Check, DoctorAvatar, FaqList } from "@/components/site/ui";
 import { clinic, telLink } from "@/content/clinic";
@@ -92,7 +92,7 @@ export function TreatmentArticle({
           </nav>
           <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1.4fr_1fr]">
             <div>
-              <h1 className="text-4xl font-extrabold tracking-tight text-balance text-ink sm:text-5xl">{t.h1[locale]}</h1>
+              <h1 className="text-4xl font-semibold tracking-tight text-balance text-ink sm:text-5xl">{t.h1[locale]}</h1>
               <p className="lead mt-5">{t.intro[locale]}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link href={`${bookHref}?usluga=${t.bookService}`} className="btn btn-primary btn-lg">
@@ -125,7 +125,7 @@ export function TreatmentArticle({
         <div className="container-page grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="grid content-start gap-12">
             <div>
-              <h2 className="text-2xl font-extrabold text-ink">{l.who}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{l.who}</h2>
               <ul className="mt-4 grid gap-3">
                 {t.who[locale].map((w) => (
                   <Check key={w}>{w}</Check>
@@ -133,11 +133,11 @@ export function TreatmentArticle({
               </ul>
             </div>
             <div>
-              <h2 className="text-2xl font-extrabold text-ink">{l.steps}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{l.steps}</h2>
               <ol className="mt-5 grid gap-4">
                 {t.steps[locale].map((s, i) => (
                   <li key={s.t} className="flex gap-4">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 font-extrabold text-white">{i + 1}</span>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 font-semibold text-white">{i + 1}</span>
                     <span>
                       <span className="block font-bold text-ink">{s.t}</span>
                       <span className="mt-1 block text-[15px] leading-relaxed text-slate-600">{s.d}</span>
@@ -147,13 +147,13 @@ export function TreatmentArticle({
               </ol>
             </div>
             <div>
-              <h2 className="flex items-center gap-2 text-2xl font-extrabold text-ink">
+              <h2 className="flex items-center gap-2 text-2xl font-semibold text-ink">
                 <Clock className="h-6 w-6 text-brand-600" /> {l.duration}
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-slate-700">{t.duration[locale]}</p>
             </div>
             <div>
-              <h2 className="text-2xl font-extrabold text-ink">{l.after}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{l.after}</h2>
               <ul className="mt-4 grid gap-3">
                 {t.aftercare[locale].map((w) => (
                   <Check key={w}>{w}</Check>
@@ -161,7 +161,7 @@ export function TreatmentArticle({
               </ul>
             </div>
             <div>
-              <h2 className="text-2xl font-extrabold text-ink">{l.faq}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{l.faq}</h2>
               <div className="mt-4">
                 <FaqList items={t.faq[locale]} />
               </div>
@@ -172,7 +172,7 @@ export function TreatmentArticle({
           <aside className="grid content-start gap-6">
             {priced.length > 0 && (
               <div className="card p-6">
-                <h2 className="text-lg font-extrabold text-ink">{l.prices}</h2>
+                <h2 className="text-lg font-semibold text-ink">{l.prices}</h2>
                 <ul className="mt-3 divide-y divide-slate-100">
                   {priced.map((s) => {
                     const p = priceParts(s, locale, words);
@@ -195,11 +195,11 @@ export function TreatmentArticle({
             )}
             {docs.length > 0 && (
               <div className="card p-6">
-                <h2 className="text-lg font-extrabold text-ink">{l.doctors}</h2>
+                <h2 className="text-lg font-semibold text-ink">{l.doctors}</h2>
                 <ul className="mt-4 grid gap-4">
                   {docs.map((doc) => (
                     <li key={doc.id} className="flex items-center gap-3">
-                      <DoctorAvatar name={doc.name} color={doc.color} size="sm" />
+                      <DoctorAvatar name={doc.name} size="sm" />
                       <span>
                         <Link href={`${href(locale, "team")}#${doc.slug}`} className="block font-bold text-ink hover:text-brand-700">
                           {doctorTitle(doc.name, locale)}

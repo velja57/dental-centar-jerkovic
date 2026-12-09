@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CalendarClock } from "lucide-react";
+import { CalendarClock } from "@/components/site/icons";
 import { fmtSlotRelative, minToTime, nowInClinic, type Loc } from "@/lib/time";
 
 type Slots = { slots: { date: string; start: number }[]; today: string } | null;
@@ -43,7 +43,7 @@ export function QuickSlots({
   return (
     <div className="rounded-3xl border border-brand-100 bg-white p-5 shadow-soft">
       <p className="flex items-center gap-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
-        <CalendarClock className="h-4 w-4 text-coral-600" /> {labels.title}
+        <CalendarClock className="h-4 w-4 text-brand-600" /> {labels.title}
       </p>
       <p className="mt-1 font-bold text-ink">{serviceName}</p>
       <div className="mt-3 flex flex-wrap gap-2" aria-live="polite">

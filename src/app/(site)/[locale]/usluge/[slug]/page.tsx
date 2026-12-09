@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CalendarCheck, Clock, MapPin, Phone } from "lucide-react";
+import { ArrowRight, CalendarCheck, Clock, MapPin, Phone } from "@/components/site/icons";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { JsonLd } from "@/components/site/JsonLd";
 import { KidsSection } from "@/components/site/KidsSection";
 import { PaymentStrip } from "@/components/site/Payment";
 import { Photo } from "@/components/site/Photo";
-import { Check, DoctorAvatar, FaqList } from "@/components/site/ui";
+import { Check, DoctorAvatar, FaqList, Breadcrumbs } from "@/components/site/ui";
 import { categorySlugs } from "@/content/category-slugs";
 import { QuickSlots } from "@/components/site/QuickSlots";
 import { clinic, isPhoneOnly, mapsDirectionsUrl, telLink } from "@/content/clinic";
@@ -73,25 +73,14 @@ export default async function CategoryPage({ params }: Props) {
           faqJsonLd(cat.faq[locale]),
         ]}
       />
-      <section className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand-100/70 blur-3xl" />
-        <div className="container-page relative grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
+      <section className="bg-linear-to-b from-brand-50 to-white">
+        <div className="container-page grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
           <div>
-            <nav aria-label={t.common.breadcrumb} className="text-sm font-semibold text-slate-500">
-              <Link href={href(locale, "home")} className="hover:text-brand-700">
-                {homeLabel}
-              </Link>
-              <span className="mx-2">/</span>
-              <Link href={servicesHref} className="hover:text-brand-700">
-                {t.servicesPage.title}
-              </Link>
-              <span className="mx-2">/</span>
-              <span className="text-ink">{cat.title[locale]}</span>
-            </nav>
-            <span className="mt-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-700 shadow-soft">
-              <DentalIcon name={cat.icon} className="h-8 w-8" />
-            </span>
-            <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-balance text-ink sm:text-5xl">{cat.h1[locale]}</h1>
+            <Breadcrumbs
+              label={t.common.breadcrumb}
+              items={[{ label: homeLabel, href: href(locale, "home") }, { label: t.servicesPage.title, href: servicesHref }, { label: cat.title[locale] }]}
+            />
+            <h1 className="mt-5 text-4xl font-semibold tracking-[-0.025em] text-balance text-ink sm:text-5xl">{cat.h1[locale]}</h1>
             <p className="lead mt-5">{cat.intro[locale]}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href={`${bookHref}?kategorija=${cat.key}`} className="btn btn-primary btn-lg">
@@ -130,7 +119,7 @@ export default async function CategoryPage({ params }: Props) {
       {guides.length > 0 && (
         <section className="pt-14">
           <div className="container-page">
-            <h2 className="text-2xl font-extrabold text-ink">{locale === "sr" ? "Detaljno o tretmanima" : "Treatment guides"}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{locale === "sr" ? "Detaljno o tretmanima" : "Treatment guides"}</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {guides.map((g) => (
                 <Link
@@ -139,7 +128,7 @@ export default async function CategoryPage({ params }: Props) {
                   className="card group flex items-center justify-between gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-lift"
                 >
                   <span>
-                    <span className="block font-extrabold text-ink group-hover:text-brand-700">{g.h1[locale]}</span>
+                    <span className="block font-semibold text-ink group-hover:text-brand-700">{g.h1[locale]}</span>
                     <span className="mt-1 block text-sm text-slate-500">{locale === "sr" ? "Postupak, trajanje, cena i česta pitanja" : "Procedure, timing, price and FAQs"}</span>
                   </span>
                   <ArrowRight className="h-5 w-5 shrink-0 text-brand-600" />
@@ -153,7 +142,7 @@ export default async function CategoryPage({ params }: Props) {
       <section className="py-16 md:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <div>
-            <h2 className="text-2xl font-extrabold text-ink">{t.servicesPage.benefitsTitle}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.benefitsTitle}</h2>
             <ul className="mt-6 grid gap-4">
               {cat.benefits[locale].map((b) => (
                 <Check key={b}>{b}</Check>
@@ -161,7 +150,7 @@ export default async function CategoryPage({ params }: Props) {
             </ul>
           </div>
           <div>
-            <h2 className="text-2xl font-extrabold text-ink">{t.servicesPage.priceList}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.priceList}</h2>
             <ul className="mt-6 divide-y divide-slate-100 overflow-hidden rounded-3xl border border-slate-200 bg-white">
               {svcs.map((s) => {
                 const p = priceParts(s, locale, words);
@@ -213,7 +202,7 @@ export default async function CategoryPage({ params }: Props) {
       <section className="bg-sand-50 py-16 md:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <h2 className="text-2xl font-extrabold text-ink">{t.servicesPage.forWhomTitle}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.forWhomTitle}</h2>
             <ul className="mt-6 grid gap-4">
               {cat.forWhom[locale].map((item) => (
                 <Check key={item}>{item}</Check>
@@ -221,11 +210,11 @@ export default async function CategoryPage({ params }: Props) {
             </ul>
           </div>
           <div>
-            <h2 className="text-2xl font-extrabold text-ink">{t.servicesPage.processTitle}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.processTitle}</h2>
             <ol className="mt-6 grid gap-4 sm:grid-cols-2">
               {cat.steps[locale].map((step, i) => (
                 <li key={step.t} className="rounded-3xl border border-sand-200 bg-white p-6">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-extrabold text-white">{i + 1}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">{i + 1}</span>
                   <h3 className="mt-4 text-lg font-bold text-ink">{step.t}</h3>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{step.d}</p>
                 </li>
@@ -238,11 +227,11 @@ export default async function CategoryPage({ params }: Props) {
       {catDoctors.length > 0 && (
         <section className="py-16 md:py-20">
           <div className="container-page">
-            <h2 className="text-2xl font-extrabold text-ink">{t.servicesPage.doctorsTitle}</h2>
+            <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.doctorsTitle}</h2>
             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {catDoctors.map((d) => (
                 <div key={d.id} className="card flex items-center gap-4 p-5">
-                  <DoctorAvatar name={d.name} color={d.color} size="md" photo={teamContent(d.slug)?.photo?.src} />
+                  <DoctorAvatar name={d.name} size="md" photo={teamContent(d.slug)?.photo?.src} />
                   <div className="min-w-0">
                     <Link href={`${href(locale, "team")}#${d.slug}`} className="font-bold text-ink hover:text-brand-700">
                       {doctorTitle(d.name, locale)}
@@ -250,7 +239,7 @@ export default async function CategoryPage({ params }: Props) {
                     <p className="text-sm font-semibold text-brand-700">{teamContent(d.slug)?.role[locale]}</p>
                     <Link
                       href={`${bookHref}?doktor=${d.slug}&kategorija=${cat.key}`}
-                      className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-coral-600 hover:text-coral-700"
+                      className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700"
                     >
                       {t.teamPage.bookWith} <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -273,7 +262,7 @@ export default async function CategoryPage({ params }: Props) {
         <div className="container-page">
           <div className="grid gap-6 rounded-[2rem] bg-brand-50 p-7 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
             <div>
-              <h2 className="flex items-center gap-2 text-2xl font-extrabold text-ink">
+              <h2 className="flex items-center gap-2 text-2xl font-semibold text-ink">
                 <MapPin className="h-6 w-6 shrink-0 text-brand-600" /> {t.servicesPage.localTitle}
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-slate-700">
@@ -293,7 +282,7 @@ export default async function CategoryPage({ params }: Props) {
             </div>
           </div>
 
-          <h2 className="mt-16 text-2xl font-extrabold text-ink">{t.servicesPage.otherTitle}</h2>
+          <h2 className="mt-16 text-2xl font-semibold text-ink">{t.servicesPage.otherTitle}</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {categories
               .filter((c) => c.key !== cat.key)

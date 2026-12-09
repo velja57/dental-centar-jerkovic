@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/site/ui";
 import { clinic } from "@/content/clinic";
 import { getDict } from "@/lib/dictionaries";
-import { alternates, type Locale } from "@/lib/i18n";
+import { alternates, href, type Locale } from "@/lib/i18n";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { fmtDateNumeric } from "@/lib/time";
 
@@ -116,13 +116,13 @@ export default async function PrivacyPage({ params }: Props) {
   const t = getDict(locale);
   return (
     <>
-      <PageHero eyebrow={t.footer.privacy} title={c.title} subtitle={c.intro} />
+      <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.footer.privacy }] }} title={c.title} subtitle={c.intro} />
       <section className="pb-20">
         <div className="container-page max-w-3xl">
           <div className="grid gap-8">
             {c.sections.map((s) => (
               <div key={s.h}>
-                <h2 className="text-xl font-extrabold text-ink">{s.h}</h2>
+                <h2 className="text-xl font-semibold text-ink">{s.h}</h2>
                 <p className="mt-2 text-[15px] leading-relaxed text-slate-700">{s.p}</p>
               </div>
             ))}

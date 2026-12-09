@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, LoaderCircle, Phone, RotateCw } from "lucide-react";
+import { ChevronLeft, ChevronRight, LoaderCircle, Phone, RotateCw } from "@/components/site/icons";
 import { addDays, minToTime, monthShort, parseDate, weekdayName, weekdayOf, type Loc } from "@/lib/time";
 
 export type SlotLabels = {
@@ -206,7 +206,7 @@ export function SlotPicker({
               <span className={`text-[11px] font-bold uppercase ${isActive ? "text-brand-100" : "text-slate-500"}`}>
                 {weekdayName(weekdayOf(d.date), locale, true)}
               </span>
-              <span className="text-xl leading-tight font-extrabold">{parseDate(d.date).d}</span>
+              <span className="text-xl leading-tight font-semibold">{parseDate(d.date).d}</span>
               <span className={`text-[11px] font-semibold ${isActive ? "text-brand-100" : has ? "text-slate-500" : "text-slate-400"}`}>
                 {has ? monthShort(d.date, locale) : d.holiday ? (labels.holiday ?? labels.closedDay) : d.open ? labels.fullDay : labels.closedDay}
               </span>
@@ -241,7 +241,7 @@ export function SlotPicker({
                           onClick={() => activeDate && onSelect(activeDate, s.start)}
                           aria-pressed={isSel}
                           className={`rounded-xl border px-2 py-2.5 text-[15px] font-bold tabular-nums transition ${
-                            isSel ? "border-coral-600 bg-coral-600 text-white" : "border-slate-200 bg-white text-ink hover:border-brand-400 hover:bg-brand-50"
+                            isSel ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 bg-white text-ink hover:border-brand-400 hover:bg-brand-50"
                           }`}
                         >
                           {minToTime(s.start)}
@@ -302,7 +302,7 @@ export function PreferredDaysPicker({
               }`}
             >
               <span className={`text-[11px] font-bold uppercase ${on ? "text-brand-100" : "text-slate-500"}`}>{weekdayName(weekdayOf(d.date), locale, true)}</span>
-              <span className="text-lg font-extrabold">{parseDate(d.date).d}</span>
+              <span className="text-lg font-semibold">{parseDate(d.date).d}</span>
               <span className={`text-[11px] font-semibold ${on ? "text-brand-100" : "text-slate-500"}`}>{monthShort(d.date, locale)}</span>
             </button>
           );

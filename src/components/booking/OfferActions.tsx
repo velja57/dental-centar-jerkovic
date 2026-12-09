@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, LoaderCircle, MessageCircle, Phone, Printer } from "lucide-react";
+import { CircleCheck, LoaderCircle, MessageCircle, Phone, Printer } from "@/components/site/icons";
 import { acceptOffer } from "@/lib/offer-actions";
 
 export function OfferActions({

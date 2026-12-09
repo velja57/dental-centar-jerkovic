@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarCheck, Phone } from "lucide-react";
+import { CalendarCheck, Phone } from "@/components/site/icons";
 import { telLink, viberLink, waLink } from "@/content/clinic";
 import type { Dict } from "@/lib/dictionaries";
 import { href, type Locale } from "@/lib/i18n";

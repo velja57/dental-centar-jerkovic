@@ -1,8 +1,8 @@
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Onest } from "next/font/google";
 
-// Font sa punom podrškom za č ć š ž đ (latin-ext)
-export const jakarta = Plus_Jakarta_Sans({
+// Onest: savremen, čitljiv font sa punom podrškom za č ć š ž đ (latin-ext) i ćirilicu
+export const onest = Onest({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-jakarta",
+  variable: "--font-onest",
   display: "swap",
 });

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BellRing, CalendarCheck, CalendarClock, ShieldCheck } from "lucide-react";
+import { BellRing, CalendarCheck, CalendarClock, ShieldCheck } from "@/components/site/icons";
 import { BookingWizard, type WCategory, type WDoctor, type WService } from "@/components/booking/BookingWizard";
 import { ContactOptions } from "@/components/booking/CallbackRequest";
 import { isCategoryKey } from "@/content/category-slugs";
@@ -57,7 +57,6 @@ export default async function BookingPage({ params, searchParams }: Props) {
     slug: d.slug,
     name: doctorTitle(d.name, locale),
     role: teamContent(d.slug)?.role[locale] ?? "",
-    color: d.color,
     initials: initials(d.name),
   }));
 
@@ -75,10 +74,9 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   return (
     <section data-page="booking" className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand-100/70 blur-3xl" />
       <div className="container-page relative py-10 md:py-14">
         <div className="max-w-2xl">
-          <h1 className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{t.booking.title}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{t.booking.title}</h1>
           <p className="lead mt-3">{t.booking.subtitle}</p>
           <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
             {perks.map(({ icon: Icon, text }) => (

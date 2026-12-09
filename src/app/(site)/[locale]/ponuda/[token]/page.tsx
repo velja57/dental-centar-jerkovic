@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CalendarClock, UserRound } from "lucide-react";
+import { CalendarClock, UserRound } from "@/components/site/icons";
 import { OfferActions } from "@/components/booking/OfferActions";
 import { LogoMark } from "@/components/site/Logo";
 import { clinic, telLink, waLink } from "@/content/clinic";
@@ -101,14 +101,14 @@ export default async function OfferPage({ params }: Props) {
               <LogoMark className="h-11 w-11" />
               <div>
                 <p className="text-xs font-bold tracking-wide text-slate-500 uppercase">{clinic.name}</p>
-                <h1 className="text-2xl font-extrabold text-ink">{t.title}</h1>
+                <h1 className="text-2xl font-semibold text-ink">{t.title}</h1>
               </div>
             </div>
             {plan.status === "accepted" && <span className="badge bg-green-50 px-3 py-1 text-green-800">{t.acceptedNote}</span>}
           </div>
 
           <div className="grid gap-3 border-b border-slate-100 p-6 text-[15px] sm:grid-cols-2 sm:p-8">
-            <p className="font-extrabold text-ink sm:col-span-2">{plan.title}</p>
+            <p className="font-semibold text-ink sm:col-span-2">{plan.title}</p>
             <p className="flex items-center gap-2 text-slate-700">
               <UserRound className="h-4 w-4 text-brand-600" /> {t.patient}: <strong>{patient.fullName}</strong>
             </p>

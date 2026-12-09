@@ -30,21 +30,21 @@ function svg(loc) {
   const pillW = t.pill.length * 12.5 + 64;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb5a9"/><stop offset="1" stop-color="#17625d"/></linearGradient>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4faf8"/><stop offset="1" stop-color="#e3f1ee"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4d86ff"/><stop offset="1" stop-color="#1a4cd1"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9ff"/><stop offset="1" stop-color="#e1ecff"/></linearGradient>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
-  <rect x="0" y="0" width="1200" height="12" fill="#187a73"/>
+  <rect x="0" y="0" width="1200" height="12" fill="#1f5ff5"/>
   <g transform="translate(528 40) scale(3)">
     <rect width="48" height="48" rx="14" fill="url(#g)"/>
     ${inner}
   </g>
-  <text x="600" y="278" text-anchor="middle" font-family="${font}" font-weight="700" font-size="76" fill="#10292a">Dental Centar Jerković</text>
+  <text x="600" y="278" text-anchor="middle" font-family="${font}" font-weight="700" font-size="76" fill="#0d1b33">Dental Centar Jerković</text>
   <text x="600" y="340" text-anchor="middle" font-family="${font}" font-size="38" fill="#475569">${esc(t.sub)}</text>
-  <text x="600" y="404" text-anchor="middle" font-family="${font}" font-weight="600" font-size="29" fill="#187a73">${esc(t.team)}</text>
-  <line x1="300" y1="448" x2="900" y2="448" stroke="#c8e2dd" stroke-width="2"/>
-  <text x="600" y="510" text-anchor="middle" font-family="${font}" font-weight="700" font-size="34" fill="#10292a">Stevana Dubajića 53  ·  065 300 70 56</text>
-  <rect x="${600 - pillW / 2}" y="540" width="${pillW}" height="44" rx="22" fill="#d63f1a"/>
+  <text x="600" y="404" text-anchor="middle" font-family="${font}" font-weight="600" font-size="29" fill="#1f5ff5">${esc(t.team)}</text>
+  <line x1="300" y1="448" x2="900" y2="448" stroke="#c6dbff" stroke-width="2"/>
+  <text x="600" y="510" text-anchor="middle" font-family="${font}" font-weight="700" font-size="34" fill="#0d1b33">Stevana Dubajića 53  ·  065 300 70 56</text>
+  <rect x="${600 - pillW / 2}" y="540" width="${pillW}" height="44" rx="22" fill="#1f5ff5"/>
   <text x="600" y="570" text-anchor="middle" font-family="${font}" font-weight="700" font-size="22" fill="#ffffff">${esc(t.pill)}</text>
 </svg>`;
 }

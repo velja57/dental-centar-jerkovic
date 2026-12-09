@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Clock, Mail, MapPin, Phone, Siren } from "lucide-react";
+import { ArrowRight, CalendarCheck, Clock, Mail, MapPin, Phone, Siren } from "@/components/site/icons";
 import { ViberIcon, WhatsAppIcon } from "@/components/site/BrandIcons";
 import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { DentalIcon } from "@/components/site/DentalIcon";
@@ -37,7 +37,7 @@ export default async function ContactPage({ params }: Props) {
 
   return (
     <>
-      <PageHero eyebrow={t.nav.contact} title={t.contactPage.title} subtitle={t.contactPage.subtitle}>
+      <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.contact }] }} title={t.contactPage.title} subtitle={t.contactPage.subtitle}>
         <Link href={href(locale, "booking")} className="btn btn-primary btn-lg mt-8">
           <CalendarCheck className="h-5 w-5" /> {t.common.bookOnline}
         </Link>
@@ -91,7 +91,7 @@ export default async function ContactPage({ params }: Props) {
         <div className="container-page grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
           <div className="card p-7">
-            <h2 className="text-xl font-extrabold text-ink">{t.contactPage.findUs}</h2>
+            <h2 className="text-xl font-semibold text-ink">{t.contactPage.findUs}</h2>
             <p className="mt-4 flex gap-2.5 text-[15px] text-slate-700">
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
               <span>

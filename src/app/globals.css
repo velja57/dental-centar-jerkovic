@@ -1,42 +1,44 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brend: smiraujuća tirkizna (poverenje, higijena) + topla korala (prijateljski, poziv na akciju) */
-  --color-brand-50: #effaf8;
-  --color-brand-100: #d5f3ee;
-  --color-brand-200: #ace6dd;
-  --color-brand-300: #74d1c5;
-  --color-brand-400: #3fb5a9;
-  --color-brand-500: #22988e;
-  --color-brand-600: #187a73;
-  --color-brand-700: #17625d;
-  --color-brand-800: #174f4b;
-  --color-brand-900: #16423f;
-  --color-brand-950: #062725;
+  /* Brend: jedna jaka plava za sve radnje i naglaske, tamnoplavo mastilo i hladne svetle pozadine */
+  --color-brand-50: #f1f6ff;
+  --color-brand-100: #e1ecff;
+  --color-brand-200: #c6dbff;
+  --color-brand-300: #9cc0ff;
+  --color-brand-400: #6a9cff;
+  --color-brand-500: #3d7bff;
+  --color-brand-600: #1f5ff5;
+  --color-brand-700: #1a4cd1;
+  --color-brand-800: #1b3fa6;
+  --color-brand-900: #182f73;
+  --color-brand-950: #0d1b33;
 
-  --color-coral-50: #fff4f0;
-  --color-coral-100: #ffe5db;
-  --color-coral-200: #ffc8b4;
-  --color-coral-300: #ffa283;
-  --color-coral-400: #fb7a52;
-  --color-coral-500: #f05a2f;
-  --color-coral-600: #d63f1a;
-  --color-coral-700: #b33315;
+  /* Topla boja samo za hitne slučajeve i Klub Osmeh */
+  --color-coral-50: #fff4f1;
+  --color-coral-100: #ffe4dc;
+  --color-coral-200: #ffc8b8;
+  --color-coral-300: #ffa28a;
+  --color-coral-400: #f97a5d;
+  --color-coral-500: #ec5a3a;
+  --color-coral-600: #d24426;
+  --color-coral-700: #ad351c;
 
-  --color-sand-50: #fdfbf7;
-  --color-sand-100: #f8f3ea;
-  --color-sand-200: #efe5d3;
+  /* Hladne svetle površine (ranije peščane) */
+  --color-sand-50: #f6f9ff;
+  --color-sand-100: #edf2fb;
+  --color-sand-200: #dde5f2;
 
-  --color-ink: #10292a;
+  --color-ink: #0d1b33;
 
-  --shadow-soft: 0 1px 2px rgb(16 41 42 / 0.05), 0 10px 30px -12px rgb(16 41 42 / 0.16);
-  --shadow-lift: 0 2px 6px rgb(16 41 42 / 0.06), 0 24px 48px -16px rgb(16 41 42 / 0.28);
+  --shadow-soft: 0 1px 2px rgb(13 27 51 / 0.05), 0 12px 32px -14px rgb(13 27 51 / 0.16);
+  --shadow-lift: 0 2px 6px rgb(13 27 51 / 0.06), 0 26px 52px -18px rgb(13 27 51 / 0.3);
 
-  --animate-fade-up: fade-up 0.45s ease-out both;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(14px);
     }
     to {
       opacity: 1;
@@ -46,7 +48,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
 }
 
@@ -54,8 +56,12 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  html {
+    scrollbar-color: var(--color-brand-200) transparent;
+  }
   body {
     background-color: #fff;
+    caret-color: var(--color-brand-600);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -65,7 +71,7 @@
     color: var(--color-brand-950);
   }
   :focus-visible {
-    outline: 3px solid var(--color-coral-400);
+    outline: 3px solid var(--color-brand-400);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -100,14 +106,18 @@
   .eyebrow {
     @apply inline-flex items-center gap-2 rounded-full bg-brand-100/80 px-3 py-1 text-[13px] font-semibold tracking-wide text-brand-800;
   }
+  /* Naslovi sekcija: polumasni, čvrsto složeni; drugi red (span.accent) u plavoj */
   .h2 {
-    @apply text-3xl font-extrabold tracking-tight text-balance text-ink sm:text-4xl;
+    @apply text-[2rem] leading-[1.12] font-semibold tracking-[-0.025em] text-balance text-ink sm:text-[2.6rem] lg:text-5xl;
+  }
+  .accent {
+    @apply text-brand-600;
   }
   .lead {
     @apply text-lg leading-relaxed text-pretty text-slate-600;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-semibold whitespace-nowrap transition duration-150 select-none disabled:pointer-events-none disabled:opacity-55;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-medium whitespace-nowrap transition duration-200 select-none disabled:pointer-events-none disabled:opacity-55;
   }
   .btn-lg {
     @apply px-6 py-3.5 text-base;
@@ -116,13 +126,13 @@
     @apply px-3.5 py-1.5 text-sm;
   }
   .btn-primary {
-    @apply bg-coral-600 text-white shadow-[0_10px_24px_-10px_rgb(214_63_26/0.7)] hover:bg-coral-700;
+    @apply bg-brand-600 text-white shadow-[0_12px_24px_-12px_rgb(31_95_245/0.75)] hover:bg-brand-700 active:translate-y-px;
   }
   .btn-brand {
     @apply bg-brand-600 text-white hover:bg-brand-700;
   }
   .btn-outline {
-    @apply border border-brand-200 bg-white text-brand-800 hover:border-brand-300 hover:bg-brand-50;
+    @apply border border-slate-200 bg-white text-ink hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800;
   }
   .btn-ghost {
     @apply text-brand-800 hover:bg-brand-50;
@@ -134,7 +144,7 @@
     @apply bg-red-600 text-white hover:bg-red-700;
   }
   .card {
-    @apply rounded-3xl border border-slate-200/70 bg-white shadow-soft;
+    @apply rounded-[1.75rem] border border-slate-200/70 bg-white shadow-soft;
   }
   .input {
     @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-ink transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 focus:outline-none;
@@ -185,4 +195,127 @@ body:has([data-page="booking"]) [data-dock-book] {
     padding-bottom: 0 !important;
     background: #fff !important;
   }
+}
+
+/* ——— Ikonice: iscrtavanje kada uđu u ekran (RevealObserver postavlja data-reveal) i pokret na prelaz mišem ——— */
+.ico [pathLength] {
+  transition: stroke-dashoffset 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+[data-reveal] .ico [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+[data-reveal="pending"] .ico [pathLength] {
+  stroke-dashoffset: 1;
+  transition: none;
+}
+@keyframes ico-redraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.group:hover .ico-live [pathLength],
+.ico-live:hover [pathLength] {
+  stroke-dasharray: 1;
+  animation: ico-redraw 1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ico-cap,
+.ico-brush,
+.ico-twinkle,
+.ico-face,
+.ico-wire,
+.ico-fill {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ico-cap {
+  transform: translateY(-2.5px);
+}
+.group:hover .ico-cap {
+  transform: none;
+}
+@keyframes ico-brush {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2.5px);
+  }
+  75% {
+    transform: translateX(2.5px);
+  }
+}
+.group:hover .ico-brush {
+  animation: ico-brush 0.45s ease-in-out 2;
+}
+@keyframes ico-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  50% {
+    transform: scale(1.35) rotate(45deg);
+  }
+}
+.group:hover .ico-twinkle {
+  animation: ico-twinkle 0.9s ease-in-out;
+}
+.group:hover .ico-twinkle-late {
+  animation-delay: 0.2s;
+}
+.group:hover .ico-face {
+  transform: translateY(-1px) scale(1.06);
+}
+.group:hover .ico-wire {
+  transform: scaleY(0.4);
+}
+.group:hover .ico-fill {
+  transform: scale(1.12);
+}
+
+/* Reči u velikoj rečenici „O nama“ dobijaju boju redom kako se strana skroluje (ScrollWords) */
+.scroll-words span {
+  transition: color 0.35s ease;
+}
+
+/* Zaglavlje na početnoj: providno preko fotografije dok je strana na vrhu (HeaderFrame postavlja data-over) */
+header[data-over="true"] {
+  border-color: transparent;
+}
+header[data-over="true"]::before {
+  opacity: 0;
+}
+[data-scroll="on"] .scroll-words [data-w] {
+  color: var(--color-slate-300);
+}
+[data-scroll="on"] .scroll-words [data-w][data-lit] {
+  color: var(--color-ink);
+}
+
+/* „3 laka koraka“: koraci se pale redom kada sekcija uđe u ekran */
+.step {
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s ease;
+  transition-delay: calc(var(--i, 0) * 180ms);
+}
+.step .step-num {
+  transition: color 0.6s ease;
+  transition-delay: calc(var(--i, 0) * 180ms + 250ms);
+}
+[data-reveal="pending"] .step {
+  opacity: 0.35;
+  transform: translateY(18px);
+}
+[data-reveal="shown"] .step .step-num {
+  color: var(--color-brand-600);
+}
+.step:hover {
+  box-shadow: var(--shadow-lift);
 }

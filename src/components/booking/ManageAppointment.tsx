@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CalendarCheck, CalendarPlus, CircleCheck, Clock, Download, LoaderCircle, MapPin, Phone, UserRound } from "lucide-react";
+import { CalendarCheck, CalendarPlus, CircleCheck, Clock, Download, LoaderCircle, MapPin, Phone, UserRound } from "@/components/site/icons";
 import { cancelBooking, confirmAttendance, rescheduleBooking } from "@/lib/booking-actions";
 import { googleCalendarUrl } from "@/lib/calendar-links";
 import type { Dict } from "@/lib/dictionaries";
@@ -126,7 +126,7 @@ export function ManageAppointment({
           <p className="text-sm font-bold tracking-wide text-slate-500 uppercase">{t.title}</p>
           <span className={`badge px-3 py-1 text-sm ${STATUS_STYLE[data.status] ?? "bg-slate-100"}`}>{t.status[data.status] ?? data.status}</span>
         </div>
-        <h1 className="mt-3 text-2xl font-extrabold text-ink sm:text-3xl">{data.serviceName}</h1>
+        <h1 className="mt-3 text-2xl font-semibold text-ink sm:text-3xl">{data.serviceName}</h1>
         <dl className="mt-5 grid gap-3 text-[15px]">
           {hasTime && (
             <div className="flex items-center gap-3">
@@ -184,7 +184,7 @@ export function ManageAppointment({
 
         {view === "details" && data.status === "confirmed" && data.canConfirm && !attending && (
           <div className="mb-5 rounded-2xl border border-brand-100 bg-brand-50/70 p-5">
-            <p className="font-extrabold text-ink">{t.attendTitle}</p>
+            <p className="font-semibold text-ink">{t.attendTitle}</p>
             <p className="mt-1 text-[15px] text-slate-600">{t.attendText}</p>
             <button type="button" onClick={doConfirm} disabled={busy} className="btn btn-brand mt-4">
               {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CircleCheck className="h-4 w-4" />} {t.attendButton}
@@ -248,7 +248,7 @@ export function ManageAppointment({
 
         {view === "reschedule" && (
           <div>
-            <h2 className="text-lg font-extrabold text-ink">{t.pickNew}</h2>
+            <h2 className="text-lg font-semibold text-ink">{t.pickNew}</h2>
             <div className="mt-4">
               <SlotPicker
                 serviceId={data.serviceId}

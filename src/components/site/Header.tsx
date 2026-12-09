@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { Phone, UserRound } from "lucide-react";
+import { Phone, UserRound } from "@/components/site/icons";
 import { clinic, telLink, waLink } from "@/content/clinic";
 import type { Dict } from "@/lib/dictionaries";
 import { href, type Locale } from "@/lib/i18n";
+import { HeaderFrame } from "./HeaderFrame";
 import { Logo } from "./Logo";
 import { LangSwitch, MobileNav, NavLinks } from "./NavClient";
 
@@ -19,21 +20,25 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
 
   // Zamućenje je na ::before sloju, ne na samom zaglavlju: backdrop-filter na <header> postaje okvir za „fixed“
   // meni na telefonu, pa se meni otvarao kao uska traka visine zaglavlja umesto preko celog ekrana.
+  // Na početnoj je zaglavlje providno preko fotografije dok je strana na vrhu (HeaderFrame, group-data-[over=true]/h).
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/70 before:absolute before:inset-0 before:-z-10 before:bg-white/85 before:backdrop-blur-md supports-[backdrop-filter]:before:bg-white/75">
+    <HeaderFrame
+      homeHref={homeHref}
+      className="group/h sticky top-0 z-50 border-b border-slate-200/70 transition-[border-color] duration-300 before:absolute before:inset-0 before:-z-10 before:bg-white/85 before:backdrop-blur-md before:transition-opacity before:duration-300 supports-[backdrop-filter]:before:bg-white/80"
+    >
       <div className="container-page flex h-[68px] items-center justify-between gap-4 max-[360px]:gap-2">
         <Link href={homeHref} aria-label={`${clinic.name}, ${t.nav.home}`} className="shrink-0">
           <Logo />
         </Link>
         <NavLinks items={items} homeHref={homeHref} label={t.nav.mainNav} />
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href={href(locale, "account")} className="hidden items-center gap-1.5 text-sm font-bold whitespace-nowrap text-slate-600 hover:text-brand-700 md:flex" aria-label={locale === "sr" ? "Moj nalog" : "My account"}>
+          <Link href={href(locale, "account")} className="hidden items-center gap-1.5 text-sm font-medium whitespace-nowrap text-slate-600 transition-colors hover:text-brand-700 group-data-[over=true]/h:text-white/85 group-data-[over=true]/h:hover:text-white md:flex" aria-label={locale === "sr" ? "Moj nalog" : "My account"}>
             <UserRound className="h-4 w-4" />
             <span className="hidden xl:inline">{locale === "sr" ? "Moj nalog" : "My account"}</span>
           </Link>
           <LangSwitch locale={locale} label={t.nav.language} />
-          <a href={telLink} className="hidden items-center gap-2 text-sm font-bold whitespace-nowrap text-ink hover:text-brand-700 xl:flex">
-            <Phone className="h-4 w-4 text-brand-600" />
+          <a href={telLink} className="hidden items-center gap-2 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:text-brand-700 group-data-[over=true]/h:text-white group-data-[over=true]/h:hover:text-white/80 xl:flex">
+            <Phone className="h-4 w-4 text-brand-600 group-data-[over=true]/h:text-white" />
             {clinic.phoneDisplay}
           </a>
           <Link href={bookHref} className="btn btn-primary hidden whitespace-nowrap sm:inline-flex">
@@ -51,6 +56,6 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
           />
         </div>
       </div>
-    </header>
+    </HeaderFrame>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/site/icons";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { Photo } from "@/components/site/Photo";
 import { PageHero } from "@/components/site/ui";
@@ -28,7 +28,7 @@ export default async function ServicesPage({ params }: Props) {
 
   return (
     <>
-      <PageHero eyebrow={t.servicesSection.eyebrow} title={t.servicesPage.heading} subtitle={t.servicesPage.subtitle} />
+      <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.services }] }} title={t.servicesPage.heading} subtitle={t.servicesPage.subtitle} />
       <section className="pb-20 md:pb-28">
         <div className="container-page grid gap-8 md:grid-cols-2">
           {categories.map((cat) => {
@@ -50,7 +50,7 @@ export default async function ServicesPage({ params }: Props) {
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                       <DentalIcon name={cat.icon} />
                     </span>
-                    <h2 className="text-2xl font-extrabold text-ink">
+                    <h2 className="text-2xl font-semibold text-ink">
                       <Link href={link} className="hover:text-brand-700">
                         {cat.title[locale]}
                       </Link>

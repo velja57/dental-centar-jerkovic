@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { CalendarCheck, CalendarPlus, FileText, Gift, LogOut, Smile } from "lucide-react";
+import { CalendarCheck, CalendarPlus, FileText, Gift, LogOut, Smile } from "@/components/site/icons";
 import { PatientLoginForm, PatientPasswordForm } from "@/components/booking/AccountForms";
 import { db } from "@/db";
 import { appointments, doctors, patients, services, treatmentPlans } from "@/db/schema";
@@ -93,7 +93,7 @@ export default async function AccountPage({ params }: Props) {
         <div className="container-page max-w-md py-12 md:py-16">
           <div className="card p-6 sm:p-8">
             <Smile className="h-10 w-10 text-coral-600" />
-            <h1 className="mt-4 text-2xl font-extrabold text-ink">{t.loginTitle}</h1>
+            <h1 className="mt-4 text-2xl font-semibold text-ink">{t.loginTitle}</h1>
             <p className="mt-2 text-[15px] text-slate-600">{t.loginText}</p>
             <div className="mt-6">
               <PatientLoginForm locale={locale} />
@@ -146,7 +146,7 @@ export default async function AccountPage({ params }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-bold tracking-wide text-slate-500 uppercase">{t.title}</p>
-            <h1 className="mt-1 text-3xl font-extrabold text-ink">
+            <h1 className="mt-1 text-3xl font-semibold text-ink">
               {t.hello}, {s.name.split(/\s+/)[0]}!
             </h1>
           </div>
@@ -166,7 +166,7 @@ export default async function AccountPage({ params }: Props) {
         <div className="mt-8 grid gap-6 md:grid-cols-[1.3fr_1fr]">
           <div className="grid content-start gap-6">
             <div className="card p-6">
-              <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+              <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
                 <CalendarCheck className="h-5 w-5 text-brand-600" /> {t.upcoming}
               </h2>
               {upcoming.length === 0 ? (
@@ -197,7 +197,7 @@ export default async function AccountPage({ params }: Props) {
 
             {plans.length > 0 && (
               <div className="card p-6">
-                <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
                   <FileText className="h-5 w-5 text-brand-600" /> {t.plans}
                 </h2>
                 <ul className="mt-3 divide-y divide-slate-100">
@@ -215,7 +215,7 @@ export default async function AccountPage({ params }: Props) {
 
             {past.length > 0 && (
               <div className="card p-6">
-                <h2 className="text-lg font-extrabold text-ink">{t.past}</h2>
+                <h2 className="text-lg font-semibold text-ink">{t.past}</h2>
                 <ul className="mt-3 grid gap-2 text-[15px]">
                   {past.map((r) => (
                     <li key={r.a.id} className="flex justify-between gap-3">
@@ -235,7 +235,7 @@ export default async function AccountPage({ params }: Props) {
             {loyaltyEnabled && (
               <div className="card overflow-hidden">
                 <div className="bg-linear-to-r from-coral-50 to-brand-50 px-6 py-4">
-                  <h2 className="flex items-center gap-2 text-lg font-extrabold text-ink">
+                  <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
                     <Gift className="h-5 w-5 text-coral-600" /> {t.club}
                   </h2>
                 </div>
@@ -263,7 +263,7 @@ export default async function AccountPage({ params }: Props) {
 
             {multi && (
               <div className="card p-6">
-                <h2 className="text-lg font-extrabold text-ink">{t.family}</h2>
+                <h2 className="text-lg font-semibold text-ink">{t.family}</h2>
                 <ul className="mt-3 grid gap-1 text-[15px] text-ink">
                   {members.map((m) => (
                     <li key={m.id}>{m.name}</li>
@@ -274,7 +274,7 @@ export default async function AccountPage({ params }: Props) {
             )}
 
             <div className="card p-6">
-              <h2 className="text-lg font-extrabold text-ink">{t.settings}</h2>
+              <h2 className="text-lg font-semibold text-ink">{t.settings}</h2>
               <p className="mt-3 text-sm text-slate-600">{s.marketingOptIn ? t.marketingOn : t.marketingOff}</p>
               <form action={setMarketingAction} className="mt-2">
                 <input type="hidden" name="locale" value={locale} />

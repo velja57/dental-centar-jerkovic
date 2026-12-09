@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, Phone, UserRound, X } from "lucide-react";
+import { Menu, Phone, UserRound, X } from "@/components/site/icons";
 import { switchLocalePath, type Locale } from "@/lib/i18n";
 import { WhatsAppIcon } from "./BrandIcons";
 
@@ -25,8 +25,10 @@ export function NavLinks({ items, homeHref, label }: { items: NavItem[]; homeHre
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-full px-3.5 py-2 text-[15px] font-semibold transition ${
-              active ? "bg-brand-50 text-brand-800" : "text-slate-600 hover:bg-slate-50 hover:text-ink"
+            className={`rounded-full px-3.5 py-2 text-[15px] font-medium transition ${
+              active
+                ? "bg-brand-50 text-brand-800 group-data-[over=true]/h:bg-white/15 group-data-[over=true]/h:text-white"
+                : "text-slate-600 hover:bg-slate-50 hover:text-ink group-data-[over=true]/h:text-white/85 group-data-[over=true]/h:hover:bg-white/10 group-data-[over=true]/h:hover:text-white"
             }`}
           >
             {item.label}
@@ -44,14 +46,14 @@ export function LangSwitch({ locale, label }: { locale: Locale; label: string })
   const [search, setSearch] = useState("");
   useEffect(() => setSearch(window.location.search), [pathname]);
   return (
-    <div role="group" aria-label={label} className="flex items-center rounded-full border border-slate-200 bg-white p-0.5 text-xs font-bold">
+    <div role="group" aria-label={label} className="flex items-center rounded-full border border-slate-200 bg-white p-0.5 text-xs font-semibold transition-colors group-data-[over=true]/h:border-white/30 group-data-[over=true]/h:bg-white/10">
       {(["sr", "en"] as const).map((l) => (
         <Link
           key={l}
           href={switchLocalePath(pathname, l) + search}
           hrefLang={l}
           aria-current={l === locale ? "true" : undefined}
-          className={`relative rounded-full px-3 py-1 uppercase transition after:absolute after:inset-x-0 after:-inset-y-2.5 max-[360px]:px-2 sm:px-2.5 ${l === locale ? "bg-brand-600 text-white" : "text-slate-500 hover:text-ink"}`}
+          className={`relative rounded-full px-3 py-1 uppercase transition after:absolute after:inset-x-0 after:-inset-y-2.5 max-[360px]:px-2 sm:px-2.5 ${l === locale ? "bg-brand-600 text-white" : "text-slate-500 hover:text-ink group-data-[over=true]/h:text-white/80 group-data-[over=true]/h:hover:text-white"}`}
         >
           {l}
         </Link>
@@ -91,9 +93,12 @@ export function MobileNav({
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
+    // Zaglavlje početne je providno samo dok je meni zatvoren (HeaderFrame prati data-menu)
+    document.body.dataset.menu = "open";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      delete document.body.dataset.menu;
     };
   }, [open]);
 
@@ -104,7 +109,7 @@ export function MobileNav({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-ink"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-ink transition-colors group-data-[over=true]/h:border-white/30 group-data-[over=true]/h:bg-white/10 group-data-[over=true]/h:text-white"
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         <span className="sr-only">{open ? labels.close : labels.menu}</span>
@@ -120,7 +125,7 @@ export function MobileNav({
                   href={item.href}
                   onClick={close}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-2xl px-4 py-3.5 text-lg font-bold ${active ? "bg-brand-50 text-brand-800" : "text-ink hover:bg-slate-50"}`}
+                  className={`rounded-2xl px-4 py-3.5 text-lg font-medium ${active ? "bg-brand-50 text-brand-800" : "text-ink hover:bg-slate-50"}`}
                 >
                   {item.label}
                 </Link>

@@ -19,7 +19,7 @@ import {
   Sparkles,
   UserRound,
   X,
-} from "lucide-react";
+} from "@/components/site/icons";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import type { DentalIconName } from "@/content/services";
 import { readAttribution } from "@/components/site/Attribution";
@@ -45,7 +45,7 @@ export type WService = {
   popular: boolean;
 };
 export type WCategory = { key: string; title: string; icon: DentalIconName };
-export type WDoctor = { id: number; slug: string; name: string; role: string; color: string; initials: string };
+export type WDoctor = { id: number; slug: string; name: string; role: string; initials: string };
 
 type Props = {
   locale: Loc;
@@ -325,7 +325,7 @@ export function BookingWizard(props: Props) {
   const summary = service && (
     <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
       <p className="text-xs font-bold tracking-wide text-slate-500 uppercase">{t.summary}</p>
-      <p className="mt-2 text-lg font-extrabold text-ink">{service.name}</p>
+      <p className="mt-2 text-lg font-semibold text-ink">{service.name}</p>
       <dl className="mt-3 grid gap-2 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-slate-500">{t.duration}</dt>
@@ -373,7 +373,7 @@ export function BookingWizard(props: Props) {
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-600">
           <CircleCheck className="h-9 w-9" />
         </span>
-        <h2 className="mt-5 text-3xl font-extrabold text-ink">{confirmed ? t.doneInstantTitle : t.doneRequestTitle}</h2>
+        <h2 className="mt-5 text-3xl font-semibold text-ink">{confirmed ? t.doneInstantTitle : t.doneRequestTitle}</h2>
         {/* „Poslali smo vam mejl“ samo ako je mejl zaista otišao (dok slanje nije podešeno, ne odlazi) */}
         <p className="lead mt-3">
           {confirmed
@@ -389,7 +389,7 @@ export function BookingWizard(props: Props) {
                 : t.doneRequestTextNoEmail}
         </p>
         <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 text-left shadow-soft">
-          <p className="text-lg font-extrabold text-ink">{service.name}</p>
+          <p className="text-lg font-semibold text-ink">{service.name}</p>
           {confirmed && (
             <p className="mt-2 flex items-center gap-2 text-[15px] font-semibold text-brand-800">
               <CalendarCheck className="h-5 w-5" /> {fmtDateLong(slot.date, locale)}, {minToTime(slot.start)}
@@ -496,7 +496,7 @@ export function BookingWizard(props: Props) {
       {/* ——— 1. USLUGA ——— */}
       {step === 0 && (
         <div className="animate-fade-up">
-          <h2 className="text-2xl font-extrabold text-ink">{t.chooseService}</h2>
+          <h2 className="text-2xl font-semibold text-ink">{t.chooseService}</h2>
           {doctorFilter && (
             <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-50 py-1 pr-1 pl-3 text-sm font-semibold text-brand-800">
               {doctors.find((d) => d.id === doctorFilter)?.name}
@@ -526,7 +526,7 @@ export function BookingWizard(props: Props) {
           {!doctorFilter && (
             <>
               <p className="mt-6 flex items-center gap-2 text-sm font-bold tracking-wide text-slate-500 uppercase">
-                <Sparkles className="h-4 w-4 text-coral-500" /> {t.popular}
+                <Sparkles className="h-4 w-4 text-brand-500" /> {t.popular}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {services
@@ -604,7 +604,7 @@ export function BookingWizard(props: Props) {
         <div className="grid gap-8 animate-fade-up lg:grid-cols-[minmax(0,1fr)_17rem]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl font-extrabold text-ink">{service.name}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{service.name}</h2>
               <button type="button" onClick={() => go(0)} className="text-sm font-bold text-brand-700 hover:text-brand-800">
                 {t.change}
               </button>
@@ -630,8 +630,7 @@ export function BookingWizard(props: Props) {
                         }`}
                       >
                         <span
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-extrabold text-white"
-                          style={{ background: d.color || "#94a3b8" }}
+                          className="flex h-7 w-7 items-center justify-center rounded-full bg-linear-140 from-brand-600 to-brand-800 text-[11px] font-semibold text-white"
                         >
                           {d.initials || "✦"}
                         </span>
@@ -721,7 +720,7 @@ export function BookingWizard(props: Props) {
             <button type="button" onClick={() => go(1)} className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700">
               <ArrowLeft className="h-4 w-4" /> {t.back}
             </button>
-            <h2 className="mt-3 text-2xl font-extrabold text-ink">{t.detailsTitle}</h2>
+            <h2 className="mt-3 text-2xl font-semibold text-ink">{t.detailsTitle}</h2>
             <div className="mt-5 lg:hidden">{summary}</div>
             {rememberedShown && (
               <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-brand-50 px-4 py-3 text-sm text-brand-900">

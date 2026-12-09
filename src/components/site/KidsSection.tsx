@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Award, CalendarCheck, HeartHandshake, MessagesSquare, Smile, Sparkles, Star } from "lucide-react";
+import { ArrowRight, Award, CalendarCheck, HeartHandshake, MessagesSquare, Smile, Sparkles, Star } from "@/components/site/icons";
 import { clinic } from "@/content/clinic";
 import { images } from "@/content/images";
 import type { Dict } from "@/lib/dictionaries";
@@ -33,8 +33,7 @@ export function KidsSection({
 }) {
   const k = t.kids;
   return (
-    <section className={`relative overflow-hidden bg-coral-50/70 py-20 md:py-28 ${className}`}>
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-coral-100/70 blur-3xl" />
+    <section data-reveal="" className={`relative overflow-hidden py-24 md:py-32 ${className}`}>
       {/* Telefon: naslov, pa fotografija, pa detalji. Računar: fotografija levo, sav tekst desno. */}
       <div className="container-page relative grid lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16">
         <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
@@ -43,15 +42,15 @@ export function KidsSection({
         </div>
 
         <div className="relative mx-auto mt-10 w-full max-w-sm lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-center">
-          <div className="arch relative aspect-[4/5] overflow-hidden bg-coral-100 shadow-soft">
+          <div className="arch relative aspect-[4/5] overflow-hidden bg-brand-100 shadow-soft">
             <Photo src={images.kidsBrushing.src} alt={images.kidsBrushing.alt[locale]} fill sizes="(min-width: 1024px) 36vw, 92vw" className="object-cover" />
           </div>
           {/* Diploma hrabrosti: mala kartica preko fotografije */}
-          <div className="absolute -right-2 -bottom-8 w-52 -rotate-3 rounded-3xl border-2 border-dashed border-coral-200 bg-white p-5 text-center shadow-lift sm:-right-8">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-coral-100 text-coral-600">
-              <Award className="h-6 w-6" />
+          <div className="group absolute -right-2 -bottom-8 w-52 -rotate-3 rounded-3xl border-2 border-dashed border-brand-200 bg-white p-5 text-center shadow-lift transition duration-500 hover:rotate-0 sm:-right-8">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+              <Award className="ico-live h-7 w-7" strokeWidth={1.25} />
             </span>
-            <p className="mt-3 text-lg leading-tight font-extrabold tracking-tight text-ink">{k.diploma.title}</p>
+            <p className="mt-3 text-lg leading-tight font-semibold tracking-tight text-ink">{k.diploma.title}</p>
             <p className="mt-1 text-sm text-slate-500">{k.diploma.text}</p>
             <span className="mt-2 flex justify-center gap-0.5" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => (
@@ -67,12 +66,12 @@ export function KidsSection({
             {k.items.map((item, i) => {
               const Icon = ICONS[i] ?? Smile;
               return (
-                <li key={item.title} className="flex gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-coral-600 shadow-soft">
-                    <Icon className="h-6 w-6" />
+                <li key={item.title} className="group flex gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition duration-300 group-hover:bg-brand-600 group-hover:text-white">
+                    <Icon className="ico-live h-6 w-6" />
                   </span>
                   <span>
-                    <span className="block text-lg font-bold text-ink">{item.title}</span>
+                    <span className="block text-lg font-semibold text-ink">{item.title}</span>
                     <span className="mt-1 block text-[15px] leading-relaxed text-slate-600">{item.text}</span>
                   </span>
                 </li>
@@ -82,7 +81,7 @@ export function KidsSection({
           {doctor && <DoctorLink lead={k.doctorLead} doctor={doctor} className="mt-9" />}
           {/* Recenzija roditelja uz doktorku: običan tekst, bez kartice i zvezdica, da ne nadjača sadržaj */}
           {doctor && (
-            <figure className="mt-4 max-w-lg text-[15px] leading-relaxed text-slate-600">
+            <figure className="mt-4 max-w-lg text-[15px] leading-relaxed text-pretty text-slate-600">
               <blockquote>
                 {t.heroReview.quote[0]}
                 {doctor.review.text}
@@ -101,13 +100,13 @@ export function KidsSection({
               <CalendarCheck className="h-5 w-5" /> {k.cta}
             </Link>
             {free && (
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-coral-700">
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-700">
                 <Sparkles className="h-4 w-4" /> {k.free}
               </span>
             )}
           </div>
           {more && (
-            <Link href={more.href} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-bold text-brand-700 hover:text-brand-800">
+            <Link href={more.href} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800">
               {more.label} <ArrowRight className="h-4 w-4" />
             </Link>
           )}

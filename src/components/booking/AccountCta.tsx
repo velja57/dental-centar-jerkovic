@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CalendarHeart, CircleCheck, Eye, EyeOff, Gift, LoaderCircle, Smile, Users } from "lucide-react";
+import { CalendarHeart, CircleCheck, Eye, EyeOff, Gift, LoaderCircle, Smile, Users } from "@/components/site/icons";
 import { createAccountFromBooking, linkAppointmentToAccount } from "@/lib/account-actions";
 
 const T = {
@@ -125,7 +125,7 @@ export function AccountCta({
       className="mt-6 overflow-hidden rounded-3xl border-2 border-coral-200 bg-white text-left shadow-soft"
     >
       <div className="bg-linear-to-r from-coral-50 to-brand-50 px-5 py-4">
-        <p className="flex items-center gap-2 text-lg font-extrabold text-ink">
+        <p className="flex items-center gap-2 text-lg font-semibold text-ink">
           <Smile className="h-6 w-6 shrink-0 text-coral-600" /> {loyalty ? t.title : t.titleNoLoyalty}
         </p>
       </div>

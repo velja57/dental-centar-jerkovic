@@ -29,7 +29,7 @@ export default async function PricesPage({ params }: Props) {
 
   return (
     <>
-      <PageHero eyebrow={t.pricesSection.eyebrow} title={t.pricesPage.title} subtitle={t.pricesPage.subtitle}>
+      <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.prices }] }} title={t.pricesPage.title} subtitle={t.pricesPage.subtitle}>
         <nav aria-label={t.pricesPage.title} className="no-scrollbar mt-8 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
           {categories.map((c) => (
             <a
@@ -52,7 +52,7 @@ export default async function PricesPage({ params }: Props) {
               if (list.length === 0) return null;
               return (
                 <section key={cat.key} id={cat.key} className="scroll-mt-24">
-                  <h2 className="flex items-center gap-3 text-2xl font-extrabold text-ink">
+                  <h2 className="flex items-center gap-3 text-2xl font-semibold text-ink">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                       <DentalIcon name={cat.icon} />
                     </span>

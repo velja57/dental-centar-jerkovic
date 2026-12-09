@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Car, Clock, DoorOpen, MapPin, Navigation, Phone, TrainFront } from "lucide-react";
+import { Car, Clock, DoorOpen, MapPin, Navigation, Phone, TrainFront } from "@/components/site/icons";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { HoursList } from "@/components/site/HoursList";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -76,7 +76,7 @@ export default async function DirectionsPage({ params }: Props) {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(locale, [{ name: t.title }])} />
-      <PageHero eyebrow={d.nav.contact} title={t.title} subtitle={t.subtitle}>
+      <PageHero crumbs={{ label: d.common.breadcrumb, items: [{ label: d.nav.home, href: href(locale, "home") }, { label: d.nav.contact, href: href(locale, "contact") }, { label: t.title }] }} title={t.title} subtitle={t.subtitle}>
         <div className="mt-8 flex flex-wrap gap-3">
           {apps.map((a, i) => (
             <a key={a.label} href={a.href} target="_blank" rel="noopener" className={`btn ${i === 0 ? "btn-primary" : "btn-outline"}`}>
@@ -93,7 +93,7 @@ export default async function DirectionsPage({ params }: Props) {
               <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={d.common.showMap} note={d.common.mapNote} />
             </div>
             <div>
-              <h2 className="text-2xl font-extrabold text-ink">{t.fromTitle}</h2>
+              <h2 className="text-2xl font-semibold text-ink">{t.fromTitle}</h2>
               <p className="mt-2 text-sm text-slate-500">{t.fromNote}</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {areas.map((a) => (
@@ -112,7 +112,7 @@ export default async function DirectionsPage({ params }: Props) {
             </div>
             {arrival.length > 0 && (
               <div>
-                <h2 className="text-2xl font-extrabold text-ink">{t.arrival}</h2>
+                <h2 className="text-2xl font-semibold text-ink">{t.arrival}</h2>
                 <ul className="mt-4 grid gap-4">
                   {arrival.map(({ icon: Icon, label, text }) => (
                     <li key={label} className="flex gap-3">

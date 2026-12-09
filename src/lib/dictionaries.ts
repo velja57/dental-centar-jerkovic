@@ -143,6 +143,57 @@ const sr = {
       { title: "Cela porodica na jednoj adresi", text: "Dečji stomatolog, ortodont i protetičar zajedno planiraju terapiju." },
     ],
   },
+  // Početna strana u novom izgledu (hero traka, „O nama“, usluge, tri koraka, zubić koji prati skrol)
+  home: {
+    facts: [
+      { title: "Besplatan prvi pregled", text: "bez obaveze" },
+      { title: "Tri specijalnosti", text: "na jednoj adresi" },
+      { title: "Radimo i do 19h", text: "pon, uto i čet" },
+    ],
+    ratingSummary: "{count} na Google-u",
+    services: "Oblasti",
+    about: {
+      title:
+        "Mi smo porodična stomatološka ordinacija u Batajnici. Dečji stomatolog, ortodont i protetičar rade zajedno, pa celu porodicu lečite na jednom mestu: prvo pregled i jasna cena, a onda vi odlučujete.",
+      cta: "Upoznajte naš tim",
+    },
+    valuesExtra: { title: "Radimo i popodne", text: "Ponedeljkom, utorkom i četvrtkom do 19h, lako je uklopiti termin posle posla ili škole." },
+    treatments: {
+      titleA: "Otkrijte naše",
+      titleB: "stomatološke usluge",
+      notSure: {
+        title: "Niste sigurni šta vam treba?",
+        text: "Zakažite besplatan prvi pregled: stomatolog pregleda zube i predloži dalje korake.",
+        cta: "Zakažite pregled",
+      },
+      book: "Zakažite pregled",
+      prices: "Ceo cenovnik",
+    },
+    steps: {
+      titleA: "Vaš put do osmeha u",
+      titleB: "3 laka koraka",
+      subtitle: "Termin zakazujete sami, za par minuta i bez čekanja na telefonu.",
+      items: [
+        {
+          title: "Izaberite uslugu",
+          text: "Pogledajte usluge i cene i izaberite šta vam treba. Ako niste sigurni, izaberite besplatan prvi pregled.",
+          points: ["Pogledajte usluge", "Izaberite pregled"],
+        },
+        {
+          title: "Izaberite dan i doktora",
+          text: "Slobodne termine vidite uživo. Birate doktora ili prvi slobodan termin.",
+          points: ["Proverite slobodne termine", "Zakažite termin"],
+        },
+        {
+          title: "Potvrdite i dođite",
+          text: "Unesite ime i broj telefona. Termin za pregled je odmah potvrđen, a možete ga i sami pomeriti.",
+          points: ["Potvrda odmah", "Dodajte termin u kalendar"],
+        },
+      ],
+      cta: "Zakažite termin",
+    },
+    buddy: "Nazad na vrh strane",
+  },
   why: {
     eyebrow: "Zašto mi",
     title: "Stomatologija kakvu biste preporučili prijateljima",
@@ -562,6 +613,56 @@ const en: Dict = {
       { title: "We explain first, then treat", text: "You know every step in advance and we go at your pace." },
       { title: "The whole family at one address", text: "A pediatric dentist, an orthodontist and a prosthodontist plan treatment together." },
     ],
+  },
+  home: {
+    facts: [
+      { title: "Free first check-up", text: "no obligation" },
+      { title: "Three specialists", text: "at one address" },
+      { title: "Open until 7 pm", text: "Mon, Tue and Thu" },
+    ],
+    ratingSummary: "{count} on Google",
+    services: "Services",
+    about: {
+      title:
+        "We are a family dental practice in Batajnica. A pediatric dentist, an orthodontist and a prosthodontist work together, so the whole family is treated in one place: first a check-up and a clear price, then you decide.",
+      cta: "Meet our team",
+    },
+    valuesExtra: { title: "Afternoon appointments", text: "Open until 7 pm on Mondays, Tuesdays and Thursdays, so it's easy to come after work or school." },
+    treatments: {
+      titleA: "Discover our",
+      titleB: "dental treatments",
+      notSure: {
+        title: "Not sure what you need?",
+        text: "Book a free first check-up: the dentist examines your teeth and suggests the next steps.",
+        cta: "Book a check-up",
+      },
+      book: "Book a check-up",
+      prices: "Full price list",
+    },
+    steps: {
+      titleA: "Your path to a smile in",
+      titleB: "3 easy steps",
+      subtitle: "You book the appointment yourself, in a few minutes and without waiting on the phone.",
+      items: [
+        {
+          title: "Choose a service",
+          text: "Browse our services and prices and pick what you need. Not sure? Choose the free first check-up.",
+          points: ["Browse services", "Pick a check-up"],
+        },
+        {
+          title: "Pick a day and a dentist",
+          text: "You see free slots live. Choose a dentist or the first available time.",
+          points: ["Check free slots", "Book the slot"],
+        },
+        {
+          title: "Confirm and come in",
+          text: "Enter your name and phone number. A check-up is confirmed instantly, and you can reschedule it yourself.",
+          points: ["Instant confirmation", "Add it to your calendar"],
+        },
+      ],
+      cta: "Book an appointment",
+    },
+    buddy: "Back to the top",
   },
   why: {
     eyebrow: "Why us",

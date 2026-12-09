@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CircleCheck, LoaderCircle } from "lucide-react";
+import { CircleCheck, LoaderCircle } from "@/components/site/icons";
 import { changePatientPasswordAction, loginPatientAction, type LoginState, type PasswordState } from "@/lib/account-actions";
 
 const T = {

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { Phone, RotateCw } from "lucide-react";
+import { Phone, RotateCw } from "@/components/site/icons";
 import { WhatsAppIcon } from "@/components/site/BrandIcons";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { clinic, telLink, waLink } from "@/content/clinic";
@@ -40,7 +40,7 @@ export default function SiteError({ error, retry }: { error: unknown; retry: () 
       <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
         <DentalIcon name="tooth" className="h-9 w-9" />
       </span>
-      <h1 className="mt-6 text-3xl font-extrabold text-balance text-ink sm:text-4xl">{t.title}</h1>
+      <h1 className="mt-6 text-3xl font-semibold text-balance text-ink sm:text-4xl">{t.title}</h1>
       <p className="lead mt-4 max-w-md">{t.text}</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <button type="button" onClick={() => retry()} className="btn btn-primary">

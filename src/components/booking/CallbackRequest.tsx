@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheck, LoaderCircle, PhoneCall, PhoneIncoming, X } from "lucide-react";
+import { CircleCheck, LoaderCircle, PhoneCall, PhoneIncoming, X } from "@/components/site/icons";
 import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { requestCallback } from "@/lib/booking-actions";
 import type { Dict } from "@/lib/dictionaries";
@@ -30,7 +30,7 @@ export function ContactOptions({
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="flex flex-col rounded-3xl border border-red-100 bg-red-50/60 p-5">
-        <p className="flex items-center gap-2 font-extrabold text-red-900">
+        <p className="flex items-center gap-2 font-semibold text-red-900">
           <PhoneCall className="h-5 w-5" /> {emergency.title}
         </p>
         <p className="mt-2 text-sm leading-relaxed text-red-900/80">{emergency.text}</p>
@@ -66,7 +66,7 @@ export function CallbackRequest({ locale, labels }: { locale: "sr" | "en"; label
 
   return (
     <div className="flex flex-col rounded-3xl border border-brand-100 bg-brand-50/60 p-5">
-      <p className="flex items-center gap-2 font-extrabold text-ink">
+      <p className="flex items-center gap-2 font-semibold text-ink">
         <PhoneIncoming className="h-5 w-5 text-brand-600" /> {labels.title}
       </p>
       {state === "sent" ? (

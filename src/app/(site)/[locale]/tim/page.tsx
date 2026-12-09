@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarCheck } from "lucide-react";
+import { CalendarCheck } from "@/components/site/icons";
 import { Check, DoctorPortrait, PageHero } from "@/components/site/ui";
 import { teamContent } from "@/content/team";
 import { getDict } from "@/lib/dictionaries";
@@ -27,7 +27,7 @@ export default async function TeamPage({ params }: Props) {
 
   return (
     <>
-      <PageHero eyebrow={t.teamSection.eyebrow} title={t.teamPage.title} subtitle={t.teamPage.subtitle} />
+      <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.team }] }} title={t.teamPage.title} subtitle={t.teamPage.subtitle} />
       <section className="pb-20 md:pb-28">
         <div className="container-page grid gap-6 lg:grid-cols-3">
           {docs.map((d) => {
@@ -36,13 +36,12 @@ export default async function TeamPage({ params }: Props) {
               <article key={d.id} id={d.slug} className="card group flex scroll-mt-24 flex-col p-6 sm:p-8">
                 <DoctorPortrait
                   name={d.name}
-                  color={d.color}
                   photo={c?.photo?.src}
                   alt={c?.photo?.alt[locale]}
                   sizes="(min-width: 1024px) 30vw, 92vw"
                   note={preview ? (locale === "sr" ? "Ovde ide fotografija doktora" : "Doctor's photo goes here") : undefined}
                 />
-                <h2 className="mt-6 text-xl font-extrabold text-ink">{doctorTitle(d.name, locale)}</h2>
+                <h2 className="mt-6 text-xl font-semibold text-ink">{doctorTitle(d.name, locale)}</h2>
                 <p className="mt-1 text-sm font-bold text-brand-700">{c?.role[locale]}</p>
                 <p className="mt-6 text-[15px] leading-relaxed text-slate-600">{c?.bio[locale]}</p>
                 {c && (

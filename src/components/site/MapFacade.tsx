@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin } from "@/components/site/icons";
 import { clinic } from "@/content/clinic";
 
 // Dugme nestaje kada se mapa učita; fokus prelazi na mapu da korisnik tastature ne bude vraćen na vrh strane

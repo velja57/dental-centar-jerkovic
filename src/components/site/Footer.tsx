@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone, Star } from "lucide-react";
+import { Mail, MapPin, Phone, Star } from "@/components/site/icons";
 import { clinic, mapsDirectionsUrl, telLink } from "@/content/clinic";
 import { categories } from "@/content/services";
 import type { Dict } from "@/lib/dictionaries";

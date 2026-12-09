@@ -1,4 +1,4 @@
-import { ChevronDown, Star } from "lucide-react";
+import { ChevronDown, Star } from "@/components/site/icons";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { initials } from "@/lib/format";
@@ -51,7 +51,7 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
   );
 }
 
-export function DoctorAvatar({ name, color, size = "lg", photo }: { name: string; color: string; size?: "sm" | "md" | "lg"; photo?: string }) {
+export function DoctorAvatar({ name, size = "lg", photo }: { name: string; size?: "sm" | "md" | "lg"; photo?: string }) {
   const sizes = { sm: "h-9 w-9 text-sm", md: "h-14 w-14 text-lg", lg: "h-24 w-24 text-3xl" };
   if (photo) {
     return (
@@ -62,8 +62,7 @@ export function DoctorAvatar({ name, color, size = "lg", photo }: { name: string
   }
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full font-extrabold text-white ${sizes[size]}`}
-      style={{ background: `linear-gradient(140deg, ${color}, ${color}cc)` }}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full bg-linear-140 from-brand-600 to-brand-800 font-semibold text-white ${sizes[size]}`}
       aria-hidden="true"
     >
       {initials(name)}
@@ -71,13 +70,13 @@ export function DoctorAvatar({ name, color, size = "lg", photo }: { name: string
   );
 }
 
-export type DoctorRef = { name: string; title: string; role: string; color: string; photo?: string; href: string };
+export type DoctorRef = { name: string; title: string; role: string; photo?: string; href: string };
 
 /** „Vaše dete pregleda dr …, dečji stomatolog“: mala slika i ime, vodi na stranicu Tim. */
 export function DoctorLink({ lead, doctor, className = "" }: { lead: string; doctor: DoctorRef; className?: string }) {
   return (
     <Link href={doctor.href} className={`group inline-flex items-center gap-3.5 ${className}`}>
-      <DoctorAvatar name={doctor.name} color={doctor.color} photo={doctor.photo} size="md" />
+      <DoctorAvatar name={doctor.name} photo={doctor.photo} size="md" />
       <span>
         <span className="block text-sm text-slate-600">{lead}</span>
         <span className="block font-bold text-ink group-hover:text-brand-700">
@@ -89,19 +88,18 @@ export function DoctorLink({ lead, doctor, className = "" }: { lead: string; doc
 }
 
 /**
- * Uspravan portret doktora (luk). Sa fotografijom: prava fotografija. Bez nje: površina u boji doktora sa
+ * Uspravan portret doktora (luk). Sa fotografijom: prava fotografija. Bez nje: svetloplava površina sa
  * inicijalima. U lokalnom pregledu (dev) dodatno piše gde ide fotografija, da se vidi raspored pre slikanja.
  */
-export function DoctorPortrait({ name, color, photo, alt, sizes, note }: { name: string; color: string; photo?: string; alt?: string; sizes: string; note?: string }) {
+export function DoctorPortrait({ name, photo, alt, sizes, note }: { name: string; photo?: string; alt?: string; sizes: string; note?: string }) {
   return (
     <div className="arch relative aspect-[4/5] overflow-hidden bg-sand-100 shadow-soft">
       {photo ? (
         <Photo src={photo} alt={alt ?? name} fill sizes={sizes} className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" />
       ) : (
-        <div className="absolute inset-0 flex items-center justify-center" style={{ background: `linear-gradient(160deg, ${color}26, ${color}0d 55%, #fff 100%)` }}>
+        <div className="absolute inset-0 flex items-center justify-center bg-linear-160 from-brand-100 via-brand-50 via-55% to-white">
           <span
-            className="flex h-28 w-28 items-center justify-center rounded-full text-4xl font-extrabold text-white shadow-lift"
-            style={{ background: `linear-gradient(140deg, ${color}, ${color}cc)` }}
+            className="flex h-28 w-28 items-center justify-center rounded-full bg-linear-140 from-brand-600 to-brand-800 text-4xl font-semibold text-white shadow-lift"
             aria-hidden="true"
           >
             {initials(name)}
@@ -130,13 +128,38 @@ export function Check({ children }: { children: ReactNode }) {
   );
 }
 
-export function PageHero({ eyebrow, title, subtitle, children }: { eyebrow?: string; title: string; subtitle?: string; children?: ReactNode }) {
+export type Crumbs = { label: string; items: { label: string; href?: string }[] };
+
+/** Putanja do strane (Početna / Kontakt); poslednja stavka je trenutna strana, bez linka */
+export function Breadcrumbs({ label, items }: Crumbs) {
   return (
-    <section className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand-100/70 blur-3xl" />
-      <div className="container-page relative py-14 md:py-20">
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1 className="mt-4 max-w-3xl text-4xl font-extrabold tracking-tight text-balance text-ink sm:text-5xl">{title}</h1>
+    <nav aria-label={label} className="text-sm font-medium text-slate-600">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {items.map((it, i) => (
+          <li key={it.label} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden="true">/</span>}
+            {it.href ? (
+              <Link href={it.href} className="transition-colors hover:text-brand-700">
+                {it.label}
+              </Link>
+            ) : (
+              <span aria-current="page" className="text-ink">
+                {it.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function PageHero({ crumbs, title, subtitle, children }: { crumbs?: Crumbs; title: string; subtitle?: string; children?: ReactNode }) {
+  return (
+    <section className="bg-linear-to-b from-brand-50 to-white">
+      <div className="container-page py-12 md:py-18">
+        {crumbs && <Breadcrumbs {...crumbs} />}
+        <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-[-0.025em] text-balance text-ink sm:text-5xl">{title}</h1>
         {subtitle && <p className="lead mt-5 max-w-2xl">{subtitle}</p>}
         {children}
       </div>

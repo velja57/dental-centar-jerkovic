@@ -38,7 +38,7 @@ export default async function AppointmentPage({ params }: Props) {
   if (!row) {
     return (
       <section className="container-page flex min-h-[50vh] flex-col items-center justify-center py-20 text-center">
-        <h1 className="text-2xl font-extrabold text-ink">{t.manage.title}</h1>
+        <h1 className="text-2xl font-semibold text-ink">{t.manage.title}</h1>
         <p className="lead mt-3">{t.notFound.text}</p>
         <Link href={href(locale, "booking")} className="btn btn-primary mt-6">
           {t.manage.bookNew}

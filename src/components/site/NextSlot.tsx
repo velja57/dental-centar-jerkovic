@@ -55,6 +55,7 @@ export function NextSlotCard({
   label,
   note,
   trailing,
+  tone = "light",
 }: {
   initial: Slot;
   locale: Loc;
@@ -67,15 +68,18 @@ export function NextSlotCard({
   label: string;
   note: string;
   trailing?: ReactNode;
+  tone?: "light" | "dark";
 }) {
   const slot = useNextSlot(initial, leadMinutes);
   return (
     <Link href={slot ? slotHref(bookHref, service, slot) : `${bookHref}?usluga=${service}`} data-track="booking_cta_click" className={className}>
       {icon}
       <span className="min-w-0">
-        <span className="block text-xs font-bold tracking-wide text-slate-500 uppercase">{label}</span>
-        <span className="block truncate text-base font-extrabold text-ink">{slot ? fmtSlotRelative(slot.date, slot.start, locale, slot.today) : fallback}</span>
-        <span className="block text-sm font-medium text-brand-700">{note}</span>
+        <span className={`block text-sm ${tone === "dark" ? "text-white/85" : "text-slate-500"}`}>{label}</span>
+        <span className={`block truncate text-lg font-semibold ${tone === "dark" ? "text-white" : "text-ink"}`}>
+          {slot ? fmtSlotRelative(slot.date, slot.start, locale, slot.today) : fallback}
+        </span>
+        <span className={`block text-sm ${tone === "dark" ? "text-white/85" : "text-brand-700"}`}>{note}</span>
       </span>
       {trailing}
     </Link>

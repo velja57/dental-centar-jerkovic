@@ -8,13 +8,15 @@ import { ContactDock } from "@/components/site/ContactDock";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { JsonLd } from "@/components/site/JsonLd";
+import { RevealObserver } from "@/components/site/RevealObserver";
 import { SiteAnalytics } from "@/components/site/SiteAnalytics";
+import { ToothBuddy } from "@/components/site/ToothBuddy";
 import { clinic } from "@/content/clinic";
 import { getDict } from "@/lib/dictionaries";
 import { isLocale, locales } from "@/lib/i18n";
 import { dentistJsonLd } from "@/lib/jsonld";
 import { siteUrl } from "@/lib/site";
-import { jakarta } from "../../fonts";
+import { onest } from "../../fonts";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -58,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export const viewport: Viewport = {
-  themeColor: "#187a73",
+  themeColor: "#1f5ff5",
 };
 
 export default async function SiteLayout({ children, params }: Props) {
@@ -67,7 +69,7 @@ export default async function SiteLayout({ children, params }: Props) {
   const t = getDict(locale);
 
   return (
-    <html lang={locale === "sr" ? "sr-Latn" : "en"} className={jakarta.variable}>
+    <html lang={locale === "sr" ? "sr-Latn" : "en"} className={onest.variable}>
       <body className="min-h-screen bg-white pb-[76px] font-sans md:pb-0">
         <a
           href="#main"
@@ -79,11 +81,13 @@ export default async function SiteLayout({ children, params }: Props) {
         <main id="main">{children}</main>
         <Footer locale={locale} t={t} />
         <ContactDock locale={locale} t={t} />
+        <ToothBuddy label={t.home.buddy} />
         <JsonLd data={dentistJsonLd(locale)} />
         <SiteAnalytics />
         {/* Stvarna brzina sajta kod posetilaca (Core Web Vitals); uključuje se u Vercel → Speed Insights */}
         <SpeedInsights />
         <AttributionTracker />
+        <RevealObserver />
       </body>
     </html>
   );

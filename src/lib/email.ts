@@ -72,22 +72,22 @@ export function renderEmail(o: {
   const rows = (o.rows ?? [])
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:7px 12px 7px 0;color:#64748b;font-size:14px;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:7px 0;color:#10292a;font-size:15px;font-weight:600">${esc(v)}</td></tr>`,
+        `<tr><td style="padding:7px 12px 7px 0;color:#64748b;font-size:14px;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:7px 0;color:#0d1b33;font-size:15px;font-weight:600">${esc(v)}</td></tr>`,
     )
     .join("");
   const footer = `${clinic.name} · ${clinic.address.street}, ${clinic.address.city} · ${clinic.phoneDisplay}`;
   const html = `<!doctype html><html lang="${o.locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.title)}</title></head>
-<body style="margin:0;background:#eef6f4;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<body style="margin:0;background:#f1f6ff;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(o.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef6f4;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6ff;padding:28px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #dbe9e6">
-<tr><td style="background:#187a73;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700;letter-spacing:.2px">${esc(clinic.name)}</td></tr>
+<tr><td style="background:#1f5ff5;padding:20px 28px;color:#ffffff;font-size:18px;font-weight:700;letter-spacing:.2px">${esc(clinic.name)}</td></tr>
 <tr><td style="padding:28px">
-<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#10292a">${esc(o.title)}</h1>
-${o.greeting ? `<p style="margin:0 0 8px;font-size:15px;color:#10292a">${esc(o.greeting)}</p>` : ""}
+<h1 style="margin:0 0 14px;font-size:22px;line-height:1.3;color:#0d1b33">${esc(o.title)}</h1>
+${o.greeting ? `<p style="margin:0 0 8px;font-size:15px;color:#0d1b33">${esc(o.greeting)}</p>` : ""}
 <p style="margin:0 0 18px;font-size:15px;line-height:1.65;color:#334155">${esc(o.intro)}</p>
 ${rows ? `<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;margin:0 0 22px;padding:6px 0">${rows}</table>` : ""}
-${o.button ? `<p style="margin:0 0 22px"><a href="${esc(o.button.url)}" style="display:inline-block;background:#d63f1a;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px">${esc(o.button.label)}</a></p>` : ""}
+${o.button ? `<p style="margin:0 0 22px"><a href="${esc(o.button.url)}" style="display:inline-block;background:#1f5ff5;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 24px;border-radius:999px">${esc(o.button.label)}</a></p>` : ""}
 ${o.outro ? `<p style="margin:0;font-size:14px;line-height:1.65;color:#64748b">${esc(o.outro)}</p>` : ""}
 </td></tr>
 <tr><td style="padding:16px 28px;background:#f6faf9;color:#64748b;font-size:12px;line-height:1.6">${esc(footer)}</td></tr>
