@@ -39,8 +39,8 @@ export const team: TeamMember[] = [
     isAdmin: true,
   },
   {
-    slug: "jovana-jovanovic",
-    name: "Jovana Jovanović",
+    slug: "ana-jovanovic",
+    name: "Ana Jovanović",
     specialty: "pedijatrija",
     role: { sr: "Dečji stomatolog", en: "Pediatric dentist" },
     bio: {
@@ -52,7 +52,7 @@ export const team: TeamMember[] = [
       en: ["First visits and getting acquainted", "Baby tooth fillings", "Fissure sealants and fluoride", "Cavity prevention"],
     },
     color: "#22988e",
-    username: "jovana",
+    username: "ana",
   },
   {
     slug: "milos-milosevic",

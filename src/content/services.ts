@@ -702,20 +702,20 @@ const PO_VILICI = { priceUnitSr: "po vilici", priceUnitEn: "per jaw" };
 
 export const serviceSeeds: ServiceSeed[] = [
   // Pregledi i prevencija
-  { slug: "prvi-pregled", category: "prevencija", nameSr: "Prvi pregled i konsultacija", nameEn: "First check-up & consultation", durationMin: 30, priceType: "free", priceFrom: 0, bookingMode: "instant", doctors: ["milos-milosevic", "jovana-jovanovic"], popular: true },
-  { slug: "kontrolni-pregled", category: "prevencija", nameSr: "Kontrolni pregled", nameEn: "Routine check-up", durationMin: 30, priceType: "fixed", priceFrom: 2000, bookingMode: "instant", doctors: ["milos-milosevic", "jovana-jovanovic"] },
-  { slug: "uklanjanje-kamenca", category: "prevencija", nameSr: "Uklanjanje kamenca i poliranje", nameEn: "Scaling & polishing", durationMin: 45, priceType: "fixed", priceFrom: 4500, bookingMode: "instant", doctors: ["milos-milosevic", "jovana-jovanovic"], popular: true },
-  { slug: "peskiranje", category: "prevencija", nameSr: "Peskiranje (Air Flow)", nameEn: "Air Flow stain removal", durationMin: 30, priceType: "fixed", priceFrom: 4000, bookingMode: "instant", doctors: ["milos-milosevic", "jovana-jovanovic"] },
-  { slug: "kamenac-peskiranje", category: "prevencija", nameSr: "Kamenac + peskiranje (paket)", nameEn: "Scaling + Air Flow (bundle)", durationMin: 60, priceType: "fixed", priceFrom: 7000, bookingMode: "instant", doctors: ["milos-milosevic", "jovana-jovanovic"] },
-  { slug: "fluorizacija", category: "prevencija", nameSr: "Fluorizacija", nameEn: "Fluoride treatment", durationMin: 30, priceType: "fixed", priceFrom: 2500, bookingMode: "instant", doctors: ["jovana-jovanovic", "milos-milosevic"] },
+  { slug: "prvi-pregled", category: "prevencija", nameSr: "Prvi pregled i konsultacija", nameEn: "First check-up & consultation", durationMin: 30, priceType: "free", priceFrom: 0, bookingMode: "instant", doctors: ["milos-milosevic", "ana-jovanovic"], popular: true },
+  { slug: "kontrolni-pregled", category: "prevencija", nameSr: "Kontrolni pregled", nameEn: "Routine check-up", durationMin: 30, priceType: "fixed", priceFrom: 2000, bookingMode: "instant", doctors: ["milos-milosevic", "ana-jovanovic"] },
+  { slug: "uklanjanje-kamenca", category: "prevencija", nameSr: "Uklanjanje kamenca i poliranje", nameEn: "Scaling & polishing", durationMin: 45, priceType: "fixed", priceFrom: 4500, bookingMode: "instant", doctors: ["milos-milosevic", "ana-jovanovic"], popular: true },
+  { slug: "peskiranje", category: "prevencija", nameSr: "Peskiranje (Air Flow)", nameEn: "Air Flow stain removal", durationMin: 30, priceType: "fixed", priceFrom: 4000, bookingMode: "instant", doctors: ["milos-milosevic", "ana-jovanovic"] },
+  { slug: "kamenac-peskiranje", category: "prevencija", nameSr: "Kamenac + peskiranje (paket)", nameEn: "Scaling + Air Flow (bundle)", durationMin: 60, priceType: "fixed", priceFrom: 7000, bookingMode: "instant", doctors: ["milos-milosevic", "ana-jovanovic"] },
+  { slug: "fluorizacija", category: "prevencija", nameSr: "Fluorizacija", nameEn: "Fluoride treatment", durationMin: 30, priceType: "fixed", priceFrom: 2500, bookingMode: "instant", doctors: ["ana-jovanovic", "milos-milosevic"] },
 
   // Dečja stomatologija
-  { slug: "prvi-pregled-deteta", category: "decja", nameSr: "Prvi pregled deteta (upoznavanje)", nameEn: "Child's first visit (getting to know us)", durationMin: 30, priceType: "free", priceFrom: 0, bookingMode: "instant", doctors: ["jovana-jovanovic"], popular: true },
-  { slug: "popravka-mlecnog-zuba", category: "decja", nameSr: "Popravka mlečnog zuba", nameEn: "Baby tooth filling", durationMin: 30, priceType: "fixed", priceFrom: 3500, bookingMode: "instant", doctors: ["jovana-jovanovic"] },
-  { slug: "zalivanje-fisura", category: "decja", nameSr: "Zalivanje fisura", nameEn: "Fissure sealant", durationMin: 30, priceType: "fixed", priceFrom: 2500, ...PO_ZUBU, bookingMode: "instant", doctors: ["jovana-jovanovic"] },
-  { slug: "fluorizacija-dece", category: "decja", nameSr: "Fluorizacija dečjih zuba", nameEn: "Fluoride treatment for kids", durationMin: 30, priceType: "fixed", priceFrom: 2000, bookingMode: "instant", doctors: ["jovana-jovanovic"] },
-  { slug: "lecenje-mlecnog-zuba", category: "decja", nameSr: "Lečenje mlečnog zuba", nameEn: "Baby tooth pulp treatment", durationMin: 45, priceType: "fixed", priceFrom: 5000, bookingMode: "instant", doctors: ["jovana-jovanovic"] },
-  { slug: "vadjenje-mlecnog-zuba", category: "decja", nameSr: "Vađenje mlečnog zuba", nameEn: "Baby tooth extraction", durationMin: 30, priceType: "fixed", priceFrom: 2500, bookingMode: "instant", doctors: ["jovana-jovanovic"] },
+  { slug: "prvi-pregled-deteta", category: "decja", nameSr: "Prvi pregled deteta (upoznavanje)", nameEn: "Child's first visit (getting to know us)", durationMin: 30, priceType: "free", priceFrom: 0, bookingMode: "instant", doctors: ["ana-jovanovic"], popular: true },
+  { slug: "popravka-mlecnog-zuba", category: "decja", nameSr: "Popravka mlečnog zuba", nameEn: "Baby tooth filling", durationMin: 30, priceType: "fixed", priceFrom: 3500, bookingMode: "instant", doctors: ["ana-jovanovic"] },
+  { slug: "zalivanje-fisura", category: "decja", nameSr: "Zalivanje fisura", nameEn: "Fissure sealant", durationMin: 30, priceType: "fixed", priceFrom: 2500, ...PO_ZUBU, bookingMode: "instant", doctors: ["ana-jovanovic"] },
+  { slug: "fluorizacija-dece", category: "decja", nameSr: "Fluorizacija dečjih zuba", nameEn: "Fluoride treatment for kids", durationMin: 30, priceType: "fixed", priceFrom: 2000, bookingMode: "instant", doctors: ["ana-jovanovic"] },
+  { slug: "lecenje-mlecnog-zuba", category: "decja", nameSr: "Lečenje mlečnog zuba", nameEn: "Baby tooth pulp treatment", durationMin: 45, priceType: "fixed", priceFrom: 5000, bookingMode: "instant", doctors: ["ana-jovanovic"] },
+  { slug: "vadjenje-mlecnog-zuba", category: "decja", nameSr: "Vađenje mlečnog zuba", nameEn: "Baby tooth extraction", durationMin: 30, priceType: "fixed", priceFrom: 2500, bookingMode: "instant", doctors: ["ana-jovanovic"] },
 
   // Ortodoncija
   { slug: "ortodontska-konsultacija", category: "ortodoncija", nameSr: "Ortodontska konsultacija", nameEn: "Orthodontic consultation", durationMin: 30, priceType: "free", priceFrom: 0, bookingMode: "instant", doctors: ["milos-jerkovic"], popular: true },
@@ -734,11 +734,11 @@ export const serviceSeeds: ServiceSeed[] = [
   { slug: "nakit-za-zube", category: "estetika", nameSr: "Nakit za zube", nameEn: "Tooth gem", durationMin: 30, priceType: "fixed", priceFrom: 3500, bookingMode: "instant", doctors: ["milos-milosevic"] },
 
   // Lečenje zuba
-  { slug: "bela-plomba", category: "lecenje", nameSr: "Bela (kompozitna) plomba", nameEn: "White (composite) filling", durationMin: 45, priceType: "range", priceFrom: 5000, priceTo: 8000, bookingMode: "instant", doctors: ["milos-milosevic", "jovana-jovanovic"], popular: true },
+  { slug: "bela-plomba", category: "lecenje", nameSr: "Bela (kompozitna) plomba", nameEn: "White (composite) filling", durationMin: 45, priceType: "range", priceFrom: 5000, priceTo: 8000, bookingMode: "instant", doctors: ["milos-milosevic", "ana-jovanovic"], popular: true },
   { slug: "lecenje-kanala", category: "lecenje", nameSr: "Lečenje kanala korena", nameEn: "Root canal treatment", durationMin: 60, priceType: "fixed", priceFrom: 7000, priceUnitSr: "po kanalu", priceUnitEn: "per canal", bookingMode: "instant", doctors: ["milos-milosevic"] },
   { slug: "vadjenje-zuba", category: "lecenje", nameSr: "Vađenje zuba", nameEn: "Tooth extraction", durationMin: 30, priceType: "fixed", priceFrom: 4000, bookingMode: "instant", doctors: ["milos-milosevic"] },
   { slug: "hirursko-vadjenje", category: "lecenje", nameSr: "Hirurško vađenje / umnjak", nameEn: "Surgical / wisdom tooth extraction", durationMin: 60, priceType: "from", priceFrom: 12000, bookingMode: "request", doctors: ["milos-milosevic"] },
-  { slug: "hitna-intervencija", category: "lecenje", nameSr: "Hitna intervencija (zubobolja)", nameEn: "Emergency visit (toothache)", durationMin: 30, priceType: "fixed", priceFrom: 3000, bookingMode: "instant", doctors: ["milos-milosevic", "jovana-jovanovic"], popular: true },
+  { slug: "hitna-intervencija", category: "lecenje", nameSr: "Hitna intervencija (zubobolja)", nameEn: "Emergency visit (toothache)", durationMin: 30, priceType: "fixed", priceFrom: 3000, bookingMode: "instant", doctors: ["milos-milosevic", "ana-jovanovic"], popular: true },
 
   // Protetika
   { slug: "proteticka-konsultacija", category: "protetika", nameSr: "Protetička konsultacija i plan terapije", nameEn: "Prosthodontic consultation & plan", durationMin: 30, priceType: "free", priceFrom: 0, bookingMode: "instant", doctors: ["milos-milosevic"] },

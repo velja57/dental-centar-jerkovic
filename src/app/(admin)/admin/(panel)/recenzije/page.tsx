@@ -56,7 +56,7 @@ export default async function ReviewsPage() {
 
   const posts = [
     `Zakažite kontrolu online, bez čekanja na telefonu: izaberete uslugu, doktora i slobodan termin, a potvrdu dobijate odmah. ${absoluteUrl(`/zakazivanje?${utm("gbp_post")}`)}`,
-    `Prvi pregled deteta kod nas je upoznavanje: bez žurbe, uz igru i objašnjenja, da dete zavoli odlazak kod zubara. Dečji stomatolog: dr Jovana Jovanović.`,
+    `Prvi pregled deteta kod nas je upoznavanje: bez žurbe, uz igru i objašnjenja, da dete zavoli odlazak kod zubara. Dečji stomatolog: dr Ana Jovanović.`,
     `Hitni slučajevi (jak bol, otok, povreda zuba) primamo isključivo telefonom: ${clinic.phoneDisplay}. Pozovite nas i dogovorićemo najbrži mogući termin.`,
     `Redovna kontrola na 6 meseci je najlakši način da sitni problemi ne postanu veliki. Slobodne termine vidite na sajtu: ${absoluteUrl(`/zakazivanje?usluga=kontrolni-pregled&${utm("gbp_post")}`)}`,
   ];
