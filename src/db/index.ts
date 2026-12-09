@@ -3,10 +3,10 @@ import { dirname } from "node:path";
 import { createClient, type Client } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
+import { dbConfig } from "./url.mjs";
 
-// Lokalno: SQLite fajl. Na Vercelu: Turso (integracija postavlja TURSO_DATABASE_URL i TURSO_AUTH_TOKEN).
-const url = process.env.DATABASE_URL || process.env.TURSO_DATABASE_URL || "file:./data/dental.db";
-const authToken = process.env.DATABASE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || undefined;
+// Lokalno: SQLite fajl. Na Vercelu: Turso; probne verzije samo probnu bazu (vidi url.mjs).
+const { url, authToken } = dbConfig();
 
 if (url.startsWith("file:")) {
   try {

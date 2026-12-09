@@ -3,9 +3,12 @@
 // pa je skriptu bezbedno pokrenuti više puta. Postojeći podaci se nikad ne brišu.
 // Uz svaku izmenu ovde, ista kolona/tabela se dodaje i u src/db/schema.ts.
 import { createClient } from "@libsql/client";
+import { dbConfig } from "../src/db/url.mjs";
 
-const url = process.env.DATABASE_URL || process.env.TURSO_DATABASE_URL || "file:./data/dental.db";
-const authToken = process.env.DATABASE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || undefined;
+// Probni build (VERCEL_ENV=preview) menja samo probnu bazu, nikad pravu (vidi src/db/url.mjs)
+const { url, authToken } = dbConfig();
+// Samo ime baze (bez tokena), da se u dnevniku builda vidi koja baza se menja
+console.log(`migrate: baza ${url.startsWith("file:") ? "lokalni fajl" : new URL(url).host.split(".")[0]}`);
 
 /** @type {{ id: string; steps: ({ addColumn: [string, string, string] } | { sql: string })[] }[]} */
 const migrations = [
