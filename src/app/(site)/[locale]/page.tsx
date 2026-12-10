@@ -29,11 +29,10 @@ import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
-import { PaymentStrip } from "@/components/site/Payment";
 import { Photo } from "@/components/site/Photo";
 import { DoctorPortrait, FaqList, SectionHeading, Stars } from "@/components/site/ui";
 import { WhiteningSection } from "@/components/site/WhiteningSection";
-import { clinic, isPhoneOnly, mapsDirectionsUrl, mapsEmbedUrl, telLink, viberLink, waLink } from "@/content/clinic";
+import { clinic, mapsDirectionsUrl, mapsEmbedUrl, telLink, viberLink, waLink } from "@/content/clinic";
 import { generalFaq } from "@/content/faq";
 import { images } from "@/content/images";
 import { categories } from "@/content/services";
@@ -86,8 +85,8 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
 /*
  * Redosled početne (raspored po uzorima koje je izabrao korisnik): velika fotografija sa trakom činjenica i prvim slobodnim terminom
  * → O nama (rečenica koja se boji na skrol) → usluge → za najmlađe → tim → 3 laka koraka
- * → izbeljivanje zuba (pre i posle, nijanse) → cene i plaćanje → česta pitanja → kontakt i lokacija. Zakazivanje je u zaglavlju,
- * na vrhu, u uslugama, u koracima, u izbeljivanju, u kontaktu i u traci na dnu ekrana na telefonu.
+ * → izbeljivanje zuba (pre i posle, nijanse) → česta pitanja → kontakt i lokacija (cene su u uslugama i na stranici Cenovnik).
+ * Zakazivanje je u zaglavlju, na vrhu, u uslugama, u koracima, u izbeljivanju, u kontaktu i u traci na dnu ekrana na telefonu.
  */
 export default async function HomePage({ params }: Props) {
   const locale = (await params).locale as Locale;
@@ -100,8 +99,6 @@ export default async function HomePage({ params }: Props) {
   const ratingValue = Math.round(rv.rating * 10) / 10;
   const rating = locale === "sr" ? String(ratingValue).replace(".", ",") : String(ratingValue);
   const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
-  // Najčešće usluge sa cenom; hitne intervencije se dogovaraju samo telefonom (piše u delu „Kontakt“)
-  const popular = svcs.filter((s) => s.popular && !isPhoneOnly(s.slug)).slice(0, 6);
   const faq = generalFaq[locale];
   const kidsFree = svcs.find((s) => s.slug === "prvi-pregled-deteta")?.priceType === "free";
   const doctorRef = (specialty: TeamMember["specialty"]) => {
@@ -431,51 +428,8 @@ export default async function HomePage({ params }: Props) {
         free={firstFree}
       />
 
-      {/* ——— CENE + PLAĆANJE NA RATE (kao sporedni element) ——— */}
+      {/* ——— ČESTA PITANJA (bela: nastavlja belu donju polovinu izbeljivanja) ——— */}
       <section className="py-24 md:py-32">
-        <div className="container-page grid gap-8 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-16">
-          <div className="lg:col-start-1 lg:row-start-1">
-            <SectionHeading title={t.pricesSection.title} subtitle={t.pricesSection.subtitle} align="left" />
-          </div>
-          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <ul className="divide-y divide-slate-100 overflow-hidden rounded-[1.75rem] bg-sand-50 ring-1 ring-slate-900/5">
-              {popular.map((s) => {
-                const p = priceParts(s, locale, words);
-                return (
-                  <li key={s.id} className="flex items-center justify-between gap-4 px-5 py-4 max-[360px]:gap-3 max-[360px]:px-4 sm:px-6">
-                    <span>
-                      <span className="block font-medium text-ink">{locale === "sr" ? s.nameSr : s.nameEn}</span>
-                      <span className="block text-sm text-slate-500">
-                        {s.durationMin} {t.common.min}
-                      </span>
-                    </span>
-                    <span className="text-right">
-                      <span className={`block font-semibold whitespace-nowrap tabular-nums ${s.priceType === "free" ? "text-brand-600" : "text-ink"}`}>{p.main}</span>
-                      {p.eur && <span className="block text-xs text-slate-500">{p.eur}</span>}
-                      {s.priceType === "free" && (
-                        <Link
-                          href={`${bookHref}?usluga=${s.slug}`}
-                          aria-label={`${t.pricesSection.bookFree}: ${locale === "sr" ? s.nameSr : s.nameEn}`}
-                          className="relative inline-flex items-center gap-1 text-sm font-medium text-brand-700 after:absolute after:-inset-x-3 after:-inset-y-3 hover:underline"
-                        >
-                          {t.pricesSection.bookFree} <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      )}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <Link href={href(locale, "prices")} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800">
-              {t.pricesSection.cta} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <PaymentStrip t={t} className="lg:col-start-1 lg:row-start-2 lg:self-start" />
-        </div>
-      </section>
-
-      {/* ——— ČESTA PITANJA ——— */}
-      <section className="bg-sand-50 py-24 md:py-32">
         <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <SectionHeading title={t.faqSection.title} align="left" />
@@ -496,7 +450,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* ——— KONTAKT I LOKACIJA (sa hitnim slučajevima) ——— */}
-      <section data-reveal="" className="py-24 md:py-32">
+      <section data-reveal="" className="bg-sand-50 py-24 md:py-32">
         <div className="container-page">
           <SectionHeading title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} />
           {/* Prvo adresa i radno vreme, pa mapa (na telefonu je mapa inače bila ispred adrese) */}

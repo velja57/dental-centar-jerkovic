@@ -211,13 +211,6 @@ const sr = {
     subtitle: "Mali tim i posvećen pristup. Pacijenti nas pamte po strpljenju i pažnji.",
     cta: "Upoznajte naš tim",
   },
-  pricesSection: {
-    eyebrow: "Cene",
-    title: "Jasne cene, bez iznenađenja",
-    subtitle: "Okvirne cene najčešćih usluga. Tačnu cenu dobijate na besplatnom prvom pregledu.",
-    cta: "Pogledajte kompletan cenovnik",
-    bookFree: "Zakažite",
-  },
   emergency: {
     title: "Hitan slučaj?",
     text: "Za jak bol, otok ili povredu zuba ne zakazujte online, nego nas pozovite. Isti broj važi i van radnog vremena, a dogovorićemo najraniji mogući termin.",
@@ -677,13 +670,6 @@ const en: Dict = {
     title: "The people you'll trust with your smile",
     subtitle: "A small team with a personal approach. Patients remember us for our patience and care.",
     cta: "Meet our team",
-  },
-  pricesSection: {
-    eyebrow: "Prices",
-    title: "Clear prices, no surprises",
-    subtitle: "Guide prices for our most common treatments. You get an exact quote at your free first check-up.",
-    cta: "See the full price list",
-    bookFree: "Book",
   },
   emergency: {
     title: "Dental emergency?",
