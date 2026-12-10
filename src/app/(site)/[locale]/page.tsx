@@ -8,11 +8,9 @@ import {
   CalendarPlus,
   CircleCheck,
   Clock,
-  HeartHandshake,
   ListChecks,
   MapPin,
   Phone,
-  ReceiptText,
   Search,
   Siren,
   Sparkles,
@@ -22,7 +20,6 @@ import {
   Users,
 } from "@/components/site/icons";
 import { AboutIntro } from "@/components/site/AboutIntro";
-import { BeforeAfter } from "@/components/site/BeforeAfter";
 import { GoogleIcon, ViberIcon, WhatsAppIcon } from "@/components/site/BrandIcons";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { HeroCta } from "@/components/site/HeroCta";
@@ -32,21 +29,20 @@ import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
-import { OrthoSection } from "@/components/site/OrthoSection";
 import { PaymentStrip } from "@/components/site/Payment";
 import { Photo } from "@/components/site/Photo";
 import { DoctorPortrait, FaqList, SectionHeading, Stars } from "@/components/site/ui";
+import { WhiteningSection } from "@/components/site/WhiteningSection";
 import { clinic, isPhoneOnly, mapsDirectionsUrl, mapsEmbedUrl, telLink, viberLink, waLink } from "@/content/clinic";
 import { generalFaq } from "@/content/faq";
 import { images } from "@/content/images";
-import { results } from "@/content/results";
 import { categories } from "@/content/services";
 import { kidsReview } from "@/content/reviews";
 import { teamContent, type TeamMember } from "@/content/team";
 import { getNextAvailable } from "@/lib/availability";
 import { fill, getDict } from "@/lib/dictionaries";
 import { priceParts } from "@/lib/format";
-import { featuredReview, getReviews } from "@/lib/google-reviews";
+import { getReviews } from "@/lib/google-reviews";
 import { alternates, href, serviceCategoryHref, type Locale } from "@/lib/i18n";
 import { faqJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { getActiveDoctors, getActiveServices, lowestPrice } from "@/lib/public-data";
@@ -63,8 +59,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: { absolute: t.meta.siteTitle }, description: t.meta.siteDescription, alternates: alternates(locale, "home") };
 }
 
-// „Principi“ u delu O nama: cena unapred, objašnjenje, ceo tim (redom kao t.trustStrip.items) i rad popodne
-const TRUST_ICONS = [ReceiptText, HeartHandshake, Users, Clock];
 // Činjenice u traci ispod velike fotografije (redom kao t.home.facts)
 const FACT_ICONS = [CalendarCheck, Users, Clock];
 // Male ikonice uz stavke u „3 laka koraka“ (redom kao t.home.steps.items[].points)
@@ -76,7 +70,7 @@ const STEP_ICONS = [
 // Oblasti kao oznake ispod naslova na vrhu (vode na stranice oblasti)
 const HERO_CHIPS = ["decja", "ortodoncija", "protetika", "estetika"];
 
-// Dve usluge koje početna ističe (svaka ima i svoju sekciju), pa su i prve među oblastima
+// Dve glavne oblasti idu prve među oblastima (dečja stomatologija ima i svoju sekciju na početnoj)
 const FEATURED = ["decja", "ortodoncija"];
 const homeCategories = [...categories.filter((c) => FEATURED.includes(c.key)), ...categories.filter((c) => !FEATURED.includes(c.key))];
 
@@ -91,9 +85,9 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
 
 /*
  * Redosled početne (raspored po uzorima koje je izabrao korisnik): velika fotografija sa trakom činjenica i prvim slobodnim terminom
- * → O nama (rečenica koja se boji na skrol + principi) → usluge → za najmlađe → aparatići → tim → 3 laka koraka → pre i posle
- * → cene i plaćanje → česta pitanja → kontakt i lokacija. Zakazivanje je u zaglavlju, na vrhu, u uslugama, u koracima, u kontaktu
- * i u traci na dnu ekrana na telefonu.
+ * → O nama (rečenica koja se boji na skrol) → usluge → za najmlađe → tim → 3 laka koraka
+ * → izbeljivanje zuba (pre i posle, nijanse) → cene i plaćanje → česta pitanja → kontakt i lokacija. Zakazivanje je u zaglavlju,
+ * na vrhu, u uslugama, u koracima, u izbeljivanju, u kontaktu i u traci na dnu ekrana na telefonu.
  */
 export default async function HomePage({ params }: Props) {
   const locale = (await params).locale as Locale;
@@ -105,13 +99,11 @@ export default async function HomePage({ params }: Props) {
   // Ocena i broj recenzija sa Google-a (uživo kada je podešen ključ, inače poslednja ručna provera)
   const ratingValue = Math.round(rv.rating * 10) / 10;
   const rating = locale === "sr" ? String(ratingValue).replace(".", ",") : String(ratingValue);
-  const review = featuredReview(rv, locale);
   const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
   // Najčešće usluge sa cenom; hitne intervencije se dogovaraju samo telefonom (piše u delu „Kontakt“)
   const popular = svcs.filter((s) => s.popular && !isPhoneOnly(s.slug)).slice(0, 6);
   const faq = generalFaq[locale];
   const kidsFree = svcs.find((s) => s.slug === "prvi-pregled-deteta")?.priceType === "free";
-  const orthoFree = svcs.find((s) => s.slug === "ortodontska-konsultacija")?.priceType === "free";
   const doctorRef = (specialty: TeamMember["specialty"]) => {
     const d = docs.find((x) => teamContent(x.slug)?.specialty === specialty);
     const c = d && teamContent(d.slug);
@@ -123,20 +115,8 @@ export default async function HomePage({ params }: Props) {
   // Lokalni pregled (npm run dev): vide se i mesta za fotografije koje još nisu stigle; na javnom sajtu ne
   const preview = process.env.NODE_ENV !== "production";
   const photoSoon = locale === "sr" ? "Ovde ide fotografija doktora" : "Doctor's photo goes here";
-  const resultItems = results.length
-    ? results.slice(0, 3).map((r) => ({
-        key: r.key,
-        title: r.title[locale],
-        detail: r.detail?.[locale],
-        href: serviceCategoryHref(locale, r.category),
-        before: { src: r.before.src, alt: r.before.alt[locale] },
-        after: { src: r.after.src, alt: r.after.alt[locale] },
-      }))
-    : preview
-      ? t.results.previewItems.map((title) => ({ key: title, title, detail: undefined, href: undefined, before: undefined, after: undefined }))
-      : [];
+  const firstFree = svcs.find((s) => s.slug === "prvi-pregled")?.priceType === "free";
 
-  const valueItems = [...t.trustStrip.items, t.home.valuesExtra];
   const ratingSummary = fill(t.home.ratingSummary, { count: countLabel(rv.count, t.heroReview.reviewWords, locale) });
 
   return (
@@ -264,7 +244,7 @@ export default async function HomePage({ params }: Props) {
         </div>
       </div>
 
-      {/* ——— O NAMA: rečenica koja se boji dok se skroluje, pa principi rada ——— */}
+      {/* ——— O NAMA: rečenica koja se boji dok se skroluje i dugme ka timu ——— */}
       <section data-reveal="" className="pt-24 pb-24 md:pt-32 md:pb-32">
         <div className="container-page">
           <AboutIntro
@@ -278,35 +258,6 @@ export default async function HomePage({ params }: Props) {
               </Link>
             </div>
           </AboutIntro>
-
-          <div className="mt-24 grid gap-10 lg:mt-32 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16">
-            <div className="lg:order-2">
-              <h2 id="zasto-mi" className="h2">
-                {t.trustStrip.title}
-              </h2>
-              <p className="lead mt-5">{t.trustStrip.text}</p>
-              <Link href={`${bookHref}?usluga=prvi-pregled`} data-track="booking_cta_click" className="btn btn-primary btn-lg mt-8 w-full sm:w-auto">
-                <CalendarCheck className="h-5 w-5" /> {t.trustStrip.cta}
-              </Link>
-            </div>
-            <ul aria-labelledby="zasto-mi" className="grid gap-4 sm:grid-cols-2 lg:order-1">
-              {valueItems.map((item, i) => {
-                const Icon = TRUST_ICONS[i] ?? CircleCheck;
-                return (
-                  <li
-                    key={item.title}
-                    className="group flex items-start gap-4 rounded-[1.5rem] bg-sand-50 p-5 ring-1 ring-transparent transition duration-300 hover:bg-white hover:shadow-lift hover:ring-slate-900/5 sm:block sm:rounded-[1.75rem] sm:p-7"
-                  >
-                    <Icon className="ico-live h-9 w-9 shrink-0 text-brand-600 sm:h-10 sm:w-10" strokeWidth={1.25} />
-                    <div className="sm:mt-7">
-                      <h3 className="text-lg leading-snug font-semibold text-ink">{item.title}</h3>
-                      <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600 sm:mt-2">{item.text}</p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
         </div>
       </section>
 
@@ -391,41 +342,36 @@ export default async function HomePage({ params }: Props) {
         doctor={kidsDoc && { ...kidsDoc, review: { author: kidsReview.author, text: kidsReview.text[locale] } }}
       />
 
-      {/* ——— APARATIĆI: druga istaknuta usluga, sa cenama i besplatnom konsultacijom ——— */}
-      <OrthoSection
-        t={t}
-        locale={locale}
-        bookHref={bookHref}
-        moreHref={serviceCategoryHref(locale, "ortodoncija")}
-        services={svcs}
-        free={orthoFree}
-        doctor={doctorRef("ortodoncija") && { ...doctorRef("ortodoncija")!, review: { author: review.author, text: review.text } }}
-      />
-
-      {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora) ——— */}
-      <section className="py-24 md:py-32">
+      {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora). Bela pozadina kao deo za decu iznad,
+           pa bez gornjeg razmaka da između njih ne ostane dupla praznina. Telefon: doktori jedan ispod drugog,
+           portret levo i tekst desno (bez klizanja u stranu); od md naviše tri kolone kao do sada ——— */}
+      <section className="pb-24 md:pb-32">
         <div className="container-page">
           <SectionHeading title={t.teamSection.title} subtitle={t.teamSection.subtitle} />
-          <div className="no-scrollbar -mx-4 mt-12 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-2 md:mx-auto md:scroll-px-0 md:grid md:max-w-5xl md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0">
+          <div className="mt-10 flex flex-col gap-7 md:mx-auto md:mt-12 md:grid md:max-w-5xl md:grid-cols-3 md:gap-8">
             {docs.map((d) => {
               const c = teamContent(d.slug);
               return (
-                <Link key={d.id} href={`${teamHref}#${d.slug}`} className="group flex w-[78%] shrink-0 snap-start flex-col sm:w-[45%] md:w-auto">
-                  <DoctorPortrait
-                    name={d.name}
-                    photo={c?.photo?.src}
-                    alt={c?.photo?.alt[locale]}
-                    sizes="(min-width: 768px) 30vw, 78vw"
-                    note={preview ? photoSoon : undefined}
-                  />
-                  <h3 className="mt-6 text-xl font-semibold text-ink transition group-hover:text-brand-700">{doctorTitle(d.name, locale)}</h3>
-                  <p className="mt-1 text-sm font-medium text-brand-700">{c?.role[locale]}</p>
-                  <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{c?.short[locale]}</p>
+                <Link key={d.id} href={`${teamHref}#${d.slug}`} className="group flex items-center gap-5 sm:gap-6 md:flex-col md:items-stretch md:gap-0">
+                  <div className="w-[38%] max-w-44 shrink-0 md:w-auto md:max-w-none">
+                    <DoctorPortrait
+                      name={d.name}
+                      photo={c?.photo?.src}
+                      alt={c?.photo?.alt[locale]}
+                      sizes="(min-width: 768px) 30vw, 38vw"
+                      note={preview ? photoSoon : undefined}
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xl font-semibold text-ink transition group-hover:text-brand-700 md:mt-6">{doctorTitle(d.name, locale)}</h3>
+                    <p className="mt-1 text-sm font-medium text-brand-700">{c?.role[locale]}</p>
+                    <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{c?.short[locale]}</p>
+                  </div>
                 </Link>
               );
             })}
           </div>
-          <div className="mt-12 text-center">
+          <div className="mt-10 text-center md:mt-12">
             <Link href={teamHref} className="btn btn-outline">
               {t.teamSection.cta} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -474,37 +420,16 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— PRE I POSLE (na javnom sajtu tek kada stignu fotografije) ——— */}
-      {resultItems.length > 0 && (
-        <section className="py-24 md:py-32">
-          <div className="container-page">
-            <SectionHeading title={t.results.title} subtitle={t.results.subtitle} />
-            {results.length === 0 && (
-              <p className="mx-auto mt-6 max-w-2xl rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-3 text-center text-sm font-semibold text-slate-500">
-                {t.results.previewNote}
-              </p>
-            )}
-            <div className="mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
-              {resultItems.map((item) => (
-                <figure key={item.key}>
-                  <BeforeAfter before={item.before} after={item.after} labels={{ before: t.results.before, after: t.results.after }} ariaLabel={t.results.drag} />
-                  <figcaption className="mt-4 flex items-start justify-between gap-3">
-                    <span>
-                      <span className="block font-bold text-ink">{item.title}</span>
-                      {item.detail && <span className="mt-0.5 block text-sm text-slate-500">{item.detail}</span>}
-                    </span>
-                    {item.href && (
-                      <Link href={item.href} aria-label={item.title} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-brand-700 shadow-soft hover:bg-brand-600 hover:text-white">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </Link>
-                    )}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* ——— IZBELJIVANJE ZUBA: pre i posle, izbor nijanse, dva načina i zakazivanje ——— */}
+      <WhiteningSection
+        t={t}
+        locale={locale}
+        bookHref={bookHref}
+        servicesHref={href(locale, "services")}
+        moreHref={serviceCategoryHref(locale, "estetika")}
+        services={svcs}
+        free={firstFree}
+      />
 
       {/* ——— CENE + PLAĆANJE NA RATE (kao sporedni element) ——— */}
       <section className="py-24 md:py-32">

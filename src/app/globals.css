@@ -100,8 +100,16 @@
 }
 
 @layer components {
+  /* Glavni kontejner. Do 1279 px najviše 72rem (1152 px). Od 1280 px bočni razmak je 7 % širine ekrana, a sadržaj
+     raste najviše do 1360 px (89rem − 2 × 2rem razmaka), pa široki ekrani nemaju prazne pruge levo i desno.
+     Uži kontejneri (container-page max-w-3xl i sl.) ostaju uski: uslužna klasa max-w-* jača je od ove.
+     WhiteningSection računa levi rub sadržaja iz ovih brojeva; ako se menjaju, promeniti i tamo. */
   .container-page {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+    @variant xl {
+      width: min(86% + 4rem, 89rem);
+      max-width: none;
+    }
   }
   .eyebrow {
     @apply inline-flex items-center gap-2 rounded-full bg-brand-100/80 px-3 py-1 text-[13px] font-semibold tracking-wide text-brand-800;
@@ -318,4 +326,82 @@ header[data-over="true"]::before {
 }
 .step:hover {
   box-shadow: var(--shadow-lift);
+}
+
+/* ——— Izbeljivanje zuba (početna): poređenje pre/posle (BeforeAfter), izbor nijanse i blago pojavljivanje ——— */
+/* Registrovana promenljiva, da bi nagoveštaj (ba-nudge) mogao glatko da pomera liniju; bez podrške samo nema nagoveštaja */
+@property --ba {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 50;
+}
+.ba-before {
+  clip-path: inset(0 calc(100% - var(--ba) * 1%) 0 0);
+}
+.ba-line,
+.ba-hint {
+  left: calc(var(--ba) * 1%);
+}
+.ba-label {
+  @apply rounded-full bg-white px-3 py-1 text-xs font-semibold tracking-[0.08em] text-ink uppercase shadow-soft;
+}
+.ba-handle {
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s ease;
+}
+.ba:hover .ba-handle {
+  transform: scale(1.07);
+}
+.ba:active .ba-handle {
+  transform: scale(0.94);
+}
+.ba:has(input:focus-visible) .ba-handle {
+  outline: 3px solid var(--color-brand-300);
+  outline-offset: 4px;
+}
+.ba-hint {
+  transition: opacity 0.4s ease;
+}
+.ba[data-used] .ba-hint {
+  opacity: 0;
+}
+@keyframes ba-nudge {
+  0%,
+  100% {
+    --ba: 50;
+  }
+  32% {
+    --ba: 41;
+  }
+  68% {
+    --ba: 58;
+  }
+}
+.ba[data-nudge] {
+  animation: ba-nudge 1.9s cubic-bezier(0.45, 0, 0.25, 1) 0.7s 1;
+}
+@keyframes wh-msg {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.wh-msg {
+  animation: wh-msg 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.wh-fade,
+.wh-photo {
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+[data-reveal="pending"] .wh-fade {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal="pending"] .wh-photo {
+  opacity: 0;
+  transform: scale(1.025);
 }

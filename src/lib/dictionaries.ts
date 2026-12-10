@@ -75,31 +75,39 @@ const sr = {
     free: "Prvi pregled deteta je besplatan",
     diploma: { title: "Diploma hrabrosti", text: "za najhrabrijeg pacijenta" },
   },
-  // Ortodoncija na početnoj; nazivi i cene aparata dolaze iz cenovnika, ovde je samo kome je koji namenjen
-  ortho: {
-    title: "Aparatić, za dete ili za vas",
-    subtitle:
-      "Prvi pregled kod ortodonta preporučuje se oko sedme godine, kada se mnoge nepravilnosti uoče na vreme. Ni za odrasle nije kasno: zubi se pomeraju u svakom uzrastu.",
-    notes: {
-      "mobilni-aparat": "Za decu u razvoju",
-      "fiksni-metalni-aparat": "Za decu i odrasle",
-      "fiksni-safirni-aparat": "Diskretniji fiksni aparat",
-      "providne-folije": "Skoro se ne vide, skidaju se za jelo",
-    } as Record<string, string>,
-    doctorLead: "Terapiju vodi",
+  whitening: {
+    label: "Izbeljivanje zuba",
+    titleA: "Vratite osmehu",
+    titleB: "prirodan sjaj",
+    lead: "Profesionalno izbeljivanje zuba uz pregled i plan prilagođen vašem osmehu, sa cenom unapred.",
+    shades: {
+      legend: "Koja nijansa je najbliža vašoj?",
+      items: {
+        A2: "Svetla, prirodno topla nijansa.",
+        A3: "Srednja nijansa sa blagim žućkastim tonom.",
+        "A3.5": "Toplija nijansa, zubi deluju žućkasto.",
+        A4: "Tamna, žuto-smeđa nijansa.",
+        C4: "Tamna, sivkasta nijansa.",
+      },
+      note: "Koliko svetlije može, procenjujemo na pregledu.",
+    },
+    // Dva načina iz cenovnika (cene se čitaju iz baze); trajanje kao na stranici o beljenju zuba
+    options: {
+      "beljenje-u-ordinaciji": { label: "U ordinaciji", value: "1 poseta" },
+      "kucno-beljenje": { label: "Kod kuće, folijama po meri", value: "1–2 nedelje" },
+    } as Record<string, { label: string; value: string }>,
+    optionsTitle: "Dva načina izbeljivanja",
     cta: "Zakažite konsultaciju",
-    free: "Konsultacija je besplatna",
-    payNote: "Terapiju možete platiti na rate.",
-    more: "Sve o ortodonciji",
-  },
-  results: {
-    title: "Pre i posle: osmesi koje smo vratili",
-    subtitle: "Prevucite liniju preko fotografije i pogledajte razliku. Fotografije objavljujemo uz pisanu saglasnost pacijenata.",
+    all: "Pogledajte sve intervencije",
+    free: "Prvi pregled je besplatan",
+    more: "Sve o izbeljivanju zuba",
     before: "Pre",
     after: "Posle",
-    drag: "Pomerite liniju između fotografija pre i posle",
-    previewNote: "Pregled izgleda: ovde idu prave fotografije pre i posle. Na javnom sajtu se sekcija prikazuje tek kada ih dodamo.",
-    previewItems: ["Cirkonijum krunice", "Fiksni aparat", "Beljenje zuba"],
+    drag: "Uporedite fotografije pre i posle izbeljivanja",
+    dragValue: "Linija je na {pos} % širine: levo pre, desno posle",
+    hint: "Povucite ručicu levo-desno",
+    illustration: "Ilustracija, nije fotografija pacijenta",
+    patient: "Fotografija pacijenta, objavljena uz pisanu saglasnost",
   },
   payment: {
     title: "Lečite sada, plaćajte postepeno",
@@ -133,16 +141,6 @@ const sr = {
     consultFree: "Konsultacija besplatna",
     rest: "ostalo {price}",
   },
-  trustStrip: {
-    title: "Prvo pregled i cena, pa vi odlučujete",
-    text: "Prvi pregled je besplatan i ni na šta vas ne obavezuje.",
-    cta: "Zakažite besplatan pregled",
-    items: [
-      { title: "Cenu znate pre početka", text: "Posle pregleda dobijate plan: šta je potrebno, kojim redom i koliko košta." },
-      { title: "Objasnimo, pa radimo", text: "Svaki korak znate unapred i idemo vašim tempom." },
-      { title: "Cela porodica na jednoj adresi", text: "Dečji stomatolog, ortodont i protetičar zajedno planiraju terapiju." },
-    ],
-  },
   // Početna strana u novom izgledu (hero traka, „O nama“, usluge, tri koraka, zubić koji prati skrol)
   home: {
     facts: [
@@ -157,7 +155,6 @@ const sr = {
         "Mi smo porodična stomatološka ordinacija u Batajnici. Dečji stomatolog, ortodont i protetičar rade zajedno, pa celu porodicu lečite na jednom mestu: prvo pregled i jasna cena, a onda vi odlučujete.",
       cta: "Upoznajte naš tim",
     },
-    valuesExtra: { title: "Radimo i popodne", text: "Ponedeljkom, utorkom i četvrtkom do 19h, lako je uklopiti termin posle posla ili škole." },
     treatments: {
       titleA: "Otkrijte naše",
       titleB: "stomatološke usluge",
@@ -549,30 +546,38 @@ const en: Dict = {
     free: "A child's first check-up is free",
     diploma: { title: "Bravery certificate", text: "for our bravest patient" },
   },
-  ortho: {
-    title: "Braces, for your child or for you",
-    subtitle:
-      "A first visit to the orthodontist is recommended around the age of seven, when many problems can be spotted early. It's not too late for adults either: teeth can move at any age.",
-    notes: {
-      "mobilni-aparat": "For growing children",
-      "fiksni-metalni-aparat": "For children and adults",
-      "fiksni-safirni-aparat": "More discreet fixed braces",
-      "providne-folije": "Almost invisible, removed for meals",
+  whitening: {
+    label: "Teeth whitening",
+    titleA: "Give your smile back",
+    titleB: "its natural brightness",
+    lead: "Professional teeth whitening with a check-up and a plan tailored to your smile, with the price upfront.",
+    shades: {
+      legend: "Which shade is closest to yours?",
+      items: {
+        A2: "A light, naturally warm shade.",
+        A3: "A medium shade with a slight yellow tone.",
+        "A3.5": "A warmer shade; teeth look yellowish.",
+        A4: "A dark, yellow-brown shade.",
+        C4: "A dark, greyish shade.",
+      },
+      note: "We assess how much lighter they can get at the check-up.",
     },
-    doctorLead: "Your treatment is led by",
+    options: {
+      "beljenje-u-ordinaciji": { label: "In the clinic", value: "1 visit" },
+      "kucno-beljenje": { label: "At home, with custom trays", value: "1–2 weeks" },
+    },
+    optionsTitle: "Two ways to whiten",
     cta: "Book a consultation",
-    free: "The consultation is free",
-    payNote: "You can pay for treatment in instalments.",
-    more: "More about orthodontics",
-  },
-  results: {
-    title: "Before and after: smiles we've restored",
-    subtitle: "Drag the line across the photo to see the difference. Photos are published with patients' written consent.",
+    all: "See all treatments",
+    free: "The first check-up is free",
+    more: "All about teeth whitening",
     before: "Before",
     after: "After",
-    drag: "Move the line between the before and after photos",
-    previewNote: "Layout preview: real before-and-after photos go here. On the live site this section only appears once they are added.",
-    previewItems: ["Zirconia crowns", "Fixed braces", "Teeth whitening"],
+    drag: "Compare the before and after whitening photos",
+    dragValue: "Line at {pos}% of the width: before on the left, after on the right",
+    hint: "Drag the handle left and right",
+    illustration: "Illustration, not a patient photo",
+    patient: "Patient photo, published with written consent",
   },
   payment: {
     title: "Get treated now, pay over time",
@@ -604,16 +609,6 @@ const en: Dict = {
     consultFree: "Consultation free",
     rest: "then {price}",
   },
-  trustStrip: {
-    title: "Check-up and price first, then you decide",
-    text: "The first check-up is free and there's no obligation.",
-    cta: "Book a free check-up",
-    items: [
-      { title: "You know the price before we start", text: "After the check-up you get a plan: what's needed, in what order and what it costs." },
-      { title: "We explain first, then treat", text: "You know every step in advance and we go at your pace." },
-      { title: "The whole family at one address", text: "A pediatric dentist, an orthodontist and a prosthodontist plan treatment together." },
-    ],
-  },
   home: {
     facts: [
       { title: "Free first check-up", text: "no obligation" },
@@ -627,7 +622,6 @@ const en: Dict = {
         "We are a family dental practice in Batajnica. A pediatric dentist, an orthodontist and a prosthodontist work together, so the whole family is treated in one place: first a check-up and a clear price, then you decide.",
       cta: "Meet our team",
     },
-    valuesExtra: { title: "Afternoon appointments", text: "Open until 7 pm on Mondays, Tuesdays and Thursdays, so it's easy to come after work or school." },
     treatments: {
       titleA: "Discover our",
       titleB: "dental treatments",

@@ -90,22 +90,23 @@ export function DoctorLink({ lead, doctor, className = "" }: { lead: string; doc
 /**
  * Uspravan portret doktora (luk). Sa fotografijom: prava fotografija. Bez nje: svetloplava površina sa
  * inicijalima. U lokalnom pregledu (dev) dodatno piše gde ide fotografija, da se vidi raspored pre slikanja.
+ * Mali portret (uži od 12rem, samo tim na početnoj na telefonu): manji inicijali, bez te napomene.
  */
 export function DoctorPortrait({ name, photo, alt, sizes, note }: { name: string; photo?: string; alt?: string; sizes: string; note?: string }) {
   return (
-    <div className="arch relative aspect-[4/5] overflow-hidden bg-sand-100 shadow-soft">
+    <div className="arch @container relative aspect-[4/5] overflow-hidden bg-sand-100 shadow-soft">
       {photo ? (
         <Photo src={photo} alt={alt ?? name} fill sizes={sizes} className="object-cover object-top transition duration-700 group-hover:scale-[1.03]" />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-linear-160 from-brand-100 via-brand-50 via-55% to-white">
           <span
-            className="flex h-28 w-28 items-center justify-center rounded-full bg-linear-140 from-brand-600 to-brand-800 text-4xl font-semibold text-white shadow-lift"
+            className="flex h-28 w-28 items-center justify-center rounded-full bg-linear-140 from-brand-600 to-brand-800 text-4xl font-semibold text-white shadow-lift @max-[12rem]:h-16 @max-[12rem]:w-16 @max-[12rem]:text-2xl"
             aria-hidden="true"
           >
             {initials(name)}
           </span>
           {note && (
-            <span className="absolute inset-x-6 bottom-6 rounded-full border border-dashed border-slate-300 bg-white/80 px-3 py-1.5 text-center text-xs font-semibold text-slate-500">
+            <span className="absolute inset-x-6 bottom-6 rounded-full border border-dashed border-slate-300 bg-white/80 px-3 py-1.5 text-center text-xs font-semibold text-slate-500 @max-[12rem]:hidden">
               {note}
             </span>
           )}

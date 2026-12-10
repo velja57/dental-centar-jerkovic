@@ -120,3 +120,5 @@ lokalno `npm run db:migrate`. Postojeći podaci se ne menjaju.
 unsplash.com/photos/: VzqEWn1uxaM (glavna), aCJ2jt9yvoA-serija (stomatolog i dečak), e7MJLM5VGjY (ordinacija),
 XJptUS8nbhs (stolica), Bg81yWKZlMg, sS6qV__PFR4, WFsNCIn8OF4 (folije), glPVwPr1FKo (osmeh), f6a2ZaBytUM (model zuba),
 W9YEY6G8LVM (implant), pxOQ-P97sA8 (čekaonica) i porodične fotografije sa stranica „kid-dentist“ / „happy-family-smile“.
+Portreti doktora (samo lokalno i u probnim verzijama, nikad na pravom sajtu): 5vfc-1KQLtE (dr Jerković),
+rm7rZYdl3rY (dr Ana), 607-cXjrge4 (dr Milošević).
