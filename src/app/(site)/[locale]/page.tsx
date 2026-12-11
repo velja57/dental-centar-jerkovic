@@ -111,26 +111,28 @@ export default async function HomePage({ params }: Props) {
       <JsonLd data={[websiteJsonLd(locale), faqJsonLd(faq)]} />
 
       {/* ——— VRH: velika fotografija, zaglavlje je providno preko nje. Do 1280 px fotografija je gore, a tekst
-          ispod lica; na računaru je fotografija desno od teksta. Isečci i brojevi: HeroPhoto.tsx ——— */}
+          ispod lica; na računaru je fotografija desno od teksta, a vrh je nizak toliko da se bela traka sa
+          prvim slobodnim terminom vidi na prvom ekranu (i na 1536×730). Isečci i brojevi: HeroPhoto.tsx ——— */}
       <section className="relative -mt-[68px] overflow-hidden rounded-b-[2rem] bg-brand-950 sm:rounded-b-[2.75rem]">
-        <div className="absolute inset-x-0 top-11 aspect-[5/4] sm:aspect-video xl:inset-y-0 xl:top-0 xl:left-[34%] xl:aspect-auto">
+        <div className="absolute inset-x-0 top-11 aspect-[5/4] sm:aspect-[3840/2060] xl:inset-y-0 xl:top-0 xl:left-[34%] xl:aspect-auto">
           <HeroPhoto photo={images.familyThree} alt={images.familyThree.alt[locale]} />
           {/* Telefon i tablet: vrh fotografije se pretapa u zaglavlje, a ispod brade u tamnoplavu, gde počinje naslov */}
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-10 bg-linear-to-b from-brand-950 to-transparent xl:hidden" />
           <div
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 -bottom-px bg-linear-to-b from-transparent from-[68%] via-brand-950/85 via-[80%] to-brand-950 sm:from-[50%] sm:via-[62%] sm:to-[80%] xl:hidden"
+            className="absolute inset-x-0 top-0 -bottom-px bg-linear-to-b from-transparent from-[63%] via-brand-950/85 via-[73%] to-brand-950 sm:from-[47%] sm:via-[57%] sm:to-[78%] xl:hidden"
           />
         </div>
         {/* Računar: tamnoplavi preliv sleva, ispod teksta; lica desno ostaju čista */}
         <div aria-hidden="true" className="absolute inset-0 hidden bg-linear-to-r from-brand-950 from-[34%] via-brand-950/85 via-[46%] to-brand-950/0 to-[55%] xl:block" />
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-linear-to-b from-brand-950/60 to-transparent" />
 
-        {/* Naslov počinje ispod brade: 44 px (vrh fotografije) + visina do brade u isečku + 40 px razmaka */}
-        <div className="container-page relative flex flex-col pt-[calc(5.25rem+54.6vw)] pb-28 sm:pt-[calc(5.25rem+27.7vw)] sm:pb-32 xl:min-h-[min(54rem,100svh)] xl:justify-center xl:pt-40 xl:pb-44">
+        {/* Naslov počinje ispod brade: 44 px (vrh fotografije) + visina do brade u isečku + 32 px razmaka.
+            Računar: visina = ekran minus vidljivi deo bele trake, sadržaj centriran između menija i trake */}
+        <div className="container-page relative flex flex-col pt-[calc(4.75rem+50.5vw)] pb-28 sm:pt-[calc(4.75rem+25.1vw)] sm:pb-32 xl:min-h-[min(54rem,calc(100svh-3rem))] xl:justify-center xl:pt-27 xl:pb-30">
           <div className="max-w-[46rem] animate-fade-up">
             <h1 className="text-[2.35rem] leading-[1.05] font-semibold tracking-[-0.032em] text-white sm:text-[3.4rem] xl:text-[clamp(3.4rem,4.2vw,3.9rem)]">
-              {t.hero.titleA} <span className="block text-brand-300">{t.hero.titleB}</span>
+              {t.hero.titleA} <span className="block text-balance text-brand-300">{t.hero.titleB}</span>
             </h1>
             {/* Na telefonu bez podnaslova, da lica, naslov i dugmad stanu na prvi ekran */}
             <p className="mt-6 hidden max-w-xl text-lg leading-relaxed text-pretty text-white/80 sm:block">{t.hero.subtitle}</p>
@@ -178,7 +180,7 @@ export default async function HomePage({ params }: Props) {
             target="_blank"
             rel="noopener"
             data-track="reviews_click"
-            className="group absolute right-8 bottom-40 hidden w-64 rounded-[1.75rem] bg-white p-5 shadow-lift transition hover:-translate-y-1 xl:block"
+            className="group absolute right-8 bottom-32 hidden w-64 rounded-[1.75rem] bg-white p-5 shadow-lift transition hover:-translate-y-1 xl:block"
           >
             <span className="flex items-start justify-between">
               <span className="text-5xl leading-none font-semibold tracking-tight text-ink tabular-nums">{rating}</span>
