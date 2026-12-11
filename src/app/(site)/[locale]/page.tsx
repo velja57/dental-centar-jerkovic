@@ -25,7 +25,7 @@ import { AmbulanceNote } from "@/components/site/AmbulanceNote";
 import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
-import { Photo } from "@/components/site/Photo";
+import { HeroPhoto } from "@/components/site/HeroPhoto";
 import { DoctorPortrait, FaqList, SectionHeading, Stars } from "@/components/site/ui";
 import { StepsSection } from "@/components/site/StepsSection";
 import { WhiteningSection } from "@/components/site/WhiteningSection";
@@ -110,30 +110,30 @@ export default async function HomePage({ params }: Props) {
     <>
       <JsonLd data={[websiteJsonLd(locale), faqJsonLd(faq)]} />
 
-      {/* ——— VRH: velika fotografija preko cele širine, zaglavlje je providno preko nje ——— */}
+      {/* ——— VRH: velika fotografija, zaglavlje je providno preko nje. Do 1280 px fotografija je gore, a tekst
+          ispod lica; na računaru je fotografija desno od teksta. Isečci i brojevi: HeroPhoto.tsx ——— */}
       <section className="relative -mt-[68px] overflow-hidden rounded-b-[2rem] bg-brand-950 sm:rounded-b-[2.75rem]">
-        <div className="absolute inset-0 lg:left-[34%]">
-          <Photo
-            src={images.familyThree.src}
-            alt={images.familyThree.alt[locale]}
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 1024px) 66vw, 100vw"
-            className="object-cover object-[50%_20%] lg:object-[0%_30%]"
+        <div className="absolute inset-x-0 top-11 aspect-[5/4] sm:aspect-video xl:inset-y-0 xl:top-0 xl:left-[34%] xl:aspect-auto">
+          <HeroPhoto photo={images.familyThree} alt={images.familyThree.alt[locale]} />
+          {/* Telefon i tablet: vrh fotografije se pretapa u zaglavlje, a ispod brade u tamnoplavu, gde počinje naslov */}
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 h-10 bg-linear-to-b from-brand-950 to-transparent xl:hidden" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 -bottom-px bg-linear-to-b from-transparent from-[68%] via-brand-950/85 via-[80%] to-brand-950 sm:from-[50%] sm:via-[62%] sm:to-[80%] xl:hidden"
           />
         </div>
-        {/* Tamnoplavi preliv: na telefonu odozdo (tekst je dole), na računaru sleva (tekst je levo) */}
-        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-brand-950 via-brand-950/70 to-brand-950/10 lg:hidden" />
-        <div aria-hidden="true" className="absolute inset-0 hidden bg-linear-to-r from-brand-950 from-[34%] via-brand-950/60 via-[50%] to-brand-950/0 to-[66%] lg:block" />
+        {/* Računar: tamnoplavi preliv sleva, ispod teksta; lica desno ostaju čista */}
+        <div aria-hidden="true" className="absolute inset-0 hidden bg-linear-to-r from-brand-950 from-[34%] via-brand-950/85 via-[46%] to-brand-950/0 to-[55%] xl:block" />
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-36 bg-linear-to-b from-brand-950/60 to-transparent" />
 
-        <div className="container-page relative flex min-h-[41rem] flex-col justify-end pt-32 pb-28 sm:min-h-[46rem] sm:pb-32 lg:min-h-[min(54rem,100svh)] lg:justify-center lg:pt-40 lg:pb-44">
+        {/* Naslov počinje ispod brade: 44 px (vrh fotografije) + visina do brade u isečku + 40 px razmaka */}
+        <div className="container-page relative flex flex-col pt-[calc(5.25rem+54.6vw)] pb-28 sm:pt-[calc(5.25rem+27.7vw)] sm:pb-32 xl:min-h-[min(54rem,100svh)] xl:justify-center xl:pt-40 xl:pb-44">
           <div className="max-w-[46rem] animate-fade-up">
-            <h1 className="text-[2.35rem] leading-[1.05] font-semibold tracking-[-0.032em] text-white sm:text-[3.4rem] lg:text-[3.6rem] xl:text-[3.9rem]">
+            <h1 className="text-[2.35rem] leading-[1.05] font-semibold tracking-[-0.032em] text-white sm:text-[3.4rem] xl:text-[clamp(3.4rem,4.2vw,3.9rem)]">
               {t.hero.titleA} <span className="block text-brand-300">{t.hero.titleB}</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-pretty text-white/80">{t.hero.subtitle}</p>
+            {/* Na telefonu bez podnaslova, da lica, naslov i dugmad stanu na prvi ekran */}
+            <p className="mt-6 hidden max-w-xl text-lg leading-relaxed text-pretty text-white/80 sm:block">{t.hero.subtitle}</p>
             {/* Besplatan prvi pregled je unapred izabran (na zakazivanju stoji „Promeni“ za drugu uslugu) */}
             <HeroCta className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href={`${bookHref}?usluga=prvi-pregled`} data-track="booking_cta_click" className="btn btn-primary btn-lg">
@@ -152,7 +152,7 @@ export default async function HomePage({ params }: Props) {
               target="_blank"
               rel="noopener"
               data-track="reviews_click"
-              className="mt-4 flex min-h-11 items-center justify-center gap-2 text-[15px] text-white/80 sm:justify-start lg:hidden"
+              className="mt-4 flex min-h-11 items-center justify-center gap-2 text-[15px] text-white/80 sm:justify-start xl:hidden"
             >
               <Star className="h-5 w-5 shrink-0 fill-amber-400 text-amber-400" />
               <span>
@@ -178,7 +178,7 @@ export default async function HomePage({ params }: Props) {
             target="_blank"
             rel="noopener"
             data-track="reviews_click"
-            className="group absolute right-4 bottom-36 hidden w-64 rounded-[1.75rem] bg-white p-5 shadow-lift transition hover:-translate-y-1 sm:right-6 lg:right-8 lg:block xl:bottom-40"
+            className="group absolute right-8 bottom-40 hidden w-64 rounded-[1.75rem] bg-white p-5 shadow-lift transition hover:-translate-y-1 xl:block"
           >
             <span className="flex items-start justify-between">
               <span className="text-5xl leading-none font-semibold tracking-tight text-ink tabular-nums">{rating}</span>
