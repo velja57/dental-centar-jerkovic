@@ -5,18 +5,13 @@ import {
   ArrowUpRight,
   CalendarCheck,
   CalendarClock,
-  CalendarPlus,
   CircleCheck,
   Clock,
-  ListChecks,
   MapPin,
   Phone,
-  Search,
   Siren,
   Sparkles,
   Star,
-  Tooth,
-  UserRound,
   Users,
 } from "@/components/site/icons";
 import { AboutIntro } from "@/components/site/AboutIntro";
@@ -31,6 +26,7 @@ import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
 import { Photo } from "@/components/site/Photo";
 import { DoctorPortrait, FaqList, SectionHeading, Stars } from "@/components/site/ui";
+import { StepsSection } from "@/components/site/StepsSection";
 import { WhiteningSection } from "@/components/site/WhiteningSection";
 import { clinic, mapsDirectionsUrl, mapsEmbedUrl, telLink, viberLink, waLink } from "@/content/clinic";
 import { generalFaq } from "@/content/faq";
@@ -60,12 +56,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Činjenice u traci ispod velike fotografije (redom kao t.home.facts)
 const FACT_ICONS = [CalendarCheck, Users, Clock];
-// Male ikonice uz stavke u „3 laka koraka“ (redom kao t.home.steps.items[].points)
-const STEP_ICONS = [
-  [ListChecks, Tooth],
-  [Search, UserRound],
-  [CircleCheck, CalendarPlus],
-];
 // Oblasti kao oznake ispod naslova na vrhu (vode na stranice oblasti)
 const HERO_CHIPS = ["decja", "ortodoncija", "protetika", "estetika"];
 
@@ -84,8 +74,9 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
 
 /*
  * Redosled početne (raspored po uzorima koje je izabrao korisnik): velika fotografija sa trakom činjenica i prvim slobodnim terminom
- * → O nama (rečenica koja se boji na skrol) → usluge → za najmlađe → tim → 3 laka koraka
- * → izbeljivanje zuba (pre i posle, nijanse) → česta pitanja → kontakt i lokacija (cene su u uslugama i na stranici Cenovnik).
+ * → O nama (rečenica koja se boji na skrol) → usluge → za najmlađe → tim → izbeljivanje zuba (pre i posle, nijanse)
+ * → 3 laka koraka (put do zakazivanja, odmah pred pitanjima) → česta pitanja → kontakt i lokacija
+ * (cene su u uslugama i na stranici Cenovnik).
  * Zakazivanje je u zaglavlju, na vrhu, u uslugama, u koracima, u izbeljivanju, u kontaktu i u traci na dnu ekrana na telefonu.
  */
 export default async function HomePage({ params }: Props) {
@@ -376,47 +367,6 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— 3 LAKA KORAKA do termina; koraci se pale redom kada sekcija uđe u ekran ——— */}
-      <section data-reveal="" className="bg-sand-50 py-24 md:py-32">
-        <div className="container-page">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="h2">
-              {t.home.steps.titleA} <span className="accent block">{t.home.steps.titleB}</span>
-            </h2>
-            <p className="lead mt-5">{t.home.steps.subtitle}</p>
-          </div>
-          <ol className="relative mt-14 grid gap-4 md:grid-cols-3 md:gap-5">
-            {t.home.steps.items.map((step, i) => (
-              <li key={step.title} className="step flex flex-col rounded-[1.75rem] bg-white p-7 ring-1 ring-slate-900/5 sm:p-8" style={{ ["--i" as string]: i }}>
-                <span className="step-num text-5xl leading-none font-medium tracking-tight text-brand-300 tabular-nums" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-6 text-xl font-semibold text-ink">{step.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{step.text}</p>
-                <ul className="mt-6 grid gap-3">
-                  {step.points.map((point, j) => {
-                    const Icon = STEP_ICONS[i]?.[j] ?? CircleCheck;
-                    return (
-                      <li key={point} className="flex items-center gap-3 text-[15px] text-ink">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        {point}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-10 flex justify-center">
-            <Link href={bookHref} data-track="booking_cta_click" className="btn btn-primary btn-lg">
-              <CalendarCheck className="h-5 w-5" /> {t.home.steps.cta}
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* ——— IZBELJIVANJE ZUBA: pre i posle, izbor nijanse, dva načina i zakazivanje ——— */}
       <WhiteningSection
         t={t}
@@ -428,7 +378,10 @@ export default async function HomePage({ params }: Props) {
         free={firstFree}
       />
 
-      {/* ——— ČESTA PITANJA (bela: nastavlja belu donju polovinu izbeljivanja) ——— */}
+      {/* ——— 3 LAKA KORAKA do termina, odmah iznad čestih pitanja: put se pali korak po korak do „Zakažite termin“ ——— */}
+      <StepsSection t={t} bookHref={bookHref} free={firstFree} />
+
+      {/* ——— ČESTA PITANJA (bela, između peščanih koraka i kontakta) ——— */}
       <section className="py-24 md:py-32">
         <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>

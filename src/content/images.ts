@@ -50,6 +50,11 @@ export const images = {
     src: u("photo-1654373535457-383a0a4d00f9"),
     alt: { sr: "Blistav, beo osmeh", en: "A bright white smile" },
   },
+  // „3 laka koraka“, kraj puta: široka traka osmeha (isečak rect=x,y,w,h iz originala 6000×4000; Unsplash 4lxmfcXKWc4)
+  goalSmile: {
+    src: u("photo-1675526607070-f5cbd71dde92?rect=2250,1700,2700,1000"),
+    alt: { sr: "Osmeh sa belim zubima", en: "A smile with white teeth" },
+  },
   toothModel: {
     src: u("photo-1684607632829-1e5bf4f21dab"),
     alt: { sr: "Model zuba na stolu", en: "Tooth model on a table" },

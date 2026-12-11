@@ -119,7 +119,7 @@ lokalno `npm run db:migrate`. Postojeći podaci se ne menjaju.
 
 unsplash.com/photos/: VzqEWn1uxaM (glavna), aCJ2jt9yvoA-serija (stomatolog i dečak), e7MJLM5VGjY (ordinacija),
 XJptUS8nbhs (stolica), Bg81yWKZlMg, sS6qV__PFR4, WFsNCIn8OF4 (folije), glPVwPr1FKo (osmeh), f6a2ZaBytUM (model zuba),
-W9YEY6G8LVM (implant), pxOQ-P97sA8 (čekaonica) i porodične fotografije sa stranica „kid-dentist“ / „happy-family-smile“.
+W9YEY6G8LVM (implant), pxOQ-P97sA8 (čekaonica), 4lxmfcXKWc4 (osmeh na kraju „3 laka koraka“) i porodične fotografije sa stranica „kid-dentist“ / „happy-family-smile“.
 Portreti doktora: `public/tim/privremeno/`, isečci fotografija iz foldera „Photos of dentist“. To nisu naši
 doktori (na originalima su imena drugih stomatologa), a izvor i licenca nisu potvrđeni. Vide se samo dok sajt radi
 na *.vercel.app (predlog za vlasnika); sa pravim domenom sami nestaju. Pre puštanja uživo zameniti pravim portretima.

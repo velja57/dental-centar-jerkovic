@@ -48,7 +48,7 @@ export function WhiteningSection({
   });
 
   return (
-    <section id="izbeljivanje" aria-labelledby="izbeljivanje-naslov" data-reveal="" className="@container bg-linear-to-b from-sand-50 from-50% to-white to-50% px-3 sm:px-4 lg:px-6">
+    <section id="izbeljivanje" aria-labelledby="izbeljivanje-naslov" data-reveal="" className="@container bg-linear-to-b from-white from-50% to-sand-50 to-50% px-3 sm:px-4 lg:px-6">
       <div className="grid overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.75rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Na računaru cela sekcija staje u ekran ispod menija (oko 640 px), pa su razmaci zbijeniji nego u drugim sekcijama */}
         <div className={`wh-fade px-6 pt-12 sm:px-12 sm:pt-16 lg:col-start-1 lg:row-start-1 lg:self-end lg:pt-9 ${COL}`}>

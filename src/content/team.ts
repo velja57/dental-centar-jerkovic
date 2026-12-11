@@ -74,7 +74,7 @@ export const team: TeamMember[] = [
       sr: ["Prvi pregledi i upoznavanje", "Popravka mlečnih zuba", "Zalivanje fisura i fluorizacija", "Prevencija karijesa"],
       en: ["First visits and getting acquainted", "Baby tooth fillings", "Fissure sealants and fluoride", "Cavity prevention"],
     },
-    photo: stand("ana-jovanovic.webp", {
+    photo: stand("ana-jovanovic-2.webp", {
       sr: "Privremena fotografija: nasmejana stomatološkinja u belom mantilu",
       en: "Placeholder photo: smiling dentist in a white coat",
     }),
