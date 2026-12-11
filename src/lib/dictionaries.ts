@@ -136,10 +136,9 @@ const sr = {
   servicesSection: {
     eyebrow: "Usluge",
     title: "Sve što vašim zubima treba",
-    subtitle: "Za decu i odrasle, od prvog pregleda do novog osmeha. Prvi pregled je besplatan, a uz svaku oblast vidite okvirnu cenu.",
+    // Na početnoj iza ovoga ide link ka cenovniku (home.treatments.pricesLink); cena nema u karticama oblasti
+    subtitle: "Za decu i odrasle, od prvog pregleda do novog osmeha.",
     firstFree: "Prvi pregled besplatan",
-    consultFree: "Konsultacija besplatna",
-    rest: "ostalo {price}",
   },
   // Početna strana u novom izgledu (hero traka, „O nama“, usluge, tri koraka, zubić koji prati skrol)
   home: {
@@ -160,11 +159,11 @@ const sr = {
       titleB: "stomatološke usluge",
       notSure: {
         title: "Niste sigurni šta vam treba?",
-        text: "Zakažite besplatan prvi pregled: stomatolog pregleda zube i predloži dalje korake.",
+        // kratko, da plava kartica na računaru ne bude viša od kartica oblasti pored nje
+        text: "Prvi pregled je besplatan.",
         cta: "Zakažite pregled",
       },
-      book: "Zakažite pregled",
-      prices: "Ceo cenovnik",
+      pricesLink: "Cene svih usluga su u cenovniku",
     },
     steps: {
       titleA: "Vaš put do osmeha u",
@@ -597,10 +596,8 @@ const en: Dict = {
   servicesSection: {
     eyebrow: "Services",
     title: "Everything your teeth need",
-    subtitle: "For children and adults, from the first check-up to a brand-new smile. The first check-up is free, and each area shows a guide price.",
+    subtitle: "For children and adults, from the first check-up to a brand-new smile.",
     firstFree: "First check-up free",
-    consultFree: "Consultation free",
-    rest: "then {price}",
   },
   home: {
     facts: [
@@ -620,11 +617,10 @@ const en: Dict = {
       titleB: "dental treatments",
       notSure: {
         title: "Not sure what you need?",
-        text: "Book a free first check-up: the dentist examines your teeth and suggests the next steps.",
+        text: "Your first check-up is free.",
         cta: "Book a check-up",
       },
-      book: "Book a check-up",
-      prices: "Full price list",
+      pricesLink: "See prices for every treatment",
     },
     steps: {
       titleA: "Your path to a smile in",

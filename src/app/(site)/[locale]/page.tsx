@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   CalendarCheck,
   CalendarClock,
+  ChevronRight,
   CircleCheck,
   Clock,
   MapPin,
@@ -36,11 +37,10 @@ import { kidsReview } from "@/content/reviews";
 import { teamContent, type TeamMember } from "@/content/team";
 import { getNextAvailable } from "@/lib/availability";
 import { fill, getDict } from "@/lib/dictionaries";
-import { priceParts } from "@/lib/format";
 import { getReviews } from "@/lib/google-reviews";
 import { alternates, href, serviceCategoryHref, type Locale } from "@/lib/i18n";
 import { faqJsonLd, websiteJsonLd } from "@/lib/jsonld";
-import { getActiveDoctors, getActiveServices, lowestPrice } from "@/lib/public-data";
+import { getActiveDoctors, getActiveServices } from "@/lib/public-data";
 import { doctorTitle } from "@/lib/site";
 
 // Stranica se osvežava na 5 min; „prvi slobodan termin“ se pored toga uvek proverava u pregledaču (NextSlot).
@@ -76,7 +76,7 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
  * Redosled početne (raspored po uzorima koje je izabrao korisnik): velika fotografija sa trakom činjenica i prvim slobodnim terminom
  * → O nama (rečenica koja se boji na skrol) → usluge → za najmlađe → tim → izbeljivanje zuba (pre i posle, nijanse)
  * → 3 laka koraka (put do zakazivanja, odmah pred pitanjima) → česta pitanja → kontakt i lokacija
- * (cene su u uslugama i na stranici Cenovnik).
+ * (cene su na stranici Cenovnik i na stranicama oblasti; na početnoj je samo link ka cenovniku u uvodu usluga).
  * Zakazivanje je u zaglavlju, na vrhu, u uslugama, u koracima, u izbeljivanju, u kontaktu i u traci na dnu ekrana na telefonu.
  */
 export default async function HomePage({ params }: Props) {
@@ -89,7 +89,6 @@ export default async function HomePage({ params }: Props) {
   // Ocena i broj recenzija sa Google-a (uživo kada je podešen ključ, inače poslednja ručna provera)
   const ratingValue = Math.round(rv.rating * 10) / 10;
   const rating = locale === "sr" ? String(ratingValue).replace(".", ",") : String(ratingValue);
-  const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
   const faq = generalFaq[locale];
   const kidsFree = svcs.find((s) => s.slug === "prvi-pregled-deteta")?.priceType === "free";
   const doctorRef = (specialty: TeamMember["specialty"]) => {
@@ -249,74 +248,65 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— USLUGE: sedam oblasti i kartica za one koji nisu sigurni. Telefon: pločice u dve kolone (ikonica, naziv, cena) ——— */}
-      <section data-reveal="" className="bg-sand-50 py-24 md:py-32">
+      {/* ——— USLUGE: sedam oblasti i kartica za one koji nisu sigurni. Bez cena: one su u cenovniku (link u uvodu)
+           i na stranicama oblasti, a besplatan prvi pregled je u traci na vrhu i u plavoj kartici.
+           Od sm naviše kompaktne kartice: ikonica levo od naziva, opis ispod, cela kartica je link (strelica u uglu).
+           Telefon: lista u jednoj koloni (ikonica, naziv, par reči šta oblast obuhvata, strelica) ——— */}
+      <section data-reveal="" className="bg-sand-50 py-16 md:py-20">
         <div className="container-page">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="h2">
               {t.home.treatments.titleA} <span className="accent block">{t.home.treatments.titleB}</span>
             </h2>
-            <p className="lead mt-5">{t.servicesSection.subtitle}</p>
+            <p className="lead mt-5">
+              {t.servicesSection.subtitle}{" "}
+              <Link
+                href={href(locale, "prices")}
+                className="group font-medium whitespace-nowrap text-brand-700 underline decoration-brand-700/30 underline-offset-4 transition hover:decoration-brand-700"
+              >
+                {t.home.treatments.pricesLink}
+                <ArrowRight className="ml-1 inline-block h-4 w-4 align-[-0.125em] transition group-hover:translate-x-0.5" />
+              </Link>
+            </p>
           </div>
-          <ul className="mt-12 grid grid-cols-2 gap-3 sm:mt-14 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-            {homeCategories.map((cat) => {
-              const inCat = svcs.filter((s) => s.category === cat.key);
-              const min = lowestPrice(inCat);
-              const price = min !== null ? priceParts({ priceType: "from", priceFrom: min, priceTo: null }, locale, words) : null;
-              // Oblasti sa besplatnim prvim dolaskom: sama cena „od 2.000 RSD“ bi demantovala „prvi pregled besplatan“
-              const freeVisit = inCat.find((s) => s.priceType === "free");
-              const freeLabel = freeVisit && (freeVisit.slug.startsWith("prvi-pregled") ? t.servicesSection.firstFree : t.servicesSection.consultFree);
-              return (
-                <li key={cat.key}>
-                  <Link
-                    href={serviceCategoryHref(locale, cat.key)}
-                    className="group flex h-full flex-col items-center rounded-[1.5rem] bg-white px-3 pt-6 pb-5 text-center ring-1 ring-slate-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-lift sm:rounded-[1.75rem] sm:px-6 sm:pt-8 sm:pb-6"
-                  >
-                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition duration-300 group-hover:bg-brand-600 group-hover:text-white sm:h-20 sm:w-20">
-                      <DentalIcon name={cat.icon} className="ico-live h-10 w-10 sm:h-12 sm:w-12" />
-                    </span>
-                    <h3 className="mt-4 leading-snug font-semibold text-ink sm:mt-6 sm:text-xl">{cat.title[locale]}</h3>
-                    <p className="mt-2 hidden text-[15px] leading-relaxed text-slate-600 sm:block">{cat.short[locale]}</p>
-                    <div className="mt-2 text-[13px] sm:mt-4 sm:text-sm">
-                      {freeLabel && <p className="font-medium text-brand-700">{freeLabel}</p>}
-                      {price && (
-                        <p className={freeLabel ? "text-slate-600" : "font-medium text-brand-700"}>
-                          {freeLabel ? fill(t.servicesSection.rest, { price: price.main.replaceAll(" ", "\u00a0") }) : price.main}
-                          {price.eur && <span className="block text-xs font-normal text-slate-500">{price.eur}</span>}
-                        </p>
-                      )}
-                    </div>
-                    <span className="mt-auto hidden items-center gap-1.5 pt-5 text-sm font-medium text-ink transition group-hover:text-brand-700 sm:inline-flex">
-                      {t.common.learnMore} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-            {/* Na telefonu u istoj mreži kao usluge (2 × 4), zato bez opisa i sa užim dugmetom */}
-            <li>
-              <div className="flex h-full flex-col rounded-[1.5rem] bg-brand-700 px-4 pt-6 pb-5 text-white sm:rounded-[1.75rem] sm:p-7">
-                <Sparkles className="h-8 w-8 text-brand-200 sm:h-9 sm:w-9" strokeWidth={1.25} />
-                <h3 className="mt-4 leading-snug font-semibold sm:mt-5 sm:text-xl">{t.home.treatments.notSure.title}</h3>
-                <p className="mt-2 hidden text-[15px] leading-relaxed text-white/85 sm:block">{t.home.treatments.notSure.text}</p>
+          <ul className="mt-8 grid gap-2.5 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+            {homeCategories.map((cat) => (
+              <li key={cat.key}>
                 <Link
-                  href={`${bookHref}?usluga=prvi-pregled`}
-                  data-track="booking_cta_click"
-                  className="btn mt-auto w-full bg-white px-2 text-sm text-brand-700 hover:bg-brand-50 sm:mt-6 sm:w-auto sm:px-5 sm:text-[15px] lg:mt-auto"
+                  href={serviceCategoryHref(locale, cat.key)}
+                  className="group relative flex h-full items-center gap-4 rounded-2xl bg-white py-3.5 pr-3 pl-3.5 ring-1 ring-slate-900/5 transition duration-300 hover:shadow-lift sm:grid sm:grid-cols-[3.5rem_1fr] sm:content-start sm:gap-x-4 sm:gap-y-3 sm:rounded-[1.5rem] sm:p-6 sm:hover:-translate-y-1"
                 >
-                  {t.home.treatments.notSure.cta} <ArrowRight className="hidden h-4 w-4 sm:block" />
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition duration-300 group-hover:bg-brand-600 group-hover:text-white sm:h-14 sm:w-14">
+                    <DentalIcon name={cat.icon} className="ico-live h-7 w-7 sm:h-8 sm:w-8" />
+                  </span>
+                  <div className="min-w-0 flex-1 sm:pr-6">
+                    <h3 className="leading-snug font-semibold text-ink sm:text-lg">{cat.title[locale]}</h3>
+                    <p className="mt-0.5 text-sm text-slate-600 sm:hidden">{cat.hint[locale]}</p>
+                  </div>
+                  <p className="hidden text-[15px] leading-relaxed text-slate-600 sm:col-span-2 sm:block">{cat.short[locale]}</p>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:text-brand-600 sm:hidden" />
+                  <ArrowUpRight className="absolute top-5 right-5 hidden h-5 w-5 text-slate-400 transition group-hover:text-brand-600 sm:block" />
                 </Link>
+              </li>
+            ))}
+            {/* Na računaru osmo polje mreže (4 × 2): kratak tekst, da kartica ne bude viša od oblasti pored nje */}
+            <li>
+              <div className="relative flex h-full flex-col rounded-2xl bg-brand-700 p-5 text-white sm:rounded-[1.5rem] sm:p-6">
+                <Sparkles className="absolute top-5 right-5 h-7 w-7 text-brand-200" strokeWidth={1.25} />
+                <h3 className="pr-10 text-lg leading-snug font-semibold">{t.home.treatments.notSure.title}</h3>
+                <p className="mt-1 text-[15px] leading-relaxed text-white/85">{t.home.treatments.notSure.text}</p>
+                <div className="mt-auto pt-4">
+                  <Link
+                    href={`${bookHref}?usluga=prvi-pregled`}
+                    data-track="booking_cta_click"
+                    className="btn w-full bg-white text-[15px] text-brand-700 hover:bg-brand-50"
+                  >
+                    {t.home.treatments.notSure.cta} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
               </div>
             </li>
           </ul>
-          <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link href={bookHref} className="btn btn-primary btn-lg">
-              <CalendarCheck className="h-5 w-5" /> {t.home.treatments.book}
-            </Link>
-            <Link href={href(locale, "prices")} className="btn btn-outline btn-lg">
-              {t.home.treatments.prices}
-            </Link>
-          </div>
         </div>
       </section>
 

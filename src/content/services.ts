@@ -20,6 +20,8 @@ export type Category = {
   seoTitle: L;
   h1: L;
   short: L;
+  /** Par reči šta oblast obuhvata, za listu usluga na telefonu (početna), gde nema mesta za ceo opis. */
+  hint: L;
   intro: L;
   benefits: LL;
   forWhom: LL;
@@ -41,6 +43,7 @@ export const categories: Category[] = [
       sr: "Strpljiv i nežan pristup, da prvi susret sa zubarom bude prijatno iskustvo.",
       en: "A patient, gentle approach that makes the first visit to the dentist a pleasant one.",
     },
+    hint: { sr: "Nežno, od prvog zubića", en: "Gentle care from the first tooth" },
     intro: {
       sr: "Dečji zubi traže posebno znanje i još više strpljenja. Kod nas dete najpre kroz igru upozna ordinaciju, stolicu i instrumente, a lečenje počinje tek kada se oseti sigurno. Želimo da izraste u osobu koja se ne plaši zubara.",
       en: "Children's teeth call for special expertise and even more patience. Your child first gets to know the room, the chair and the instruments through play, and treatment begins only once they feel safe. We want them to grow up without a fear of the dentist.",
@@ -147,6 +150,7 @@ export const categories: Category[] = [
       sr: "Redovni pregledi, uklanjanje kamenca i peskiranje, najjeftiniji način da sačuvate zube.",
       en: "Regular check-ups, scaling and Air Flow polishing, the most affordable way to keep your teeth healthy.",
     },
+    hint: { sr: "Kamenac i peskiranje", en: "Scaling and polishing" },
     intro: {
       // Podsetnik za kontrolu stiže mejlom, pa se pominje samo kada sajt zaista šalje mejlove (features.ts).
       sr: `Većina problema sa zubima može se sprečiti ili rešiti dok je mala i jeftina. Zato preporučujemo kontrolu na svakih šest meseci${emailEnabled ? ", a naš sistem vas sam podseti kada je vreme za sledeći pregled" : ""}.`,
@@ -242,6 +246,7 @@ export const categories: Category[] = [
       sr: "Ravni zubi u svakom uzrastu: mobilni i fiksni aparati i providne folije.",
       en: "Straight teeth at any age: removable and fixed braces and clear aligners.",
     },
+    hint: { sr: "Aparatići i providne folije", en: "Braces and clear aligners" },
     intro: {
       sr: "Ortodontska terapija ispravlja položaj zuba i odnos vilica, zbog lepšeg osmeha, ali i zdravijih zuba, desni i zgloba. Na besplatnoj konsultaciji procenjujemo stanje, objašnjavamo opcije i dajemo cenu i okvirno trajanje terapije.",
       en: "Orthodontic treatment corrects the position of teeth and jaws, for a nicer smile and also healthier teeth, gums and jaw joints. At a free consultation we assess your case, explain the options and give you the price and the expected treatment length.",
@@ -332,6 +337,7 @@ export const categories: Category[] = [
       sr: "Beljenje, fasete i kompozitne korekcije za osmeh kojim ćete se ponositi.",
       en: "Whitening, veneers and composite bonding for a smile you'll be proud of.",
     },
+    hint: { sr: "Beljenje, fasete i kompozit", en: "Whitening, veneers and bonding" },
     intro: {
       sr: "Mali zahvati prave veliku razliku: svetlija boja, ujednačen oblik, zatvoren razmak između zuba. Svaku promenu planiramo zajedno sa vama, da rezultat izgleda prirodno i traje godinama.",
       en: "Small treatments can make a big difference: a brighter shade, even shapes, closed gaps. We plan every change together with you so the result looks natural and lasts for years.",
@@ -422,6 +428,7 @@ export const categories: Category[] = [
       sr: "Popravka zuba, lečenje kanala i vađenje, uz savremenu lokalnu anesteziju.",
       en: "Fillings, root canals and extractions, with modern local anaesthesia.",
     },
+    hint: { sr: "Plombe, kanali i vađenje", en: "Fillings, root canals, extractions" },
     intro: {
       sr: "Bilo da je u pitanju mali karijes ili zub koji boli, cilj nam je da sačuvamo prirodan zub kad god je moguće. Radimo pažljivo, uz lokalnu anesteziju, i pre početka uvek objasnimo šta radimo i koliko košta.",
       en: "Whether it's a small cavity or a painful tooth, our goal is to save your natural tooth whenever possible. We work carefully, with local anaesthesia, and always explain what we'll do and what it costs before we start.",
@@ -502,6 +509,7 @@ export const categories: Category[] = [
       sr: "Krunice, mostovi i proteze koje vraćaju funkciju, izgled i samopouzdanje.",
       en: "Crowns, bridges and dentures that restore function, looks and confidence.",
     },
+    hint: { sr: "Krunice, mostovi i proteze", en: "Crowns, bridges and dentures" },
     intro: {
       sr: "Kada zub nedostaje ili je jako oštećen, protetika vraća sposobnost žvakanja i prirodan izgled osmeha. Radimo metalokeramičke, cirkonijumske i bezmetalne krunice i mostove, kao i mobilne proteze.",
       en: "When a tooth is missing or badly damaged, prosthodontics restores your ability to chew and the natural look of your smile. We make porcelain-fused-to-metal, zirconia and metal-free crowns and bridges, as well as removable dentures.",
@@ -592,6 +600,7 @@ export const categories: Category[] = [
       sr: "Trajna zamena za izgubljene zube: implant i krunica koji izgledaju i rade kao pravi zub.",
       en: "A permanent replacement for missing teeth: an implant and crown that look and work like a real tooth.",
     },
+    hint: { sr: "Zamena za izgubljene zube", en: "Replacing missing teeth" },
     intro: {
       sr: "Implant je titanijumski koren na koji se postavlja krunica. Ne zahteva brušenje susednih zuba i uz dobro održavanje traje decenijama. Na besplatnoj konsultaciji procenjujemo da li ste kandidat i pravimo plan sa cenom.",
       en: "An implant is a titanium root that holds a crown. It doesn't require grinding down neighbouring teeth and, with good care, lasts for decades. At a free consultation we check whether you're a candidate and prepare a priced plan.",
