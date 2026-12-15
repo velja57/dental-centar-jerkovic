@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Info, Sparkles } from "@/components/site/icons";
+import { ArrowRight, CalendarCheck, Info } from "@/components/site/icons";
 import { whiteningCase, whiteningIllustration } from "@/content/results";
 import type { Service } from "@/db/schema";
 import type { Dict } from "@/lib/dictionaries";
@@ -28,7 +28,6 @@ export function WhiteningSection({
   servicesHref,
   moreHref,
   services,
-  free,
 }: {
   t: Dict;
   locale: Locale;
@@ -36,7 +35,6 @@ export function WhiteningSection({
   servicesHref: string;
   moreHref: string;
   services: Service[];
-  free: boolean;
 }) {
   const w = t.whitening;
   const photos = whiteningCase ?? whiteningIllustration;
@@ -48,14 +46,11 @@ export function WhiteningSection({
   });
 
   return (
-    <section id="izbeljivanje" aria-labelledby="izbeljivanje-naslov" data-reveal="" className="@container bg-linear-to-b from-white from-50% to-sand-50 to-50% px-3 sm:px-4 lg:px-6">
+    <section id="izbeljivanje" aria-labelledby="izbeljivanje-naslov" data-reveal="" className="@container bg-linear-to-b from-white from-50% to-sand-50 to-50% px-4 sm:px-6">
       <div className="grid overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.75rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Na računaru cela sekcija staje u ekran ispod menija (oko 640 px), pa su razmaci zbijeniji nego u drugim sekcijama */}
         <div className={`wh-fade px-6 pt-12 sm:px-12 sm:pt-16 lg:col-start-1 lg:row-start-1 lg:self-end lg:pt-9 ${COL}`}>
-          <p className="flex items-center gap-2 text-[15px] font-medium text-brand-300">
-            <Sparkles className="h-5 w-5" /> {w.label}
-          </p>
-          <h2 id="izbeljivanje-naslov" className="h2 mt-3 text-white lg:text-[2.75rem] lg:leading-[1.06]">
+          <h2 id="izbeljivanje-naslov" className="h2 text-white">
             {w.titleA} <span className="block text-brand-300">{w.titleB}</span>
           </h2>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">{w.lead}</p>
@@ -113,13 +108,8 @@ export function WhiteningSection({
               {w.all} <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
             </Link>
           </div>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 text-sm text-white/60 lg:mt-1">
-            {free && (
-              <>
-                <span>{w.free}</span>
-                <span aria-hidden="true" className="hidden sm:inline">·</span>
-              </>
-            )}
+          {/* „Besplatan“ je već u natpisu dugmeta, pa ispod ostaje samo link ka izbeljivanju */}
+          <p className="mt-1.5 text-sm lg:mt-1">
             <Link href={moreHref} className="group inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-300 lg:min-h-8 transition hover:text-white">
               {w.more} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
             </Link>

@@ -11,7 +11,8 @@ type Pic = { src: string; alt: string };
  */
 export function AboutIntro({ text, left, right, children }: { text: string; left: Pic; right: Pic; children?: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
-  const words = text.split(" ");
+  // Jednoslovne reči („i“, „u“, „a“…) idu u isti red sa sledećom rečju
+  const words = text.replace(/(^|\s)([iuaskvoIUASKVO])\s/g, "$1$2\u00a0").split(" ");
 
   useEffect(() => {
     const el = root.current;
@@ -22,8 +23,8 @@ export function AboutIntro({ text, left, right, children }: { text: string; left
       raf = 0;
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      // 0 kada vrh rečenice uđe u donji deo ekrana, 1 kada rečenica stigne do gornje trećine
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.55 + r.height * 0.35)));
+      // 0 kada vrh rečenice uđe u donji deo ekrana, 1 kada je rečenica otprilike na sredini ekrana (dok se čita)
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.35 + r.height * 0.25)));
       const lit = Math.round(p * spans.length);
       spans.forEach((s, i) => s.toggleAttribute("data-lit", i < lit));
       el.style.setProperty("--p", p.toFixed(3));
@@ -53,13 +54,13 @@ export function AboutIntro({ text, left, right, children }: { text: string; left
       {/* Fotografije: na telefonu u redu iznad rečenice, na računaru levo i desno od nje */}
       <div className="mb-10 flex justify-center gap-4 lg:mb-0" aria-hidden="false">
         <figure
-          className="relative h-28 w-36 shrink-0 overflow-hidden rounded-2xl shadow-lift sm:h-36 sm:w-48 lg:absolute lg:top-6 lg:left-0 lg:h-40 lg:w-52 xl:-left-6"
+          className="relative h-28 w-36 shrink-0 overflow-hidden rounded-2xl shadow-lift sm:h-36 sm:w-48 lg:absolute lg:top-6 lg:left-0 lg:h-40 lg:w-52"
           style={{ transform: "rotate(calc(-10deg + var(--p) * 6deg)) translateY(calc((1 - var(--p)) * 24px))" }}
         >
           <Photo src={left.src} alt={left.alt} fill sizes="208px" className="object-cover" />
         </figure>
         <figure
-          className="relative h-28 w-36 shrink-0 overflow-hidden rounded-2xl shadow-lift sm:h-36 sm:w-48 lg:absolute lg:top-6 lg:right-0 lg:h-40 lg:w-52 xl:-right-6"
+          className="relative h-28 w-36 shrink-0 overflow-hidden rounded-2xl shadow-lift sm:h-36 sm:w-48 lg:absolute lg:top-6 lg:right-0 lg:h-40 lg:w-52"
           style={{ transform: "rotate(calc(9deg - var(--p) * 5deg)) translateY(calc((1 - var(--p)) * -18px))" }}
         >
           <Photo src={right.src} alt={right.alt} fill sizes="208px" className="object-cover" />

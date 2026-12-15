@@ -41,11 +41,50 @@ function openStatus(now: Now, locale: Loc): { open: boolean; text: string } | nu
   return null;
 }
 
+type Row = { key: string; label: string; full?: string; capitalize: boolean; h?: (typeof clinic.hours)[number]; isToday: boolean };
+
+/** Dani sa istim radnim vremenom u jednom redu („Pon, uto, čet“), redom kojim se prvi put javljaju u nedelji. */
+function groupedRows(locale: Loc, today: number | null, holidayToday: boolean): Row[] {
+  const groups: { key: string; days: number[]; h?: (typeof clinic.hours)[number] }[] = [];
+  for (const wd of ORDER) {
+    const h = clinic.hours.find((x) => x.weekday === wd);
+    const key = h ? `${h.open}-${h.close}` : "closed";
+    const g = groups.find((x) => x.key === key);
+    if (g) g.days.push(wd);
+    else groups.push({ key, days: [wd], h });
+  }
+  return groups.map((g) => {
+    const short = g.days.map((d) => weekdayName(d, locale, true)).join(", ");
+    return {
+      key: g.key,
+      label: short.charAt(0).toUpperCase() + short.slice(1),
+      full: g.days.map((d) => weekdayName(d, locale)).join(", "),
+      capitalize: false,
+      h: g.h,
+      // na praznik se ne ističe nijedan red: red „Sada zatvoreno…“ iznad već kaže da ne radimo
+      isToday: today != null && !holidayToday && g.days.includes(today),
+    };
+  });
+}
+
 /**
  * Radno vreme po danima, sa istaknutim današnjim danom. „status“ dodaje red „Sada otvoreno…“.
+ * „grouped“ spaja dane sa istim radnim vremenom u jedan red (kartica na početnoj, tri reda umesto sedam).
  * Današnji dan se računa u pregledaču (stranice su keširane), po beogradskom vremenu.
  */
-export function HoursList({ locale, closedLabel, dark = false, status = false }: { locale: Loc; closedLabel: string; dark?: boolean; status?: boolean }) {
+export function HoursList({
+  locale,
+  closedLabel,
+  dark = false,
+  status = false,
+  grouped = false,
+}: {
+  locale: Loc;
+  closedLabel: string;
+  dark?: boolean;
+  status?: boolean;
+  grouped?: boolean;
+}) {
   const [now, setNow] = useState<Now | null>(null);
   useEffect(() => {
     setNow(nowInClinic());
@@ -54,6 +93,15 @@ export function HoursList({ locale, closedLabel, dark = false, status = false }:
   }, []);
   const today = now ? weekdayOf(now.date) : null;
   const state = status && now ? openStatus(now, locale) : null;
+  const holidayToday = !!now && today != null && !hoursOn(now.date) && clinic.hours.some((x) => x.weekday === today);
+  const rows: Row[] = grouped
+    ? groupedRows(locale, today, holidayToday)
+    : ORDER.map((wd) => {
+        const isToday = wd === today;
+        // današnji red poštuje praznik (npr. 1. januar u petak: „Ne radimo“, a ne redovno vreme)
+        const h = isToday && now ? hoursOn(now.date) : clinic.hours.find((x) => x.weekday === wd);
+        return { key: String(wd), label: weekdayName(wd, locale), capitalize: true, h, isToday };
+      });
 
   return (
     <>
@@ -68,19 +116,25 @@ export function HoursList({ locale, closedLabel, dark = false, status = false }:
         </p>
       )}
       <dl className="-mx-2.5 grid gap-px text-[15px]">
-        {ORDER.map((wd) => {
-          const isToday = wd === today;
-          // današnji red poštuje praznik (npr. 1. januar u petak: „Ne radimo“, a ne redovno vreme)
-          const h = isToday && now ? hoursOn(now.date) : clinic.hours.find((x) => x.weekday === wd);
+        {rows.map(({ key, label: dayLabel, full, capitalize, h, isToday }) => {
           const label = dark ? (isToday ? "text-white" : "text-brand-100/80") : isToday ? "text-ink" : "text-slate-600";
           const value = h ? (dark ? "text-white" : "text-ink") : dark ? "text-brand-100/70" : "text-slate-600";
           return (
             <div
-              key={wd}
+              key={key}
               aria-current={isToday ? "date" : undefined}
-              className={`flex items-center justify-between gap-4 rounded-lg px-2.5 py-0.5 ${isToday ? (dark ? "bg-white/10" : "bg-brand-50") : ""}`}
+              className={`flex items-center justify-between gap-4 rounded-lg px-2.5 ${grouped ? "py-1" : "py-0.5"} ${isToday ? (dark ? "bg-white/10" : "bg-brand-50") : ""}`}
             >
-              <dt className={`capitalize ${label}`}>{weekdayName(wd, locale)}</dt>
+              <dt className={`${capitalize ? "capitalize" : ""} ${label}`}>
+                {full ? (
+                  <>
+                    <span aria-hidden="true">{dayLabel}</span>
+                    <span className="sr-only">{full}</span>
+                  </>
+                ) : (
+                  dayLabel
+                )}
+              </dt>
               <dd className={`font-semibold whitespace-nowrap tabular-nums ${value}`}>{h ? `${h.open} – ${h.close}` : closedLabel}</dd>
             </div>
           );

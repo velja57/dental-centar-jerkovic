@@ -11,6 +11,7 @@ import {
   MapPin,
   Phone,
   Siren,
+  Smile,
   Sparkles,
   Star,
   Users,
@@ -126,7 +127,7 @@ export default async function HomePage({ params }: Props) {
 
         {/* Naslov počinje ispod brade: 44 px (vrh fotografije) + visina do brade u isečku + 32 px razmaka.
             Računar: visina = ekran minus vidljivi deo bele trake, sadržaj centriran između menija i trake */}
-        <div className="container-page relative flex flex-col pt-[calc(4.75rem+50.5vw)] pb-28 sm:pt-[calc(4.75rem+25.1vw)] sm:pb-32 xl:min-h-[min(54rem,calc(100svh-3rem))] xl:justify-center xl:pt-27 xl:pb-30">
+        <div className="container-page relative flex flex-col pt-[calc(4.75rem+50.5vw)] pb-24 sm:pt-[calc(4.75rem+25.1vw)] sm:pb-32 xl:min-h-[min(54rem,calc(100svh-3rem))] xl:justify-center xl:pt-27 xl:pb-30">
           <div className="max-w-[46rem] animate-fade-up">
             {/* Kratak naslov u dva reda (drugi plav), pa podnaslov sa ključnim rečima usluga, i na telefonu */}
             <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.032em] text-white sm:text-[3.75rem] xl:text-[clamp(3.75rem,4.6vw,4.5rem)]">
@@ -145,19 +146,51 @@ export default async function HomePage({ params }: Props) {
                 </span>
               </a>
             </HeroCta>
-            {/* Ocena sa Google-a uz dugmad (na računaru je kartica desno dole) */}
-            <a
-              href={clinic.google.reviewsUrl}
-              target="_blank"
-              rel="noopener"
-              data-track="reviews_click"
-              className="mt-4 flex min-h-11 items-center justify-center gap-2 text-[15px] text-white/80 sm:justify-start xl:hidden"
-            >
-              <Star className="h-5 w-5 shrink-0 fill-amber-400 text-amber-400" />
-              <span>
-                <strong className="font-semibold text-white">{rating}</strong> · {ratingSummary}
-              </span>
-            </a>
+            {/* Ispod dugmadi: roditelj ide pravo na prvi pregled deteta (dr Ana), a ko ima bol, zove telefonom.
+                Do 1280 px je tu i ocena sa Google-a (na računaru je kartica desno dole). */}
+            <ul className="mt-5 flex flex-col text-[15px] text-white/75 sm:mt-6 sm:flex-row sm:flex-wrap sm:gap-x-7">
+              <li>
+                <Link
+                  href={`${bookHref}?usluga=prvi-pregled-deteta`}
+                  data-track="booking_cta_click"
+                  className="group inline-flex min-h-11 items-center gap-2.5 transition hover:text-white"
+                >
+                  <Smile className="h-5 w-5 shrink-0 text-brand-300" />
+                  <span>
+                    {t.hero.kidsQ}{" "}
+                    <span className="font-semibold text-white underline decoration-white/30 underline-offset-4 transition group-hover:decoration-white">
+                      {t.hero.kidsLink}
+                    </span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white" />
+                </Link>
+              </li>
+              <li>
+                <a href={telLink} className="group inline-flex min-h-11 items-center gap-2.5 transition hover:text-white">
+                  <Siren className="h-5 w-5 shrink-0 text-coral-300" />
+                  <span>
+                    {t.hero.painQ}{" "}
+                    <span className="font-semibold text-coral-300 underline decoration-coral-300/40 underline-offset-4 transition group-hover:decoration-coral-300">
+                      {t.hero.painLink}
+                    </span>
+                  </span>
+                </a>
+              </li>
+              <li className="xl:hidden">
+                <a
+                  href={clinic.google.reviewsUrl}
+                  target="_blank"
+                  rel="noopener"
+                  data-track="reviews_click"
+                  className="inline-flex min-h-11 items-center gap-2.5 text-white/80"
+                >
+                  <Star className="h-5 w-5 shrink-0 fill-amber-400 text-amber-400" />
+                  <span>
+                    <strong className="font-semibold text-white">{rating}</strong> · {ratingSummary}
+                  </span>
+                </a>
+              </li>
+            </ul>
           </div>
 
           {/* Ocena sa Google-a (vodi na sve recenzije) */}
@@ -193,7 +226,7 @@ export default async function HomePage({ params }: Props) {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13px] leading-tight font-semibold text-ink sm:text-base">{f.title}</span>
-                  <span className="mt-0.5 hidden text-sm text-slate-500 sm:block">{f.text}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-sm">{f.text}</span>
                 </span>
               </div>
             );
@@ -206,7 +239,7 @@ export default async function HomePage({ params }: Props) {
             bookHref={bookHref}
             service="prvi-pregled"
             tone="dark"
-            className="group col-span-3 flex items-center gap-4 bg-brand-700 px-5 py-4 text-white transition hover:bg-brand-800 sm:px-6 sm:py-5 lg:col-span-1"
+            className="group col-span-3 flex items-center gap-4 bg-brand-700 px-5 py-4 text-white transition hover:bg-brand-800 focus-visible:outline-white focus-visible:-outline-offset-[7px] sm:px-6 sm:py-5 lg:col-span-1"
             icon={
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15">
                 <CalendarClock className="h-6 w-6" />
@@ -220,7 +253,7 @@ export default async function HomePage({ params }: Props) {
       </div>
 
       {/* ——— O NAMA: rečenica koja se boji dok se skroluje i dugme ka timu ——— */}
-      <section data-reveal="" className="pt-24 pb-24 md:pt-32 md:pb-32">
+      <section data-reveal="" className="py-16 md:py-20">
         <div className="container-page">
           <AboutIntro
             text={t.home.about.title}
@@ -228,7 +261,7 @@ export default async function HomePage({ params }: Props) {
             right={{ src: images.kidDentist.src, alt: images.kidDentist.alt[locale] }}
           >
             <div className="mt-10 flex justify-center">
-              <Link href={teamHref} className="btn btn-primary btn-lg">
+              <Link href={teamHref} className="btn btn-outline btn-lg">
                 {t.home.about.cta} <ArrowRight className="h-5 w-5" />
               </Link>
             </div>
@@ -242,11 +275,11 @@ export default async function HomePage({ params }: Props) {
            Telefon: lista u jednoj koloni (ikonica, naziv, par reči šta oblast obuhvata, strelica) ——— */}
       <section data-reveal="" className="bg-sand-50 py-16 md:py-20">
         <div className="container-page">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="max-w-2xl lg:mx-auto lg:text-center">
             <h2 className="h2">
               {t.home.treatments.titleA} <span className="accent block">{t.home.treatments.titleB}</span>
             </h2>
-            <p className="lead mt-5">
+            <p className="lead mt-4">
               {t.servicesSection.subtitle}{" "}
               <Link
                 href={href(locale, "prices")}
@@ -308,13 +341,16 @@ export default async function HomePage({ params }: Props) {
         doctor={kidsDoc && { ...kidsDoc, review: { author: kidsReview.author, text: kidsReview.text[locale] } }}
       />
 
-      {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora). Bela pozadina kao deo za decu iznad,
-           pa bez gornjeg razmaka da između njih ne ostane dupla praznina. Telefon: doktori jedan ispod drugog,
-           portret levo i tekst desno (bez klizanja u stranu); od md naviše tri kolone kao do sada ——— */}
-      <section className="pb-24 md:pb-32">
-        <div className="container-page">
-          <SectionHeading title={t.teamSection.title} subtitle={t.teamSection.subtitle} />
-          <div className="mt-10 flex flex-col gap-7 md:mx-auto md:mt-12 md:grid md:max-w-5xl md:grid-cols-3 md:gap-8">
+      {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora). Telefon: doktori jedan ispod drugog,
+           portret levo i tekst desno (bez klizanja u stranu); od md tri kolone ispod naslova. Od 1280 px naslov, uvod i
+           dugme su u levoj koloni (kao kod čestih pitanja), a portreti desno, pa sekcija staje u jedan ekran i ima
+           iste ivice kao ostale ——— */}
+      <section className="py-16 md:py-20">
+        <div className="container-page xl:grid xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:grid-rows-[auto_1fr] xl:gap-x-14">
+          <div className="xl:col-start-1 xl:row-start-1">
+            <SectionHeading title={t.teamSection.title} subtitle={t.teamSection.subtitle} align="left" />
+          </div>
+          <div className="mt-8 flex flex-col gap-7 sm:mt-10 md:grid md:grid-cols-3 md:gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:gap-6">
             {docs.map((d) => {
               const c = teamContent(d.slug);
               return (
@@ -324,7 +360,7 @@ export default async function HomePage({ params }: Props) {
                       name={d.name}
                       photo={c?.photo?.src}
                       alt={c?.photo?.alt[locale]}
-                      sizes="(min-width: 768px) 30vw, 38vw"
+                      sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 38vw"
                       note={preview ? photoSoon : undefined}
                     />
                   </div>
@@ -337,7 +373,7 @@ export default async function HomePage({ params }: Props) {
               );
             })}
           </div>
-          <div className="mt-10 text-center md:mt-12">
+          <div className="mt-10 xl:col-start-1 xl:row-start-2 xl:mt-8">
             <Link href={teamHref} className="btn btn-outline">
               {t.teamSection.cta} <ArrowRight className="h-4 w-4" />
             </Link>
@@ -353,14 +389,13 @@ export default async function HomePage({ params }: Props) {
         servicesHref={href(locale, "services")}
         moreHref={serviceCategoryHref(locale, "estetika")}
         services={svcs}
-        free={firstFree}
       />
 
-      {/* ——— 3 LAKA KORAKA do termina, odmah iznad čestih pitanja: put se pali korak po korak do „Zakažite termin“ ——— */}
-      <StepsSection t={t} bookHref={bookHref} free={firstFree} />
+      {/* ——— 3 LAKA KORAKA do termina, odmah iznad čestih pitanja: put se pali korak po korak do zakazivanja besplatnog pregleda ——— */}
+      <StepsSection t={t} bookHref={bookHref} />
 
       {/* ——— ČESTA PITANJA (bela, između peščanih koraka i kontakta) ——— */}
-      <section className="py-24 md:py-32">
+      <section className="py-16 md:py-20">
         <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <SectionHeading title={t.faqSection.title} align="left" />
@@ -380,13 +415,14 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— KONTAKT I LOKACIJA (sa hitnim slučajevima) ——— */}
-      <section data-reveal="" className="bg-sand-50 py-24 md:py-32">
+      {/* ——— KONTAKT I LOKACIJA (sa hitnim slučajevima) ———
+           Levo kartica: adresa, radno vreme i dugmad. Desno mapa, a ispod nje hitni slučajevi, pa su kolone iste visine
+           (ranije je prazna mapa bila visoka koliko i cela kartica). Telefon: kartica, hitni slučajevi, mapa. */}
+      <section data-reveal="" className="bg-sand-50 py-16 md:py-20">
         <div className="container-page">
-          <SectionHeading title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} />
-          {/* Prvo adresa i radno vreme, pa mapa (na telefonu je mapa inače bila ispred adrese) */}
-          <div className="mt-12 grid gap-6 lg:grid-cols-[1fr_1.15fr]">
-            <div className="card flex flex-col p-6 sm:p-8">
+          <SectionHeading title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} align="center-lg" />
+          <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[1fr_auto]">
+            <div className="card flex flex-col p-6 sm:p-8 lg:row-span-2">
               <h3 className="flex items-center gap-2 text-lg font-semibold text-ink">
                 <MapPin className="h-5 w-5 text-brand-600" /> {t.common.address}
               </h3>
@@ -405,23 +441,14 @@ export default async function HomePage({ params }: Props) {
               <h3 className="mt-5 flex items-center gap-2 text-lg font-semibold text-ink">
                 <Clock className="h-5 w-5 text-brand-600" /> {t.common.hours}
               </h3>
-              <div className="mt-3">
-                <HoursList locale={locale} closedLabel={t.common.closed} status />
+              {/* Dani sa istim radnim vremenom u jednom redu (3 reda umesto 7); dani i sati blizu jedni drugima */}
+              <div className="mt-3 max-w-md">
+                <HoursList locale={locale} closedLabel={t.common.closed} status grouped />
               </div>
 
-              <div className="mt-7 flex gap-3 rounded-2xl bg-coral-50 p-4">
-                <Siren className="mt-0.5 h-5 w-5 shrink-0 text-coral-600" />
-                <div className="text-sm leading-relaxed text-slate-700">
-                  <p>
-                    <strong className="text-ink">{t.emergency.title}</strong> {t.emergency.text}
-                  </p>
-                  <AmbulanceNote text={t.emergency.danger} className="mt-2" />
-                </div>
-              </div>
-
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-                <Link href={bookHref} className="btn btn-primary flex-1">
-                  <CalendarCheck className="h-4 w-4" /> {t.nav.book}
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:mt-auto lg:flex-col lg:pt-7 xl:flex-row">
+                <Link href={`${bookHref}?usluga=prvi-pregled`} data-track="booking_cta_click" className="btn btn-primary flex-1">
+                  <CalendarCheck className="h-4 w-4" /> {t.hero.bookCta}
                 </Link>
                 <a href={telLink} className="btn btn-outline flex-1">
                   <Phone className="h-4 w-4" /> {clinic.phoneDisplay}
@@ -446,7 +473,18 @@ export default async function HomePage({ params }: Props) {
                 </p>
               )}
             </div>
-            <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
+            <div className="flex gap-3 rounded-[1.75rem] bg-coral-50 p-5 ring-1 ring-coral-100 sm:p-6 lg:col-start-2 lg:row-start-2">
+              <Siren className="mt-0.5 h-5 w-5 shrink-0 text-coral-600" />
+              <div className="text-sm leading-relaxed text-slate-700">
+                <p>
+                  <strong className="text-ink">{t.emergency.title}</strong> {t.emergency.text}
+                </p>
+                <AmbulanceNote text={t.emergency.danger} className="mt-2" />
+              </div>
+            </div>
+            <div className="lg:col-start-2 lg:row-start-1">
+              <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
+            </div>
           </div>
         </div>
       </section>

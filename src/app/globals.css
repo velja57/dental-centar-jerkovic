@@ -299,7 +299,7 @@ header[data-over="true"]::before {
   opacity: 0;
 }
 [data-scroll="on"] .scroll-words [data-w] {
-  color: var(--color-slate-300);
+  color: var(--color-slate-400);
 }
 [data-scroll="on"] .scroll-words [data-w][data-lit] {
   color: var(--color-ink);
@@ -502,12 +502,12 @@ header[data-over="true"]::before {
 }
 [data-steps="pending"] .stp-node {
   --stp-bg: #fff;
-  color: var(--color-slate-400);
+  color: var(--color-slate-500);
   box-shadow: inset 0 0 0 1.5px var(--color-slate-200);
   transform: scale(0.88);
 }
 [data-steps="pending"] .stp-num {
-  color: var(--color-slate-400);
+  color: var(--color-slate-500);
   box-shadow: 0 0 0 1.5px var(--color-slate-200);
 }
 [data-steps="pending"] .stp-ico [pathLength] {

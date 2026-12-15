@@ -90,21 +90,21 @@ function Spark({ className, style }: { className: string; style: CSSProperties }
 /**
  * „Vaš put do osmeha u 3 laka koraka“ na početnoj, odmah iznad čestih pitanja. Tri mala koraka i plava kartica na kraju puta
  * sa dugmetom za zakazivanje, povezani linijom: na računaru u jednom redu, na telefonu jedan ispod drugog (linija ide niz
- * kružiće levo). Kada sekcija uđe u ekran, koraci se pale redom i linija stiže do „Zakažite termin“ (StepsTrack).
+ * kružiće levo). Kada sekcija uđe u ekran, koraci se pale redom i linija stiže do dugmeta za zakazivanje (StepsTrack).
  */
-export function StepsSection({ t, bookHref, free }: { t: Dict; bookHref: string; free: boolean }) {
+export function StepsSection({ t, bookHref }: { t: Dict; bookHref: string }) {
   const s = t.home.steps;
   return (
-    <section id="koraci" aria-labelledby="koraci-naslov" className="bg-sand-50 py-16 sm:py-20">
+    <section id="koraci" aria-labelledby="koraci-naslov" className="bg-sand-50 py-16 md:py-20">
       <div className="container-page">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="max-w-2xl lg:mx-auto lg:text-center">
           <h2 id="koraci-naslov" className="h2">
             {s.titleA} <span className="accent block">{s.titleB}</span>
           </h2>
           <p className="lead mt-4">{s.subtitle}</p>
         </div>
 
-        <StepsTrack className="stp mx-auto mt-9 grid max-w-xl sm:mt-11 lg:max-w-none lg:grid-cols-4">
+        <StepsTrack className="stp mt-8 grid sm:mt-10 lg:grid-cols-4">
           {s.items.map((step, i) => (
             <li
               key={step.title}
@@ -141,10 +141,14 @@ export function StepsSection({ t, bookHref, free }: { t: Dict; bookHref: string;
             <div className="stp-body stp-goal-body flex flex-1 flex-col">
               <h3 className="text-[17px] leading-snug font-semibold lg:text-lg">{s.goal}</h3>
               <div className="mt-3 lg:mt-auto lg:pt-3">
-                <Link href={bookHref} data-track="booking_cta_click" className="stp-cta btn w-full bg-white py-3 text-brand-700 hover:bg-brand-50">
-                  <CalendarCheck className="h-5 w-5" /> {s.cta}
+                {/* Od 1024 do 1536 px kartica je uska: bez ikonice, a na najužoj natpis ide u dva reda */}
+                <Link
+                  href={`${bookHref}?usluga=prvi-pregled`}
+                  data-track="booking_cta_click"
+                  className="stp-cta btn w-full bg-white py-3 text-center leading-snug text-balance whitespace-normal text-brand-700 hover:bg-brand-50"
+                >
+                  <CalendarCheck className="h-5 w-5 shrink-0 lg:max-2xl:hidden" /> {s.cta}
                 </Link>
-                {free && <p className="mt-2.5 text-center text-sm leading-snug text-white/80">{s.free}</p>}
               </div>
             </div>
           </li>

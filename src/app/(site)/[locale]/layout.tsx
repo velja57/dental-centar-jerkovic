@@ -70,7 +70,7 @@ export default async function SiteLayout({ children, params }: Props) {
 
   return (
     <html lang={locale === "sr" ? "sr-Latn" : "en"} className={onest.variable}>
-      <body className="min-h-screen bg-white pb-[76px] font-sans md:pb-0">
+      <body className="min-h-screen bg-white pb-[76px] font-sans xl:pb-0">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:shadow-lift"

@@ -12,11 +12,13 @@ export function SectionHeading({
 }: {
   title: string;
   subtitle?: string;
-  align?: "center" | "left";
+  /** center-lg: levo na telefonu i tabletu (kao sekcije sa dve kolone), centrirano od 1024 px */
+  align?: "center" | "center-lg" | "left";
   id?: string;
 }) {
+  const box = { center: "mx-auto max-w-2xl text-center", "center-lg": "max-w-2xl lg:mx-auto lg:text-center", left: "max-w-2xl" }[align];
   return (
-    <div className={align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}>
+    <div className={box}>
       <h2 id={id} className="h2">
         {title}
       </h2>
@@ -40,7 +42,7 @@ export function FaqList({ items }: { items: { q: string; a: string }[] }) {
     <div className="divide-y divide-slate-200 rounded-3xl border border-slate-200 bg-white">
       {items.map((item) => (
         <details key={item.q} className="group px-5 py-1 sm:px-6">
-          <summary className="flex items-center justify-between gap-4 py-4 text-left text-[17px] font-bold text-ink">
+          <summary className="flex items-center justify-between gap-4 py-4 text-left text-[17px] font-semibold text-ink">
             {item.q}
             <ChevronDown className="h-5 w-5 shrink-0 text-brand-600 transition group-open:rotate-180" />
           </summary>
@@ -79,7 +81,7 @@ export function DoctorLink({ lead, doctor, className = "" }: { lead: string; doc
       <DoctorAvatar name={doctor.name} photo={doctor.photo} size="md" />
       <span>
         <span className="block text-sm text-slate-600">{lead}</span>
-        <span className="block font-bold text-ink group-hover:text-brand-700">
+        <span className="block font-semibold text-ink group-hover:text-brand-700">
           {doctor.title}, <span className="whitespace-nowrap">{doctor.role}</span>
         </span>
       </span>

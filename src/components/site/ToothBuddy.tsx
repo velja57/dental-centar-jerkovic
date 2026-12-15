@@ -115,15 +115,15 @@ export function ToothBuddy({ label }: { label: string }) {
       tabIndex={shown ? 0 : -1}
       data-area="dock"
       data-shown={shown}
-      className="group fixed bottom-[calc(78px+env(safe-area-inset-bottom))] left-3 z-40 h-13 w-13 rounded-full bg-white shadow-lift ring-1 ring-slate-900/5 transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] data-[shown=false]:pointer-events-none data-[shown=false]:invisible data-[shown=false]:translate-y-4 data-[shown=false]:opacity-0 hover:-translate-y-1 hover:ring-brand-200 motion-reduce:transition-none md:bottom-6 md:left-6 md:h-16 md:w-16"
+      className="group fixed bottom-[calc(78px+env(safe-area-inset-bottom))] left-3 z-40 h-13 w-13 rounded-full bg-white shadow-lift ring-1 ring-slate-900/5 transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] data-[shown=false]:pointer-events-none data-[shown=false]:invisible data-[shown=false]:translate-y-4 data-[shown=false]:opacity-0 hover:-translate-y-1 hover:ring-brand-200 motion-reduce:transition-none xl:bottom-6 xl:left-6 xl:h-16 xl:w-16"
     >
       {/* Animacija je veća od kruga: četkica i pena izlaze preko ivice */}
       <span
         ref={box}
         aria-hidden
-        className="pointer-events-none absolute -inset-x-2.5 -top-4.5 -bottom-1 md:-inset-x-3.5 md:-top-5.5"
+        className="pointer-events-none absolute -inset-x-2.5 -top-4.5 -bottom-1 xl:-inset-x-3.5 xl:-top-5.5"
       />
-      {!ready && <Tooth className="absolute inset-0 m-auto h-7 w-7 text-brand-700 md:h-8 md:w-8" strokeWidth={1.75} />}
+      {!ready && <Tooth className="absolute inset-0 m-auto h-7 w-7 text-brand-700 xl:h-8 xl:w-8" strokeWidth={1.75} />}
       <span
         aria-hidden
         className="absolute -right-0.5 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white ring-2 ring-white transition-transform duration-300 group-hover:-translate-y-0.5"
@@ -132,7 +132,7 @@ export function ToothBuddy({ label }: { label: string }) {
       </span>
       <span
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 translate-x-1 rounded-full bg-ink px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 md:block"
+        className="pointer-events-none absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 translate-x-1 rounded-full bg-ink px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 xl:block"
       >
         {label}
       </span>

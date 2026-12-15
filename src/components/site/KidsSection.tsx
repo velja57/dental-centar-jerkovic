@@ -33,7 +33,7 @@ export function KidsSection({
 }) {
   const k = t.kids;
   return (
-    <section data-reveal="" className={`relative overflow-hidden py-24 md:py-32 ${className}`}>
+    <section data-reveal="" className={`relative overflow-hidden py-16 md:py-20 ${className}`}>
       {/* Telefon: naslov, pa fotografija, pa detalji. Računar: fotografija levo, sav tekst desno. */}
       <div className="container-page relative grid lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16">
         <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
@@ -42,27 +42,48 @@ export function KidsSection({
         </div>
 
         <div className="relative mx-auto mt-10 w-full max-w-sm lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-center">
-          <div className="arch relative aspect-[4/5] overflow-hidden bg-brand-100 shadow-soft">
+          {/* Na računaru kvadrat (niža sekcija); lica i četkica su u sredini, pa se ništa bitno ne seče */}
+          <div className="arch relative aspect-[4/5] overflow-hidden bg-brand-100 shadow-soft lg:aspect-square">
             <Photo src={images.kidsBrushing.src} alt={images.kidsBrushing.alt[locale]} fill sizes="(min-width: 1024px) 36vw, 92vw" className="object-cover" />
           </div>
-          {/* Diploma hrabrosti: mala kartica preko fotografije */}
-          <div className="group absolute -right-2 -bottom-8 w-52 -rotate-3 rounded-3xl border-2 border-dashed border-brand-200 bg-white p-5 text-center shadow-lift transition duration-500 hover:rotate-0 sm:-right-8">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-              <Award className="ico-live h-7 w-7" strokeWidth={1.25} />
-            </span>
-            <p className="mt-3 text-lg leading-tight font-semibold tracking-tight text-ink">{k.diploma.title}</p>
-            <p className="mt-1 text-sm text-slate-500">{k.diploma.text}</p>
-            <span className="mt-2 flex justify-center gap-0.5" aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
-              ))}
-            </span>
-          </div>
+          {doctor ? (
+            /* Ko pregleda dete i šta kaže roditelj, u jednoj kartici. Do 1536 px ulazi u dno fotografije (desna kolona je
+               tada ionako viša, pa sekcija ne raste); od 1536 px stoji preko fotografije dole levo, poravnata sa ivicom
+               sadržaja, a lice mlađeg dečaka i četkica ostaju vidljivi. */
+            <figure className="relative z-10 mx-4 -mt-16 rounded-3xl bg-white p-5 shadow-lift ring-1 ring-slate-900/5 sm:mx-6 2xl:absolute 2xl:-bottom-10 2xl:left-0 2xl:mx-0 2xl:mt-0 2xl:w-[22rem] 2xl:p-6">
+              <DoctorLink lead={k.doctorLead} doctor={doctor} />
+              <blockquote className="mt-4 text-[15px] leading-relaxed text-pretty text-slate-600">
+                {t.heroReview.quote[0]}
+                {doctor.review.text}
+                {t.heroReview.quote[1]}
+              </blockquote>
+              <figcaption className="text-sm text-slate-500">
+                {doctor.review.author},{" "}
+                <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" data-track="reviews_click" className="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-brand-700">
+                  {t.heroReview.source}
+                </a>
+              </figcaption>
+            </figure>
+          ) : (
+            /* Diploma hrabrosti: mala kartica preko fotografije (stranica dečje stomatologije) */
+            <div className="group absolute -right-2 -bottom-8 w-52 -rotate-3 rounded-3xl border-2 border-dashed border-brand-200 bg-white p-5 text-center shadow-lift transition duration-500 hover:rotate-0 sm:-right-8">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                <Award className="ico-live h-7 w-7" strokeWidth={1.25} />
+              </span>
+              <p className="mt-3 text-lg leading-tight font-semibold tracking-tight text-ink">{k.diploma.title}</p>
+              <p className="mt-1 text-sm text-slate-500">{k.diploma.text}</p>
+              <span className="mt-2 flex justify-center gap-0.5" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                ))}
+              </span>
+            </div>
+          )}
         </div>
 
-        <div className="mt-16 lg:col-start-2 lg:row-start-2 lg:mt-10 lg:self-start">
+        <div className={`${doctor ? "mt-10" : "mt-16"} lg:col-start-2 lg:row-start-2 lg:mt-8 lg:self-start`}>
           {/* Od 1024 do 1280 px desna kolona je uska, pa su tu stavke jedna ispod druge */}
-          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-1 lg:gap-y-6 xl:grid-cols-2">
             {k.items.map((item, i) => {
               const Icon = ICONS[i] ?? Smile;
               return (
@@ -78,24 +99,7 @@ export function KidsSection({
               );
             })}
           </ul>
-          {doctor && <DoctorLink lead={k.doctorLead} doctor={doctor} className="mt-9" />}
-          {/* Recenzija roditelja uz doktorku: običan tekst, bez kartice i zvezdica, da ne nadjača sadržaj */}
-          {doctor && (
-            <figure className="mt-4 max-w-lg text-[15px] leading-relaxed text-pretty text-slate-600">
-              <blockquote>
-                {t.heroReview.quote[0]}
-                {doctor.review.text}
-                {t.heroReview.quote[1]}
-              </blockquote>
-              <figcaption className="text-sm text-slate-500">
-                {doctor.review.author},{" "}
-                <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" data-track="reviews_click" className="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-brand-700">
-                  {t.heroReview.source}
-                </a>
-              </figcaption>
-            </figure>
-          )}
-          <div className={`${doctor ? "mt-6" : "mt-10"} flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5`}>
+          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 lg:mt-10">
             <Link href={`${bookHref}?usluga=prvi-pregled-deteta`} className="btn btn-primary btn-lg">
               <CalendarCheck className="h-5 w-5" /> {k.cta}
             </Link>
