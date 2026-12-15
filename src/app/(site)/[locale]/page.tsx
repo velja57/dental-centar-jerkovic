@@ -56,9 +56,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // Činjenice u traci ispod velike fotografije (redom kao t.home.facts)
 const FACT_ICONS = [CalendarCheck, Users, Clock];
-// Oblasti kao oznake ispod naslova na vrhu (vode na stranice oblasti)
-const HERO_CHIPS = ["decja", "ortodoncija", "protetika", "estetika"];
-
 // Dve glavne oblasti idu prve među oblastima (dečja stomatologija ima i svoju sekciju na početnoj)
 const FEATURED = ["decja", "ortodoncija"];
 const homeCategories = [...categories.filter((c) => FEATURED.includes(c.key)), ...categories.filter((c) => !FEATURED.includes(c.key))];
@@ -131,13 +128,13 @@ export default async function HomePage({ params }: Props) {
             Računar: visina = ekran minus vidljivi deo bele trake, sadržaj centriran između menija i trake */}
         <div className="container-page relative flex flex-col pt-[calc(4.75rem+50.5vw)] pb-28 sm:pt-[calc(4.75rem+25.1vw)] sm:pb-32 xl:min-h-[min(54rem,calc(100svh-3rem))] xl:justify-center xl:pt-27 xl:pb-30">
           <div className="max-w-[46rem] animate-fade-up">
-            <h1 className="text-[2.35rem] leading-[1.05] font-semibold tracking-[-0.032em] text-white sm:text-[3.4rem] xl:text-[clamp(3.4rem,4.2vw,3.9rem)]">
+            {/* Kratak naslov u dva reda (drugi plav), pa podnaslov sa ključnim rečima usluga, i na telefonu */}
+            <h1 className="text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.032em] text-white sm:text-[3.75rem] xl:text-[clamp(3.75rem,4.6vw,4.5rem)]">
               {t.hero.titleA} <span className="block text-balance text-brand-300">{t.hero.titleB}</span>
             </h1>
-            {/* Na telefonu bez podnaslova, da lica, naslov i dugmad stanu na prvi ekran */}
-            <p className="mt-6 hidden max-w-xl text-lg leading-relaxed text-pretty text-white/80 sm:block">{t.hero.subtitle}</p>
+            <p className="mt-4 max-w-[34rem] text-base leading-relaxed text-balance text-white/80 sm:mt-6 sm:text-lg xl:text-xl">{t.hero.subtitle}</p>
             {/* Besplatan prvi pregled je unapred izabran (na zakazivanju stoji „Promeni“ za drugu uslugu) */}
-            <HeroCta className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <HeroCta className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap">
               <Link href={`${bookHref}?usluga=prvi-pregled`} data-track="booking_cta_click" className="btn btn-primary btn-lg">
                 <CalendarCheck className="h-5 w-5" /> {t.hero.bookCta}
               </Link>
@@ -161,17 +158,6 @@ export default async function HomePage({ params }: Props) {
                 <strong className="font-semibold text-white">{rating}</strong> · {ratingSummary}
               </span>
             </a>
-            <nav aria-label={t.home.services} className="mt-8 hidden flex-wrap gap-2 sm:flex">
-              {HERO_CHIPS.flatMap((key) => categories.find((c) => c.key === key) ?? []).map((cat) => (
-                <Link
-                  key={cat.key}
-                  href={serviceCategoryHref(locale, cat.key)}
-                  className="rounded-full border border-white/30 px-3.5 py-1.5 text-sm text-white/85 transition hover:border-white hover:bg-white hover:text-ink"
-                >
-                  {cat.title[locale]}
-                </Link>
-              ))}
-            </nav>
           </div>
 
           {/* Ocena sa Google-a (vodi na sve recenzije) */}

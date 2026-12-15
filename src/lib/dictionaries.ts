@@ -47,11 +47,13 @@ const sr = {
     viewPrices: "Ceo cenovnik",
   },
   hero: {
-    // \u00a0 je neraskidivi razmak: na telefonu red ne sme da se završi sa „u“ ili „za“
-    titleA: "Stomatolog u\u00a0Batajnici za\u00a0celu\u00a0porodicu,",
-    titleB: "bez straha i čekanja",
-    subtitle:
-      "Vaš porodični zubar: dečja stomatologija, ortodoncija i protetika na jednom mestu. Zakažite termin online za minut i odmah dobijte potvrdu.",
+    // H1 je „Stomatolog za celu porodicu“ (glavni upit „stomatolog“). Batajnica namerno nije u naslovu:
+    // nose je naslov stranice, meta opis, prvi H2 („O nama“), kontakt, podnožje i strukturirani podaci.
+    // \u00a0 je neraskidivi razmak: red ne sme da se završi sa „za“
+    titleA: "Stomatolog",
+    titleB: "za\u00a0celu porodicu",
+    // Dopunjuje naslov (ko leči i šta dobijate pre lečenja); ključne reči usluga bez ponavljanja
+    subtitle: "Dečji stomatolog, ortodont i protetičar u jednom timu. Plan i cenu lečenja znate pre nego što počnemo.",
     bookCta: "Zakažite besplatan pregled",
     callCta: "Pozovite",
     nextSlotLabel: "Prvi slobodan termin",
@@ -148,7 +150,6 @@ const sr = {
       { title: "Radimo i do 19h", text: "pon, uto i čet" },
     ],
     ratingSummary: "{count} na Google-u",
-    services: "Oblasti",
     about: {
       title:
         "Mi smo porodična stomatološka ordinacija u Batajnici. Dečji stomatolog, ortodont i protetičar rade zajedno, pa celu porodicu lečite na jednom mestu: prvo pregled i jasna cena, a onda vi odlučujete.",
@@ -511,10 +512,9 @@ const en: Dict = {
     viewPrices: "Full price list",
   },
   hero: {
-    titleA: "Family dentist in Batajnica,",
-    titleB: "without fear or waiting",
-    subtitle:
-      "Pediatric dentistry, orthodontics and prosthodontics under one roof. Book online in a minute and get instant confirmation.",
+    titleA: "Dentist",
+    titleB: "for the whole family",
+    subtitle: "A pediatric dentist, an orthodontist and a prosthodontist in one team. You know the plan and the price before we start.",
     bookCta: "Book a free check-up",
     callCta: "Call",
     nextSlotLabel: "Next available",
@@ -606,7 +606,6 @@ const en: Dict = {
       { title: "Open until 7 pm", text: "Mon, Tue and Thu" },
     ],
     ratingSummary: "{count} on Google",
-    services: "Services",
     about: {
       title:
         "We are a family dental practice in Batajnica. A pediatric dentist, an orthodontist and a prosthodontist work together, so the whole family is treated in one place: first a check-up and a clear price, then you decide.",
