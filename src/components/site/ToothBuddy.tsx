@@ -13,6 +13,10 @@ const LAST = 120;
  * a na dnu strane se široko osmehne i zablista. Ujedno je dugme „nazad na vrh“.
  * Plejer (lottie_light, ~45 KB gzip) i animacija se učitavaju tek na prvi skrol, pa ne usporavaju otvaranje strane.
  * Uz „smanjen pokret“ u sistemu: stoji poslednji, nasmejani kadar, bez praćenja skrola.
+ * Do 1280 px sadržaj ide od ivice do ivice ekrana, pa bi plutajući zubić prekrivao početak redova teksta. Zato tu
+ * sedi u levom delu trake na dnu (ContactDock ostavlja mesto: 12 + 42 + 8 px), poravnat sa njenom dugmadi, i vidi se
+ * kad i traka (globals.css). Ispod 340 px u traci ima mesta samo za dva dugmeta, pa se zubić ne prikazuje.
+ * Od 1280 px pluta dole levo, van sadržaja, i javlja se posle prvog ekrana.
  */
 export function ToothBuddy({ label }: { label: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -72,8 +76,10 @@ export function ToothBuddy({ label }: { label: string }) {
       });
     };
 
+    const wide = window.matchMedia("(min-width: 80rem)");
+
     const onScroll = () => {
-      setShown(window.scrollY > Math.min(window.innerHeight * 0.6, 520));
+      setShown(!wide.matches || window.scrollY > Math.min(window.innerHeight * 0.6, 520));
       target = progress() * LAST;
       if (!loading && window.scrollY > 0) load();
       if (!raf) raf = requestAnimationFrame(paint);
@@ -114,16 +120,18 @@ export function ToothBuddy({ label }: { label: string }) {
       aria-hidden={!shown}
       tabIndex={shown ? 0 : -1}
       data-area="dock"
+      data-buddy=""
       data-shown={shown}
-      className="group fixed bottom-[calc(78px+env(safe-area-inset-bottom))] left-3 z-40 h-13 w-13 rounded-full bg-white shadow-lift ring-1 ring-slate-900/5 transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] data-[shown=false]:pointer-events-none data-[shown=false]:invisible data-[shown=false]:translate-y-4 data-[shown=false]:opacity-0 hover:-translate-y-1 hover:ring-brand-200 motion-reduce:transition-none xl:bottom-6 xl:left-6 xl:h-16 xl:w-16"
+      className="group fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-3 z-40 size-10.5 rounded-full bg-white ring-1 ring-slate-200 transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:ring-brand-200 motion-reduce:transition-none max-[340px]:hidden xl:bottom-6 xl:left-6 xl:size-16 xl:shadow-lift xl:ring-slate-900/5 xl:hover:-translate-y-1 xl:data-[shown=false]:pointer-events-none xl:data-[shown=false]:invisible xl:data-[shown=false]:translate-y-4 xl:data-[shown=false]:opacity-0"
     >
-      {/* Animacija je veća od kruga: četkica i pena izlaze preko ivice */}
+      {/* Animacija je veća od kruga: četkica i pena izlaze preko ivice. U traci je crtež 4 px niže u krugu, pa drška
+          četkice ostaje 3 px ispod gornje ivice trake (ne dira tekst iznad) */}
       <span
         ref={box}
         aria-hidden
-        className="pointer-events-none absolute -inset-x-2.5 -top-4.5 -bottom-1 xl:-inset-x-3.5 xl:-top-5.5"
+        className="pointer-events-none absolute -inset-x-2 -top-2.5 -bottom-2 xl:-inset-x-3.5 xl:-top-5.5 xl:-bottom-1"
       />
-      {!ready && <Tooth className="absolute inset-0 m-auto h-7 w-7 text-brand-700 xl:h-8 xl:w-8" strokeWidth={1.75} />}
+      {!ready && <Tooth className="absolute inset-0 m-auto size-5.5 text-brand-700 xl:size-8" strokeWidth={1.75} />}
       <span
         aria-hidden
         className="absolute -right-0.5 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white ring-2 ring-white transition-transform duration-300 group-hover:-translate-y-0.5"

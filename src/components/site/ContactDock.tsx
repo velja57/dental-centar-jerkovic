@@ -31,8 +31,9 @@ export function ContactDock({ locale, t }: { locale: Locale; t: Dict }) {
       </div>
 
       {/* Samo dve radnje (poziv i zakazivanje); WhatsApp i Viber su u meniju, u delu „Kontakt“ i na stranici Kontakt.
-          Na početnoj se pojavljuje kada dugmad sa vrha izađu sa ekrana, a na zakazivanju ostaje samo poziv (globals.css). */}
-      <div data-area="dock" data-dock="mobile" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur xl:hidden">
+          Na početnoj se pojavljuje kada dugmad sa vrha izađu sa ekrana, a na zakazivanju ostaje samo poziv (globals.css).
+          Levo je mesto za zubić „nazad na vrh“ (ToothBuddy, 42 px), da ne pluta preko teksta; ispod 340 px zubića nema. */}
+      <div data-area="dock" data-dock="mobile" className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pt-2 pr-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-15.5 backdrop-blur max-[340px]:pl-3 xl:hidden">
         <div className="flex gap-2">
           <a href={telLink} className="btn btn-outline flex-[1] px-2 py-2.5 text-sm">
             <Phone className="h-4 w-4" />

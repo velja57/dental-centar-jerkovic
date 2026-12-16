@@ -21,7 +21,7 @@ export function KidsSection({
   free,
   more,
   doctor,
-  className = "",
+  className = "py-16 md:py-20",
 }: {
   t: Dict;
   locale: Locale;
@@ -29,11 +29,12 @@ export function KidsSection({
   free: boolean;
   more?: { href: string; label: string };
   doctor?: DoctorRef & { review: { author: string; text: string } };
+  /** Razmak gore i dole (podrazumevano py-16 md:py-20); početna ga na telefonu smanjuje prema sekciji usluga iznad. */
   className?: string;
 }) {
   const k = t.kids;
   return (
-    <section data-reveal="" className={`relative overflow-hidden py-16 md:py-20 ${className}`}>
+    <section data-reveal="" className={`relative overflow-hidden ${className}`}>
       {/* Telefon: naslov, pa fotografija, pa detalji. Od tableta: fotografija levo, sav tekst desno. */}
       <div className="container-page relative grid md:grid-cols-[0.85fr_1.15fr] md:gap-x-10 lg:gap-x-16">
         <div className="md:col-start-2 md:row-start-1 md:self-end">

@@ -192,6 +192,20 @@ body:has([data-hero-cta="visible"]) [data-dock="mobile"] {
 body:has([data-page="booking"]) [data-dock-book] {
   display: none;
 }
+/* Do 1280 px zubić „nazad na vrh“ (ToothBuddy) sedi u levom delu te trake, pa se pojavljuje i sklanja zajedno sa njom */
+@media (width < 80rem) {
+  [data-buddy] {
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      visibility 0.25s,
+      box-shadow 0.2s ease;
+  }
+  /* pomeri se tačno za visinu trake: zubić + gornja margina i ivica trake + donja margina (i deo za „bradu“ iPhone-a) */
+  body:has([data-hero-cta="visible"]) [data-buddy] {
+    visibility: hidden;
+    transform: translateY(calc(100% + 0.5rem + 1px + max(0.5rem, env(safe-area-inset-bottom))));
+  }
+}
 
 /* Štampa (ponuda plana terapije, QR kartica, mesečni izveštaj): bez zaglavlja, podnožja i plutajućih dugmadi sajta */
 @media print {

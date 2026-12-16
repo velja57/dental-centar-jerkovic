@@ -275,8 +275,10 @@ export default async function HomePage({ params }: Props) {
       {/* ——— USLUGE: sedam oblasti i kartica za one koji nisu sigurni. Bez cena: one su u cenovniku (link u uvodu)
            i na stranicama oblasti, a besplatan prvi pregled je u traci na vrhu i u plavoj kartici.
            Od sm naviše kompaktne kartice: ikonica levo od naziva, opis ispod, cela kartica je link (strelica u uglu).
-           Telefon: lista u jednoj koloni (ikonica, naziv, par reči šta oblast obuhvata, strelica) ——— */}
-      <section data-reveal="" className="bg-sand-50 py-16 md:py-20">
+           Telefon: lista u jednoj koloni (ikonica, naziv, par reči šta oblast obuhvata, strelica). Na telefonu je razmak
+           ka sledećoj sekciji kraći (28 px ispod plave kartice + 36 px iznad naslova „Prvi zubar…“ umesto 64 + 64),
+           jer se sekcija završava punom karticom; od tableta naviše isti kao kod ostalih sekcija ——— */}
+      <section data-reveal="" className="bg-sand-50 pt-16 pb-7 md:py-20">
         <div className="container-page">
           <div className="max-w-2xl lg:mx-auto lg:text-center">
             <h2 className="h2">
@@ -336,6 +338,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* ——— ZA NAJMLAĐE: ponuda za roditelje sa svojim dugmetom (pregled deteta je unapred izabran) ——— */}
       <KidsSection
+        className="pt-9 pb-16 md:py-20"
         t={t}
         locale={locale}
         bookHref={bookHref}
