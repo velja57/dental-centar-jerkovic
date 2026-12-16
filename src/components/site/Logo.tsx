@@ -32,7 +32,7 @@ export function Logo({ light = false }: { light?: boolean }) {
   // U zaglavlju početne (providno preko fotografije) boje se menjaju preko group-data-[over=true]/h
   return (
     <span className="flex items-center gap-3">
-      <LogoMark className="size-11.5 shrink-0" />
+      <LogoMark className="size-10.5 shrink-0" />
       <span className="flex flex-col leading-none">
         <span
           className={`-mr-[0.15em] text-[11px] font-medium tracking-[0.15em] uppercase transition-colors ${light ? "text-brand-200" : "text-brand-600 group-data-[over=true]/h:text-white/75"}`}
