@@ -18,18 +18,28 @@ export function LogoMark({ className = "h-10 w-10" }: { className?: string }) {
   );
 }
 
+/*
+ * Znak + dva reda teksta, složeni po merama fonta Onest (na 1 em: verzal 0,71, akcenat na „ć“ 0,76, ascent 0,97, descent 0,31).
+ * - Razmak između redova: od osnovne linije „DENTAL CENTAR“ do vrha slova „J“ ≈ 6,3 px (do akcenta na „ć“ ≈ 5,3 px).
+ *   Daju ga leading-none (11 px) gornjeg reda + mt-1 + leading-4 (16 px) donjeg reda.
+ * - Leading-4 na „Jerković“ je izabran i zato da prazan prostor ispod osnovne linije bude jednak prostoru iznad verzala
+ *   gornjeg reda (≈ 1,3 px). Tako items-center centrira baš blok slova (verzal gore – osnovna linija dole) na sredinu znaka.
+ * - Prored razmaknutog verzala ostavlja višak iza poslednjeg slova; -mr-[0.15em] ga skida, pa logo nije širi nego ranije
+ *   (zaglavlje je na 1280 px i 360 px popunjeno do kraja).
+ * Naziv „Dental Centar“ je deo imena ordinacije (Google profil, natpis), pa se ne prevodi ni na engleskoj verziji.
+ */
 export function Logo({ light = false }: { light?: boolean }) {
   // U zaglavlju početne (providno preko fotografije) boje se menjaju preko group-data-[over=true]/h
   return (
-    <span className="flex items-center gap-2.5">
-      <LogoMark className="h-10 w-10 shrink-0" />
+    <span className="flex items-center gap-3">
+      <LogoMark className="size-11.5 shrink-0" />
       <span className="flex flex-col leading-none">
         <span
-          className={`text-[11px] font-medium tracking-[0.2em] uppercase transition-colors ${light ? "text-brand-200" : "text-brand-600 group-data-[over=true]/h:text-white/75"}`}
+          className={`-mr-[0.15em] text-[11px] font-medium tracking-[0.15em] uppercase transition-colors ${light ? "text-brand-200" : "text-brand-600 group-data-[over=true]/h:text-white/75"}`}
         >
           Dental Centar
         </span>
-        <span className={`mt-1 text-lg font-semibold tracking-tight transition-colors ${light ? "text-white" : "text-ink group-data-[over=true]/h:text-white"}`}>
+        <span className={`mt-1 text-xl leading-4 font-semibold tracking-tight transition-colors ${light ? "text-white" : "text-ink group-data-[over=true]/h:text-white"}`}>
           Jerković
         </span>
       </span>
