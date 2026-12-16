@@ -25,7 +25,8 @@
   --color-coral-700: #ad351c;
 
   /* Hladne svetle površine (ranije peščane) */
-  --color-sand-50: #f6f9ff;
+  /* traka koja deli sekcije: dovoljno plava da se vidi granica sa belom, a i dalje svetla */
+  --color-sand-50: #f0f5fd;
   --color-sand-100: #edf2fb;
   --color-sand-200: #dde5f2;
 
@@ -299,7 +300,8 @@ header[data-over="true"]::before {
   opacity: 0;
 }
 [data-scroll="on"] .scroll-words [data-w] {
-  color: var(--color-slate-400);
+  /* i neosvetljene reči ostaju čitljive (4,8:1); osvetljene prelaze u tamnu */
+  color: var(--color-slate-500);
 }
 [data-scroll="on"] .scroll-words [data-w][data-lit] {
   color: var(--color-ink);

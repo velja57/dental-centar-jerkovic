@@ -156,13 +156,16 @@ export default async function HomePage({ params }: Props) {
                   className="group inline-flex min-h-11 items-center gap-2.5 transition hover:text-white"
                 >
                   <Smile className="h-5 w-5 shrink-0 text-brand-300" />
+                  {/* Na uskom telefonu red se lomi posle pitanja, a „Prvi pregled deteta →“ ostaje u jednom komadu */}
                   <span>
                     {t.hero.kidsQ}{" "}
-                    <span className="font-semibold text-white underline decoration-white/30 underline-offset-4 transition group-hover:decoration-white">
-                      {t.hero.kidsLink}
+                    <span className="whitespace-nowrap">
+                      <span className="font-semibold text-white underline decoration-white/30 underline-offset-4 transition group-hover:decoration-white">
+                        {t.hero.kidsLink}
+                      </span>
+                      <ArrowRight className="ml-1.5 inline h-4 w-4 align-[-3px] text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white" />
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white" />
                 </Link>
               </li>
               <li>
@@ -226,7 +229,7 @@ export default async function HomePage({ params }: Props) {
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13px] leading-tight font-semibold text-ink sm:text-base">{f.title}</span>
-                  <span className="mt-0.5 block text-xs leading-snug text-slate-500 sm:text-sm">{f.text}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-slate-600 sm:text-sm">{f.text}</span>
                 </span>
               </div>
             );
@@ -345,7 +348,7 @@ export default async function HomePage({ params }: Props) {
            portret levo i tekst desno (bez klizanja u stranu); od md tri kolone ispod naslova. Od 1280 px naslov, uvod i
            dugme su u levoj koloni (kao kod čestih pitanja), a portreti desno, pa sekcija staje u jedan ekran i ima
            iste ivice kao ostale ——— */}
-      <section className="py-16 md:py-20">
+      <section className="bg-sand-50 py-16 md:py-20">
         <div className="container-page xl:grid xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:grid-rows-[auto_1fr] xl:gap-x-14">
           <div className="xl:col-start-1 xl:row-start-1">
             <SectionHeading title={t.teamSection.title} subtitle={t.teamSection.subtitle} align="left" />
@@ -421,8 +424,9 @@ export default async function HomePage({ params }: Props) {
       <section data-reveal="" className="bg-sand-50 py-16 md:py-20">
         <div className="container-page">
           <SectionHeading title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} align="center-lg" />
-          <div className="mt-8 grid gap-6 sm:mt-10 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[1fr_auto]">
-            <div className="card flex flex-col p-6 sm:p-8 lg:row-span-2">
+          {/* Od tableta dve kolone: kartica levo, mapa i hitno desno (bez prazne mape preko cele širine) */}
+          <div className="mt-8 grid gap-6 sm:mt-10 md:grid-cols-[1fr_1.15fr] md:grid-rows-[1fr_auto]">
+            <div className="card flex flex-col p-6 sm:p-8 md:row-span-2">
               <h3 className="flex items-center gap-2 text-lg font-semibold text-ink">
                 <MapPin className="h-5 w-5 text-brand-600" /> {t.common.address}
               </h3>
@@ -446,7 +450,7 @@ export default async function HomePage({ params }: Props) {
                 <HoursList locale={locale} closedLabel={t.common.closed} status grouped />
               </div>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:mt-auto lg:flex-col lg:pt-7 xl:flex-row">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row md:mt-auto md:flex-col md:pt-7 xl:flex-row">
                 <Link href={`${bookHref}?usluga=prvi-pregled`} data-track="booking_cta_click" className="btn btn-primary flex-1">
                   <CalendarCheck className="h-4 w-4" /> {t.hero.bookCta}
                 </Link>
@@ -473,16 +477,16 @@ export default async function HomePage({ params }: Props) {
                 </p>
               )}
             </div>
-            <div className="flex gap-3 rounded-[1.75rem] bg-coral-50 p-5 ring-1 ring-coral-100 sm:p-6 lg:col-start-2 lg:row-start-2">
+            <div className="flex gap-3 rounded-[1.75rem] bg-coral-50 p-5 ring-1 ring-coral-100 sm:p-6 md:col-start-2 md:row-start-2">
               <Siren className="mt-0.5 h-5 w-5 shrink-0 text-coral-600" />
-              <div className="text-sm leading-relaxed text-slate-700">
+              <div className="text-sm leading-relaxed text-slate-700 xl:text-[15px]">
                 <p>
                   <strong className="text-ink">{t.emergency.title}</strong> {t.emergency.text}
                 </p>
                 <AmbulanceNote text={t.emergency.danger} className="mt-2" />
               </div>
             </div>
-            <div className="lg:col-start-2 lg:row-start-1">
+            <div className="md:col-start-2 md:row-start-1">
               <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
             </div>
           </div>

@@ -34,14 +34,14 @@ export function KidsSection({
   const k = t.kids;
   return (
     <section data-reveal="" className={`relative overflow-hidden py-16 md:py-20 ${className}`}>
-      {/* Telefon: naslov, pa fotografija, pa detalji. Računar: fotografija levo, sav tekst desno. */}
-      <div className="container-page relative grid lg:grid-cols-[0.85fr_1.15fr] lg:gap-x-16">
-        <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
+      {/* Telefon: naslov, pa fotografija, pa detalji. Od tableta: fotografija levo, sav tekst desno. */}
+      <div className="container-page relative grid md:grid-cols-[0.85fr_1.15fr] md:gap-x-10 lg:gap-x-16">
+        <div className="md:col-start-2 md:row-start-1 md:self-end">
           <h2 className="h2">{k.title}</h2>
           <p className="lead mt-4">{k.subtitle}</p>
         </div>
 
-        <div className="relative mx-auto mt-10 w-full max-w-sm lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:max-w-none lg:self-center">
+        <div className="relative mx-auto mt-10 w-full max-w-sm md:col-start-1 md:row-span-2 md:row-start-1 md:mt-0 md:max-w-none md:self-center">
           {/* Na računaru kvadrat (niža sekcija); lica i četkica su u sredini, pa se ništa bitno ne seče */}
           <div className="arch relative aspect-[4/5] overflow-hidden bg-brand-100 shadow-soft lg:aspect-square">
             <Photo src={images.kidsBrushing.src} alt={images.kidsBrushing.alt[locale]} fill sizes="(min-width: 1024px) 36vw, 92vw" className="object-cover" />
@@ -50,7 +50,7 @@ export function KidsSection({
             /* Ko pregleda dete i šta kaže roditelj, u jednoj kartici. Do 1536 px ulazi u dno fotografije (desna kolona je
                tada ionako viša, pa sekcija ne raste); od 1536 px stoji preko fotografije dole levo, poravnata sa ivicom
                sadržaja, a lice mlađeg dečaka i četkica ostaju vidljivi. */
-            <figure className="relative z-10 mx-4 -mt-16 rounded-3xl bg-white p-5 shadow-lift ring-1 ring-slate-900/5 sm:mx-6 2xl:absolute 2xl:-bottom-10 2xl:left-0 2xl:mx-0 2xl:mt-0 2xl:w-[22rem] 2xl:p-6">
+            <figure className="relative z-10 mx-4 -mt-16 rounded-3xl bg-white p-5 shadow-lift ring-1 ring-slate-900/5 sm:mx-6 md:mx-3 lg:mx-6 2xl:absolute 2xl:-bottom-10 2xl:left-0 2xl:mx-0 2xl:mt-0 2xl:w-[22rem] 2xl:p-6">
               <DoctorLink lead={k.doctorLead} doctor={doctor} />
               <blockquote className="mt-4 text-[15px] leading-relaxed text-pretty text-slate-600">
                 {t.heroReview.quote[0]}
@@ -81,9 +81,9 @@ export function KidsSection({
           )}
         </div>
 
-        <div className={`${doctor ? "mt-10" : "mt-16"} lg:col-start-2 lg:row-start-2 lg:mt-8 lg:self-start`}>
-          {/* Od 1024 do 1280 px desna kolona je uska, pa su tu stavke jedna ispod druge */}
-          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-1 lg:gap-y-6 xl:grid-cols-2">
+        <div className={`${doctor ? "mt-10" : "mt-16"} md:col-start-2 md:row-start-2 md:mt-8 md:self-start`}>
+          {/* Od 768 do 1280 px desna kolona je uska, pa su tu stavke jedna ispod druge */}
+          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 md:grid-cols-1 md:gap-y-6 xl:grid-cols-2">
             {k.items.map((item, i) => {
               const Icon = ICONS[i] ?? Smile;
               return (

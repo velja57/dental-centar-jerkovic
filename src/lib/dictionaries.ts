@@ -150,7 +150,7 @@ const sr = {
     facts: [
       { title: "Besplatan prvi pregled", text: "bez obaveze" },
       { title: "Tri specijalnosti", text: "na jednoj adresi" },
-      { title: "Radimo i do 19h", text: "pon, uto i čet" },
+      { title: "Radimo i do\u00a019h", text: "pon, uto i čet" },
     ],
     ratingSummary: "{count} na Google-u",
     about: {
@@ -607,7 +607,7 @@ const en: Dict = {
     facts: [
       { title: "Free first check‑up", text: "no obligation" },
       { title: "Three specialists", text: "at one address" },
-      { title: "Open until 7 pm", text: "Mon, Tue and Thu" },
+      { title: "Open until 7\u00a0pm", text: "Mon, Tue and Thu" },
     ],
     ratingSummary: "{count} on Google",
     about: {

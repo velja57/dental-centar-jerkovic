@@ -53,7 +53,7 @@ export function ShadePicker({ legend, items, note, initial = "A3.5" }: { legend:
         })}
       </div>
       {/* Opis izabrane nijanse i napomena u jednom pasusu (najviše dva reda na računaru); najavljuje se samo novi opis */}
-      <p aria-live="polite" className="mt-3 min-h-[3em] text-[15px] leading-normal text-white/55">
+      <p aria-live="polite" className="mt-3 min-h-[3em] max-w-xl text-[15px] leading-normal text-white/55">
         <span key={code} className="wh-msg text-white/80">
           <strong className="font-semibold text-white">{code}</strong> · {items[code]}
         </span>{" "}
