@@ -29,7 +29,7 @@ export function KidsSection({
   free: boolean;
   more?: { href: string; label: string };
   doctor?: DoctorRef & { review: { author: string; text: string } };
-  /** Razmak gore i dole (podrazumevano py-16 md:py-20); početna ga na telefonu smanjuje prema sekciji usluga iznad. */
+  /** Razmak gore i dole (podrazumevano py-16 md:py-20); početna na telefonu ima kraće razmake između sekcija. */
   className?: string;
 }) {
   const k = t.kids;
