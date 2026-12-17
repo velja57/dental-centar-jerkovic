@@ -90,7 +90,7 @@ export default async function AccountPage({ params }: Props) {
   if (!s) {
     return (
       <section className="bg-linear-to-b from-brand-50 to-white">
-        <div className="container-page max-w-md py-12 md:py-16">
+        <div className="container-page max-w-md py-8 md:py-16">
           <div className="card p-6 sm:p-8">
             <Smile className="h-10 w-10 text-coral-600" />
             <h1 className="mt-4 text-2xl font-semibold text-ink">{t.loginTitle}</h1>
@@ -142,7 +142,7 @@ export default async function AccountPage({ params }: Props) {
 
   return (
     <section className="bg-linear-to-b from-brand-50 to-white">
-      <div className="container-page max-w-4xl py-10 md:py-14">
+      <div className="container-page max-w-4xl py-8 md:py-14">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-bold tracking-wide text-slate-500 uppercase">{t.title}</p>

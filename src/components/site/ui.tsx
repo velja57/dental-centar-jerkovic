@@ -160,7 +160,7 @@ export function Breadcrumbs({ label, items }: Crumbs) {
 export function PageHero({ crumbs, title, subtitle, children }: { crumbs?: Crumbs; title: string; subtitle?: string; children?: ReactNode }) {
   return (
     <section className="bg-linear-to-b from-brand-50 to-white">
-      <div className="container-page py-12 md:py-18">
+      <div className="container-page py-8 md:py-18">
         {crumbs && <Breadcrumbs {...crumbs} />}
         <h1 className="mt-5 max-w-3xl text-4xl font-semibold tracking-[-0.025em] text-balance text-ink sm:text-5xl">{title}</h1>
         {subtitle && <p className="lead mt-5 max-w-2xl">{subtitle}</p>}

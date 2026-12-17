@@ -76,10 +76,9 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
  * → 3 laka koraka (put do zakazivanja, odmah pred pitanjima) → česta pitanja → kontakt i lokacija
  * (cene su na stranici Cenovnik i na stranicama oblasti; na početnoj je samo link ka cenovniku u uvodu usluga).
  * Zakazivanje je u zaglavlju, na vrhu, u uslugama, u koracima, u izbeljivanju, u kontaktu i u traci na dnu ekrana na telefonu.
- * Razmak između sekcija na telefonu (do 768 px): 28 px ispod poslednjeg sadržaja (pb-7) + 36 px iznad naslova sledeće
- * sekcije (pt-9), pa je od sadržaja do vrha slova naslova svuda oko 73 px. Izbeljivanje nema svoj razmak (tamni panel
- * stoji u traci), pa tim ispod i koraci iznad njega zadržavaju 64 px; „O nama“ zadržava 64 px ispod trake sa činjenicama.
- * Od tableta naviše sve sekcije imaju 80 + 80 px (md:py-20).
+ * Razmak sekcija na telefonu (do 768 px), isto pravilo na celom sajtu: svaka sekcija ima 32 px gore i 32 px dole (py-8),
+ * pa je granica dve sekcije tačno na sredini razmaka od 64 px. Traka sa činjenicama je kraj prve sekcije (i ona ima 32 px
+ * dole), a izbeljivanje ima 32 px oko tamnog panela. Od tableta naviše sekcije imaju 80 + 80 px (md:py-20).
  */
 export default async function HomePage({ params }: Props) {
   const locale = (await params).locale as Locale;
@@ -222,7 +221,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       {/* Traka ispod fotografije: tri činjenice i prvi slobodan termin (vodi pravo na unos podataka za taj termin) */}
-      <div className="container-page relative z-10 -mt-16 sm:-mt-20">
+      <div className="container-page relative z-10 -mt-16 pb-8 sm:-mt-20 md:pb-0">
         <div data-reveal="" className="grid grid-cols-3 overflow-hidden rounded-[1.75rem] bg-white shadow-lift ring-1 ring-slate-900/5 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
           {t.home.facts.map((f, i) => {
             const Icon = FACT_ICONS[i] ?? CircleCheck;
@@ -260,7 +259,7 @@ export default async function HomePage({ params }: Props) {
       </div>
 
       {/* ——— O NAMA: rečenica koja se boji dok se skroluje i dugme ka timu ——— */}
-      <section data-reveal="" className="pt-16 pb-7 md:py-20">
+      <section data-reveal="" className="py-8 md:py-20">
         <div className="container-page">
           <AboutIntro
             text={t.home.about.title}
@@ -280,7 +279,7 @@ export default async function HomePage({ params }: Props) {
            i na stranicama oblasti, a besplatan prvi pregled je u traci na vrhu i u plavoj kartici.
            Od sm naviše kompaktne kartice: ikonica levo od naziva, opis ispod, cela kartica je link (strelica u uglu).
            Telefon: lista u jednoj koloni (ikonica, naziv, par reči šta oblast obuhvata, strelica) ——— */}
-      <section data-reveal="" className="bg-sand-50 pt-9 pb-7 md:py-20">
+      <section data-reveal="" className="bg-sand-50 py-8 md:py-20">
         <div className="container-page">
           <div className="max-w-2xl lg:mx-auto lg:text-center">
             <h2 className="h2">
@@ -338,10 +337,8 @@ export default async function HomePage({ params }: Props) {
         </div>
       </section>
 
-      {/* ——— ZA NAJMLAĐE: ponuda za roditelje sa svojim dugmetom (pregled deteta je unapred izabran).
-           Dole na telefonu 16 px: poslednji link ima polje za dodir od 44 px, pa je ispod teksta i tako 28 px ——— */}
+      {/* ——— ZA NAJMLAĐE: ponuda za roditelje sa svojim dugmetom (pregled deteta je unapred izabran) ——— */}
       <KidsSection
-        className="pt-9 pb-4 md:py-20"
         t={t}
         locale={locale}
         bookHref={bookHref}
@@ -354,7 +351,7 @@ export default async function HomePage({ params }: Props) {
            portret levo i tekst desno (bez klizanja u stranu); od md tri kolone ispod naslova. Od 1280 px naslov, uvod i
            dugme su u levoj koloni (kao kod čestih pitanja), a portreti desno, pa sekcija staje u jedan ekran i ima
            iste ivice kao ostale ——— */}
-      <section className="bg-sand-50 pt-9 pb-16 md:py-20">
+      <section className="bg-sand-50 py-8 md:py-20">
         <div className="container-page xl:grid xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:grid-rows-[auto_1fr] xl:gap-x-14">
           <div className="xl:col-start-1 xl:row-start-1">
             <SectionHeading title={t.teamSection.title} subtitle={t.teamSection.subtitle} align="left" />
@@ -404,7 +401,7 @@ export default async function HomePage({ params }: Props) {
       <StepsSection t={t} bookHref={bookHref} />
 
       {/* ——— ČESTA PITANJA (bela, između peščanih koraka i kontakta) ——— */}
-      <section className="pt-9 pb-7 md:py-20">
+      <section className="py-8 md:py-20">
         <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <SectionHeading title={t.faqSection.title} align="left" />
@@ -427,7 +424,7 @@ export default async function HomePage({ params }: Props) {
       {/* ——— KONTAKT I LOKACIJA (sa hitnim slučajevima) ———
            Levo kartica: adresa, radno vreme i dugmad. Desno mapa, a ispod nje hitni slučajevi, pa su kolone iste visine
            (ranije je prazna mapa bila visoka koliko i cela kartica). Telefon: kartica, hitni slučajevi, mapa. */}
-      <section data-reveal="" className="bg-sand-50 pt-9 pb-7 md:py-20">
+      <section data-reveal="" className="bg-sand-50 py-8 md:py-20">
         <div className="container-page">
           <SectionHeading title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} align="center-lg" />
           {/* Od tableta dve kolone: kartica levo, mapa i hitno desno (bez prazne mape preko cele širine) */}

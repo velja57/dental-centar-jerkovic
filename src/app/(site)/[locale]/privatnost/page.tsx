@@ -117,7 +117,7 @@ export default async function PrivacyPage({ params }: Props) {
   return (
     <>
       <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.footer.privacy }] }} title={c.title} subtitle={c.intro} />
-      <section className="pb-7 md:pb-20">
+      <section className="py-8 md:pt-0 md:pb-20">
         <div className="container-page max-w-3xl">
           <div className="grid gap-8">
             {c.sections.map((s) => (

@@ -94,7 +94,7 @@ export default async function OfferPage({ params }: Props) {
 
   return (
     <section className="bg-linear-to-b from-brand-50 to-white print:bg-white">
-      <div className="container-page max-w-3xl py-10 md:py-14 print:py-0">
+      <div className="container-page max-w-3xl py-8 md:py-14 print:py-0">
         <div className="card overflow-hidden print:border-0 print:shadow-none">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 p-6 sm:p-8">
             <div className="flex items-center gap-3">

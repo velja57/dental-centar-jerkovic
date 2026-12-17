@@ -74,7 +74,7 @@ export function TreatmentArticle({
   return (
     <>
       <section className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
-        <div className="container-page relative py-12 md:py-16">
+        <div className="container-page relative py-8 md:py-16">
           <nav aria-label={d.common.breadcrumb} className="text-sm font-semibold text-slate-500">
             <Link href={href(locale, "home")} className="hover:text-brand-700">
               {locale === "sr" ? "Početna" : "Home"}
@@ -121,7 +121,7 @@ export function TreatmentArticle({
         </div>
       </section>
 
-      <section className="pb-7 md:pb-24">
+      <section className="py-8 md:pt-0 md:pb-24">
         <div className="container-page grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="grid content-start gap-12">
             <div>

@@ -21,7 +21,6 @@ export function KidsSection({
   free,
   more,
   doctor,
-  className = "pt-9 pb-7 md:py-20",
 }: {
   t: Dict;
   locale: Locale;
@@ -29,13 +28,10 @@ export function KidsSection({
   free: boolean;
   more?: { href: string; label: string };
   doctor?: DoctorRef & { review: { author: string; text: string } };
-  /** Razmak gore i dole: podrazumevano isti kao kod ostalih sekcija (telefon 36 px gore, 28 px dole; od tableta 80 + 80 px).
-   *  Početna dole stavlja 16 px, jer tamo poslednji link ima polje za dodir od 44 px. */
-  className?: string;
 }) {
   const k = t.kids;
   return (
-    <section data-reveal="" className={`relative overflow-hidden ${className}`}>
+    <section data-reveal="" className="relative overflow-hidden py-8 md:py-20">
       {/* Telefon: naslov, pa fotografija, pa detalji. Od tableta: fotografija levo, sav tekst desno. */}
       <div className="container-page relative grid md:grid-cols-[0.85fr_1.15fr] md:gap-x-10 lg:gap-x-16">
         <div className="md:col-start-2 md:row-start-1 md:self-end">
@@ -111,8 +107,10 @@ export function KidsSection({
               </span>
             )}
           </div>
+          {/* Polje za dodir je 44 px, a red teksta 24 px: na telefonu donjih 10 px ulazi u razmak sekcije,
+              pa je tekst od ivice sekcije udaljen isto kao sadržaj u ostalim sekcijama */}
           {more && (
-            <Link href={more.href} className="mt-3 inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800">
+            <Link href={more.href} className="mt-3 -mb-2.5 inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800 md:mb-0">
               {more.label} <ArrowRight className="h-4 w-4" />
             </Link>
           )}

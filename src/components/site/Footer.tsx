@@ -20,7 +20,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
   const [emailName, emailDomain] = clinic.email.split("@");
   return (
     <footer className="bg-brand-950 text-brand-100">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.05fr_0.7fr_1fr_1.2fr_1.15fr]">
+      <div className="container-page grid gap-10 py-8 md:grid-cols-2 md:py-14 lg:grid-cols-3 xl:grid-cols-[1.05fr_0.7fr_1fr_1.2fr_1.15fr]">
         <div>
           <Logo light />
           <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-brand-100/75">{t.footer.tagline}</p>

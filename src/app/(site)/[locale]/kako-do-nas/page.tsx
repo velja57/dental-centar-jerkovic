@@ -86,7 +86,7 @@ export default async function DirectionsPage({ params }: Props) {
         </div>
       </PageHero>
 
-      <section className="pb-7 md:pb-20">
+      <section className="py-8 md:pt-0 md:pb-20">
         <div className="container-page grid gap-10 lg:grid-cols-[1.3fr_1fr]">
           <div className="grid content-start gap-8">
             <div className="h-80 md:h-96">

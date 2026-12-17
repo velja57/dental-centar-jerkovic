@@ -74,7 +74,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
 
   return (
     <section data-page="booking" className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
-      <div className="container-page relative py-10 md:py-14">
+      <div className="container-page relative py-8 md:py-14">
         <div className="max-w-2xl">
           <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{t.booking.title}</h1>
           <p className="lead mt-3">{t.booking.subtitle}</p>

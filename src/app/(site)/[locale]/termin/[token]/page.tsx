@@ -88,7 +88,7 @@ export default async function AppointmentPage({ params }: Props) {
   const b = t.booking;
   return (
     <section className="bg-linear-to-b from-brand-50 to-white">
-      <div className="container-page max-w-3xl py-12 md:py-16">
+      <div className="container-page max-w-3xl py-8 md:py-16">
         <ManageAppointment
           locale={locale}
           t={t.manage}

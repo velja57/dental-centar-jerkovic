@@ -42,7 +42,7 @@ export default async function ContactPage({ params }: Props) {
           <CalendarCheck className="h-5 w-5" /> {t.common.bookOnline}
         </Link>
       </PageHero>
-      <section className="pb-16">
+      <section className="py-8 md:pt-0 md:pb-16">
         <div className="container-page">
           <h2 className="sr-only">{t.contactPage.channels}</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -87,7 +87,7 @@ export default async function ContactPage({ params }: Props) {
           </div>
         </div>
       </section>
-      <section className="pb-7 md:pb-28">
+      <section className="py-8 md:pt-0 md:pb-28">
         <div className="container-page grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
           <div className="card p-7">

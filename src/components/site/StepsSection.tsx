@@ -95,7 +95,7 @@ function Spark({ className, style }: { className: string; style: CSSProperties }
 export function StepsSection({ t, bookHref }: { t: Dict; bookHref: string }) {
   const s = t.home.steps;
   return (
-    <section id="koraci" aria-labelledby="koraci-naslov" className="bg-sand-50 pt-16 pb-7 md:py-20">
+    <section id="koraci" aria-labelledby="koraci-naslov" className="bg-sand-50 py-8 md:py-20">
       <div className="container-page">
         <div className="max-w-2xl lg:mx-auto lg:text-center">
           <h2 id="koraci-naslov" className="h2">
