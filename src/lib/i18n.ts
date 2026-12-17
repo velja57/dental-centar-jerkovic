@@ -55,6 +55,23 @@ export function toInternalPath(pathname: string): string {
   return `/${locale}/${parts.join("/")}`;
 }
 
+/**
+ * Interna putanja -> javna ("/sr" -> "/", "/sr/tim" -> "/tim", "/en/cenovnik" -> "/en/prices"); javna ostaje ista.
+ * usePathname() na serveru (unapred napravljene strane, posle proxy-ja) vraća internu putanju, a u pregledaču javnu.
+ * Komponente koje od putanje prave HTML (zaglavlje početne, aktivni link u meniju, SR/EN) prvo je provuku kroz ovo,
+ * da serverski i klijentski HTML budu isti: React posle učitavanja ne ispravlja atribute koji se razlikuju.
+ */
+export function toPublicPath(pathname: string): string {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] === "sr") parts.shift();
+  else if (parts[0] === "en" && parts[1]) {
+    const second = decodeURIComponent(parts[1]);
+    const key = routeKeys.find((k) => routes[k].sr !== "" && routes[k].sr === second);
+    if (key) parts[1] = routes[key].en;
+  }
+  return "/" + parts.join("/");
+}
+
 /** Ista stranica na drugom jeziku (za prekidač SR/EN). */
 export function switchLocalePath(pathname: string, target: Locale): string {
   const parts = pathname.split("/").filter(Boolean);

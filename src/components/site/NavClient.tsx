@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, Phone, UserRound, X } from "@/components/site/icons";
-import { switchLocalePath, type Locale } from "@/lib/i18n";
+import { switchLocalePath, toPublicPath, type Locale } from "@/lib/i18n";
 import { WhatsAppIcon } from "./BrandIcons";
 
 type NavItem = { href: string; label: string };
@@ -15,7 +15,7 @@ function isActive(pathname: string, href: string, homeHref: string) {
 }
 
 export function NavLinks({ items, homeHref, label }: { items: NavItem[]; homeHref: string; label: string }) {
-  const pathname = usePathname();
+  const pathname = toPublicPath(usePathname());
   return (
     <nav aria-label={label} className="hidden items-center gap-1 lg:flex">
       {items.map((item) => {
@@ -40,7 +40,7 @@ export function NavLinks({ items, homeHref, label }: { items: NavItem[]; homeHre
 }
 
 export function LangSwitch({ locale, label }: { locale: Locale; label: string }) {
-  const pathname = usePathname();
+  const pathname = toPublicPath(usePathname());
   // Prelazak na drugi jezik zadržava izbor iz adrese (npr. ?usluga=… na zakazivanju). Čita se posle
   // učitavanja, da serverski i klijentski HTML budu isti.
   const [search, setSearch] = useState("");
@@ -82,7 +82,7 @@ export function MobileNav({
   account: { href: string; label: string };
 }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = toPublicPath(usePathname());
 
   useEffect(() => setOpen(false), [pathname]);
   // Dodir na stranicu na kojoj ste već (npr. „Zakaži termin“ na zakazivanju) ne menja adresu,
