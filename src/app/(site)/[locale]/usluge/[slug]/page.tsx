@@ -73,8 +73,10 @@ export default async function CategoryPage({ params }: Props) {
           faqJsonLd(cat.faq[locale]),
         ]}
       />
+      {/* Razmak između sekcija na telefonu isti kao na početnoj: 28 px ispod sadržaja (pb-7) + 36 px iznad naslova sledeće
+          sekcije (pt-9). Od tableta naviše razmaci su nepromenjeni. */}
       <section className="bg-linear-to-b from-brand-50 to-white">
-        <div className="container-page grid items-center gap-10 py-12 md:py-16 lg:grid-cols-2">
+        <div className="container-page grid items-center gap-10 pt-12 pb-7 md:py-16 lg:grid-cols-2">
           <div>
             <Breadcrumbs
               label={t.common.breadcrumb}
@@ -117,7 +119,7 @@ export default async function CategoryPage({ params }: Props) {
       </section>
 
       {guides.length > 0 && (
-        <section className="pt-14">
+        <section className="pt-9 pb-7 md:pt-14 md:pb-0">
           <div className="container-page">
             <h2 className="text-2xl font-semibold text-ink">{locale === "sr" ? "Detaljno o tretmanima" : "Treatment guides"}</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -139,7 +141,7 @@ export default async function CategoryPage({ params }: Props) {
         </section>
       )}
 
-      <section className="py-16 md:py-20">
+      <section className="pt-9 pb-7 md:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-[1fr_1.3fr]">
           <div>
             <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.benefitsTitle}</h2>
@@ -199,7 +201,7 @@ export default async function CategoryPage({ params }: Props) {
         <KidsSection t={t} locale={locale} bookHref={bookHref} free={svcs.find((s) => s.slug === "prvi-pregled-deteta")?.priceType === "free"} />
       )}
 
-      <section className="bg-sand-50 py-16 md:py-20">
+      <section className="bg-sand-50 pt-9 pb-7 md:py-20">
         <div className="container-page grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.forWhomTitle}</h2>
@@ -225,7 +227,7 @@ export default async function CategoryPage({ params }: Props) {
       </section>
 
       {catDoctors.length > 0 && (
-        <section className="py-16 md:py-20">
+        <section className="pt-9 pb-7 md:py-20">
           <div className="container-page">
             <h2 className="text-2xl font-semibold text-ink">{t.servicesPage.doctorsTitle}</h2>
             <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -251,14 +253,14 @@ export default async function CategoryPage({ params }: Props) {
         </section>
       )}
 
-      <section className="bg-brand-50/60 py-16 md:py-20">
+      <section className="bg-brand-50/60 pt-9 pb-7 md:py-20">
         <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <h2 className="h2">{t.servicesPage.faqTitle}</h2>
           <FaqList items={cat.faq[locale]} />
         </div>
       </section>
 
-      <section className="py-16 md:py-20">
+      <section className="pt-9 pb-7 md:py-20">
         <div className="container-page">
           <div className="grid gap-6 rounded-[2rem] bg-brand-50 p-7 sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
             <div>

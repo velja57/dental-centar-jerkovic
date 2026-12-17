@@ -87,7 +87,7 @@ export default async function ContactPage({ params }: Props) {
           </div>
         </div>
       </section>
-      <section className="pb-20 md:pb-28">
+      <section className="pb-7 md:pb-28">
         <div className="container-page grid gap-6 lg:grid-cols-[1.4fr_1fr]">
           <MapFacade embedUrl={mapsEmbedUrl} title={clinic.mapsQuery} buttonLabel={t.common.showMap} note={t.common.mapNote} />
           <div className="card p-7">

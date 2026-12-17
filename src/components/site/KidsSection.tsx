@@ -21,7 +21,7 @@ export function KidsSection({
   free,
   more,
   doctor,
-  className = "py-16 md:py-20",
+  className = "pt-9 pb-7 md:py-20",
 }: {
   t: Dict;
   locale: Locale;
@@ -29,7 +29,8 @@ export function KidsSection({
   free: boolean;
   more?: { href: string; label: string };
   doctor?: DoctorRef & { review: { author: string; text: string } };
-  /** Razmak gore i dole (podrazumevano py-16 md:py-20); početna na telefonu ima kraće razmake između sekcija. */
+  /** Razmak gore i dole: podrazumevano isti kao kod ostalih sekcija (telefon 36 px gore, 28 px dole; od tableta 80 + 80 px).
+   *  Početna dole stavlja 16 px, jer tamo poslednji link ima polje za dodir od 44 px. */
   className?: string;
 }) {
   const k = t.kids;

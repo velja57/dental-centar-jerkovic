@@ -44,7 +44,7 @@ export default async function PricesPage({ params }: Props) {
         </nav>
       </PageHero>
 
-      <section className="pb-20 md:pb-28">
+      <section className="pb-7 md:pb-28">
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_20rem]">
           <div className="grid gap-10">
             {categories.map((cat) => {

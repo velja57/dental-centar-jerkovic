@@ -121,7 +121,7 @@ export function TreatmentArticle({
         </div>
       </section>
 
-      <section className="pb-16 md:pb-24">
+      <section className="pb-7 md:pb-24">
         <div className="container-page grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div className="grid content-start gap-12">
             <div>

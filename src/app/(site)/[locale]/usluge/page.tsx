@@ -29,7 +29,7 @@ export default async function ServicesPage({ params }: Props) {
   return (
     <>
       <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.services }] }} title={t.servicesPage.heading} subtitle={t.servicesPage.subtitle} />
-      <section className="pb-20 md:pb-28">
+      <section className="pb-7 md:pb-28">
         <div className="container-page grid gap-8 md:grid-cols-2">
           {categories.map((cat) => {
             const list = svcs.filter((s) => s.category === cat.key).slice(0, 4);

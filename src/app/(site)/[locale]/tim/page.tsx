@@ -28,7 +28,7 @@ export default async function TeamPage({ params }: Props) {
   return (
     <>
       <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.team }] }} title={t.teamPage.title} subtitle={t.teamPage.subtitle} />
-      <section className="pb-20 md:pb-28">
+      <section className="pb-7 md:pb-28">
         <div className="container-page grid gap-6 lg:grid-cols-3">
           {docs.map((d) => {
             const c = teamContent(d.slug);
