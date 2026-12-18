@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "@/components/site/icons";
-import { DentalIcon } from "@/components/site/DentalIcon";
+import { ArrowRight, Sparkles } from "@/components/site/icons";
 import { Photo } from "@/components/site/Photo";
 import { PageHero } from "@/components/site/ui";
 import { categories } from "@/content/services";
 import { getDict } from "@/lib/dictionaries";
-import { priceParts } from "@/lib/format";
 import { alternates, href, serviceCategoryHref, type Locale } from "@/lib/i18n";
-import { getActiveServices } from "@/lib/public-data";
 
 export const revalidate = 3600;
 
@@ -17,67 +14,64 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await params).locale as Locale;
   const t = getDict(locale);
-  return { title: t.servicesPage.metaTitle, description: t.servicesPage.subtitle, alternates: alternates(locale, "services") };
+  return { title: t.servicesPage.metaTitle, description: t.servicesPage.metaDescription, alternates: alternates(locale, "services") };
 }
 
+/**
+ * „Usluge“: sedam oblasti kao kartice (fotografija, naziv, par reči) i prečica za one koji nisu sigurni.
+ * Cene i opisi su na stranicama oblasti i u cenovniku, pa se ovde ne ponavljaju. Telefon: redovi sa malom slikom.
+ */
 export default async function ServicesPage({ params }: Props) {
   const locale = (await params).locale as Locale;
   const t = getDict(locale);
-  const svcs = await getActiveServices();
-  const words = { free: t.common.free, onRequest: t.common.onRequest, from: t.common.from };
+  const card = "group flex h-full items-center gap-4 overflow-hidden rounded-2xl sm:flex-col sm:items-stretch sm:gap-0 sm:rounded-3xl";
 
   return (
     <>
-      <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.services }] }} title={t.servicesPage.heading} subtitle={t.servicesPage.subtitle} />
-      <section className="py-8 md:pt-0 md:pb-28">
-        <div className="container-page grid gap-8 md:grid-cols-2">
-          {categories.map((cat) => {
-            const list = svcs.filter((s) => s.category === cat.key).slice(0, 4);
-            const link = serviceCategoryHref(locale, cat.key);
-            return (
-              <article key={cat.key} className="card group flex flex-col overflow-hidden">
-                <Link href={link} className="relative block aspect-[16/9] overflow-hidden bg-brand-50">
+      <PageHero crumbs={{ label: t.common.breadcrumb, items: [{ label: t.nav.home, href: href(locale, "home") }, { label: t.nav.services }] }} title={t.servicesPage.heading}>
+        <Link href={href(locale, "prices")} className="group mt-2 inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800">
+          {t.home.treatments.pricesLink} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+        </Link>
+      </PageHero>
+      <section className="py-8 md:pt-0 md:pb-20">
+        <ul className="container-page grid gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+          {categories.map((cat) => (
+            <li key={cat.key}>
+              <Link href={serviceCategoryHref(locale, cat.key)} className={`${card} bg-white p-2.5 ring-1 ring-slate-200 transition duration-300 hover:shadow-lift sm:p-0`}>
+                <span className="relative block size-20 shrink-0 overflow-hidden rounded-xl bg-brand-50 sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-none">
                   <Photo
                     src={cat.image.src}
-                    alt={cat.image.alt[locale]}
+                    alt=""
                     fill
-                    sizes="(min-width: 768px) 50vw, 100vw"
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 80px"
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />
-                </Link>
-                <div className="flex flex-1 flex-col p-7">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
-                      <DentalIcon name={cat.icon} />
-                    </span>
-                    <h2 className="text-2xl font-semibold text-ink">
-                      <Link href={link} className="hover:text-brand-700">
-                        {cat.title[locale]}
-                      </Link>
-                    </h2>
-                  </div>
-                  <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{cat.short[locale]}</p>
-                  <ul className="mt-5 flex-1 divide-y divide-slate-100 border-y border-slate-100">
-                    {list.map((s) => (
-                      <li key={s.id} className="flex items-center justify-between gap-4 py-2.5 text-[15px]">
-                        <span className="text-slate-700">{locale === "sr" ? s.nameSr : s.nameEn}</span>
-                        <span className="font-bold whitespace-nowrap text-ink">{priceParts(s, locale, words).main}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Link href={link} className="btn btn-outline btn-sm">
-                      {t.common.learnMore} <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link href={`${href(locale, "booking")}?kategorija=${cat.key}`} className="btn btn-primary btn-sm">
-                      {t.servicesPage.book}
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                </span>
+                <span className="min-w-0 sm:p-5">
+                  <h2 className="text-lg leading-snug font-semibold text-ink group-hover:text-brand-700">{cat.title[locale]}</h2>
+                  <p className="mt-1 text-sm leading-snug text-slate-600">{cat.hint[locale]}</p>
+                </span>
+              </Link>
+            </li>
+          ))}
+          {/* Osmo polje mreže: ista prečica kao na početnoj */}
+          <li>
+            <Link
+              href={`${href(locale, "booking")}?usluga=prvi-pregled`}
+              data-track="booking_cta_click"
+              className="group flex h-full items-center gap-4 rounded-2xl bg-brand-700 p-4 text-white transition hover:bg-brand-800 sm:min-h-44 sm:flex-col sm:items-start sm:justify-end sm:rounded-3xl sm:p-5"
+            >
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/15">
+                <Sparkles className="h-6 w-6" />
+              </span>
+              <span className="min-w-0 flex-1 sm:flex-none">
+                <span className="block text-lg leading-snug font-semibold">{t.home.treatments.notSure.title}</span>
+                <span className="mt-1 block text-sm leading-snug text-white/85">{t.home.treatments.notSure.cta}</span>
+              </span>
+              <ArrowRight className="h-5 w-5 shrink-0 transition group-hover:translate-x-0.5 sm:hidden" />
+            </Link>
+          </li>
+        </ul>
       </section>
     </>
   );

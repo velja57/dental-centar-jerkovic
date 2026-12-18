@@ -9,7 +9,7 @@ import { ViberIcon, WhatsAppIcon } from "./BrandIcons";
 export function ContactDock({ locale, t }: { locale: Locale; t: Dict }) {
   return (
     <>
-      <div data-area="dock" className="fixed right-5 bottom-5 z-40 hidden flex-col gap-3 xl:flex">
+      <div data-area="dock" data-dock="desktop" className="fixed right-5 bottom-5 z-40 hidden flex-col gap-3 xl:flex">
         <a
           href={viberLink}
           aria-label={t.floating.viber}

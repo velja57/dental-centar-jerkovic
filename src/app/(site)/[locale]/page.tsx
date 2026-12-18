@@ -1,22 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarCheck,
-  CalendarClock,
-  ChevronRight,
-  CircleCheck,
-  Clock,
-  MapPin,
-  Phone,
-  Siren,
-  Smile,
-  Sparkles,
-  Star,
-  Users,
-} from "@/components/site/icons";
-import { AboutIntro } from "@/components/site/AboutIntro";
+import { ArrowRight, ArrowUpRight, CalendarCheck, CalendarClock, ChevronRight, Clock, MapPin, Phone, Siren, Sparkles } from "@/components/site/icons";
 import { GoogleIcon, ViberIcon, WhatsAppIcon } from "@/components/site/BrandIcons";
 import { DentalIcon } from "@/components/site/DentalIcon";
 import { HeroCta } from "@/components/site/HeroCta";
@@ -27,8 +11,7 @@ import { KidsSection } from "@/components/site/KidsSection";
 import { MapFacade } from "@/components/site/MapFacade";
 import { NextSlotCard } from "@/components/site/NextSlot";
 import { HeroPhoto } from "@/components/site/HeroPhoto";
-import { DoctorPortrait, FaqList, SectionHeading, Stars } from "@/components/site/ui";
-import { StepsSection } from "@/components/site/StepsSection";
+import { DoctorPortrait, FaqList, Stars } from "@/components/site/ui";
 import { WhiteningSection } from "@/components/site/WhiteningSection";
 import { clinic, mapsDirectionsUrl, mapsEmbedUrl, telLink, viberLink, waLink } from "@/content/clinic";
 import { generalFaq } from "@/content/faq";
@@ -55,11 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: { absolute: t.meta.siteTitle }, description: t.meta.siteDescription, alternates: alternates(locale, "home") };
 }
 
-// Činjenice u traci ispod velike fotografije (redom kao t.home.facts)
-const FACT_ICONS = [CalendarCheck, Users, Clock];
 // Dve glavne oblasti idu prve među oblastima (dečja stomatologija ima i svoju sekciju na početnoj)
 const FEATURED = ["decja", "ortodoncija"];
 const homeCategories = [...categories.filter((c) => FEATURED.includes(c.key)), ...categories.filter((c) => !FEATURED.includes(c.key))];
+
+// Traka ispod velike fotografije: ćelija i kvadrat sa ikonicom (od tableta)
+// Telefon: bez kvadrata sa ikonicom, da traka bude niska i prvi slobodan termin stane na prvi ekran
+const FACT = "flex flex-col items-center justify-center gap-4 px-2 py-3.5 text-center sm:flex-row sm:justify-start sm:px-5 sm:py-5 sm:text-left lg:px-6";
+const FACT_ICON = "hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 sm:flex";
 
 /** „14 recenzija“, „22 recenzije“, „21 recenzija“; na engleskom „14 reviews“. */
 function countLabel(n: number, words: readonly [string, string, string], locale: Locale) {
@@ -71,14 +57,12 @@ function countLabel(n: number, words: readonly [string, string, string], locale:
 }
 
 /*
- * Redosled početne (raspored po uzorima koje je izabrao korisnik): velika fotografija sa trakom činjenica i prvim slobodnim terminom
- * → O nama (rečenica koja se boji na skrol) → usluge → za najmlađe → tim → izbeljivanje zuba (pre i posle, nijanse)
- * → 3 laka koraka (put do zakazivanja, odmah pred pitanjima) → česta pitanja → kontakt i lokacija
- * (cene su na stranici Cenovnik i na stranicama oblasti; na početnoj je samo link ka cenovniku u uvodu usluga).
- * Zakazivanje je u zaglavlju, na vrhu, u uslugama, u koracima, u izbeljivanju, u kontaktu i u traci na dnu ekrana na telefonu.
- * Razmak sekcija na telefonu (do 768 px), isto pravilo na celom sajtu: svaka sekcija ima 32 px gore i 32 px dole (py-8),
- * pa je granica dve sekcije tačno na sredini razmaka od 64 px. Traka sa činjenicama je kraj prve sekcije (i ona ima 32 px
- * dole), a izbeljivanje ima 32 px oko tamnog panela. Od tableta naviše sekcije imaju 80 + 80 px (md:py-20).
+ * Redosled početne (skraćeno 17. 12. 2026. na zahtev korisnika: manje sekcija i teksta):
+ * hero sa trakom (ocena, kasno radno vreme, prvi slobodan termin) → usluge → za najmlađe → ko vas leči → izbeljivanje
+ * → česta pitanja → gde smo. Svaka stvar se kaže jednom: besplatan pregled na dugmetu, tri specijalnosti u podnaslovu,
+ * ocena u traci. Naslovi sekcija su uz levu ivicu, pa oko prati jednu liniju od vrha do dna.
+ * Zakazivanje je u zaglavlju, na vrhu, u uslugama, kod dece, u izbeljivanju, u lokaciji i u traci na dnu telefona.
+ * Razmak sekcija, isto pravilo na celom sajtu: na telefonu 32 px gore i dole (py-8), od tableta 80 px (md:py-20).
  */
 export default async function HomePage({ params }: Props) {
   const locale = (await params).locale as Locale;
@@ -103,7 +87,6 @@ export default async function HomePage({ params }: Props) {
   // Lokalni pregled (npm run dev): vide se i mesta za fotografije koje još nisu stigle; na javnom sajtu ne
   const preview = process.env.NODE_ENV !== "production";
   const photoSoon = locale === "sr" ? "Ovde ide fotografija doktora" : "Doctor's photo goes here";
-  const firstFree = svcs.find((s) => s.slug === "prvi-pregled")?.priceType === "free";
 
   const ratingSummary = fill(t.home.ratingSummary, { count: countLabel(rv.count, t.heroReview.reviewWords, locale) });
 
@@ -149,94 +132,39 @@ export default async function HomePage({ params }: Props) {
                 </span>
               </a>
             </HeroCta>
-            {/* Ispod dugmadi: roditelj ide pravo na prvi pregled deteta (dr Ana), a ko ima bol, zove telefonom.
-                Do 1280 px je tu i ocena sa Google-a (na računaru je kartica desno dole). */}
-            <ul className="mt-5 flex flex-col text-[15px] text-white/75 sm:mt-6 sm:flex-row sm:flex-wrap sm:gap-x-7">
-              <li>
-                <Link
-                  href={`${bookHref}?usluga=prvi-pregled-deteta`}
-                  data-track="booking_cta_click"
-                  className="group inline-flex min-h-11 items-center gap-2.5 transition hover:text-white"
-                >
-                  <Smile className="h-5 w-5 shrink-0 text-brand-300" />
-                  {/* Na uskom telefonu red se lomi posle pitanja, a „Prvi pregled deteta →“ ostaje u jednom komadu */}
-                  <span>
-                    {t.hero.kidsQ}{" "}
-                    <span className="whitespace-nowrap">
-                      <span className="font-semibold text-white underline decoration-white/30 underline-offset-4 transition group-hover:decoration-white">
-                        {t.hero.kidsLink}
-                      </span>
-                      <ArrowRight className="ml-1.5 inline h-4 w-4 align-[-3px] text-white/60 transition group-hover:translate-x-0.5 group-hover:text-white" />
-                    </span>
-                  </span>
-                </Link>
-              </li>
-              <li>
-                <a href={telLink} className="group inline-flex min-h-11 items-center gap-2.5 transition hover:text-white">
-                  <Siren className="h-5 w-5 shrink-0 text-coral-300" />
-                  <span>
-                    {t.hero.painQ}{" "}
-                    <span className="font-semibold text-coral-300 underline decoration-coral-300/40 underline-offset-4 transition group-hover:decoration-coral-300">
-                      {t.hero.painLink}
-                    </span>
-                  </span>
-                </a>
-              </li>
-              <li className="xl:hidden">
-                <a
-                  href={clinic.google.reviewsUrl}
-                  target="_blank"
-                  rel="noopener"
-                  data-track="reviews_click"
-                  className="inline-flex min-h-11 items-center gap-2.5 text-white/80"
-                >
-                  <Star className="h-5 w-5 shrink-0 fill-amber-400 text-amber-400" />
-                  <span>
-                    <strong className="font-semibold text-white">{rating}</strong> · {ratingSummary}
-                  </span>
-                </a>
-              </li>
-            </ul>
           </div>
-
-          {/* Ocena sa Google-a (vodi na sve recenzije) */}
-          <a
-            href={clinic.google.reviewsUrl}
-            target="_blank"
-            rel="noopener"
-            data-track="reviews_click"
-            className="group absolute right-8 bottom-32 hidden w-64 rounded-[1.75rem] bg-white p-5 shadow-lift transition hover:-translate-y-1 xl:block"
-          >
-            <span className="flex items-start justify-between">
-              <span className="text-5xl leading-none font-semibold tracking-tight text-ink tabular-nums">{rating}</span>
-              <ArrowUpRight className="h-5 w-5 text-slate-400 transition group-hover:text-brand-600" />
-            </span>
-            <Stars rating={rv.rating} className="mt-3 h-4 w-4" />
-            <span className="mt-3 flex items-center gap-2 text-sm text-slate-600">
-              <GoogleIcon className="h-4 w-4 shrink-0" /> {ratingSummary}
-            </span>
-            <span className="sr-only">{t.heroReview.allReviews}</span>
-          </a>
         </div>
       </section>
 
-      {/* Traka ispod fotografije: tri činjenice i prvi slobodan termin (vodi pravo na unos podataka za taj termin) */}
+      {/* Traka ispod fotografije: ocena sa Google-a (vodi na sve recenzije), kasno radno vreme i prvi slobodan termin
+          (vodi pravo na unos podataka za taj termin) */}
       <div className="container-page relative z-10 -mt-16 pb-8 sm:-mt-20 md:pb-0">
-        <div data-reveal="" className="grid grid-cols-3 overflow-hidden rounded-[1.75rem] bg-white shadow-lift ring-1 ring-slate-900/5 lg:grid-cols-[1fr_1fr_1fr_1.3fr]">
-          {t.home.facts.map((f, i) => {
-            const Icon = FACT_ICONS[i] ?? CircleCheck;
-            return (
-              <div key={f.title} className="flex flex-col items-center gap-2 border-slate-100 px-2 py-4 text-center not-first:border-l sm:flex-row sm:gap-4 sm:px-5 sm:py-5 sm:text-left lg:px-6">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 sm:h-12 sm:w-12">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[13px] leading-tight font-semibold text-ink sm:text-base">{f.title}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-slate-600 sm:text-sm">{f.text}</span>
-                </span>
-              </div>
-            );
-          })}
+        <div data-reveal="" className="grid grid-cols-2 overflow-hidden rounded-[1.75rem] bg-white shadow-lift ring-1 ring-slate-900/5 lg:grid-cols-[1fr_1fr_1.3fr]">
+          <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" data-track="reviews_click" className={`${FACT} group transition hover:bg-brand-50/60 focus-visible:-outline-offset-4`}>
+            <span className={FACT_ICON}>
+              <GoogleIcon className="h-6 w-6" />
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center justify-center gap-2 sm:justify-start">
+                <span className="text-base leading-tight font-semibold text-ink tabular-nums sm:text-xl">{rating}</span>
+                <Stars rating={rv.rating} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              </span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-slate-600 sm:text-sm">
+                {ratingSummary}
+                <ArrowUpRight className="ml-1 hidden h-3.5 w-3.5 text-slate-400 transition group-hover:text-brand-600 sm:inline" />
+              </span>
+              <span className="sr-only">{t.heroReview.allReviews}</span>
+            </span>
+          </a>
+          <div className={`${FACT} border-l border-slate-100`}>
+            <span className={FACT_ICON}>
+              <Clock className="h-6 w-6" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[13px] leading-tight font-semibold text-ink sm:text-base">{t.home.lateHours.title}</span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-slate-600 sm:text-sm">{t.home.lateHours.text}</span>
+            </span>
+          </div>
           <NextSlotCard
             initial={next}
             locale={locale}
@@ -245,7 +173,7 @@ export default async function HomePage({ params }: Props) {
             bookHref={bookHref}
             service="prvi-pregled"
             tone="dark"
-            className="group col-span-3 flex items-center gap-4 bg-brand-700 px-5 py-4 text-white transition hover:bg-brand-800 focus-visible:outline-white focus-visible:-outline-offset-[7px] sm:px-6 sm:py-5 lg:col-span-1"
+            className="group col-span-2 flex items-center gap-4 bg-brand-700 px-5 py-4 text-white transition hover:bg-brand-800 focus-visible:outline-white focus-visible:-outline-offset-[7px] sm:px-6 sm:py-5 lg:col-span-1"
             icon={
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15">
                 <CalendarClock className="h-6 w-6" />
@@ -258,80 +186,52 @@ export default async function HomePage({ params }: Props) {
         </div>
       </div>
 
-      {/* ——— O NAMA: rečenica koja se boji dok se skroluje i dugme ka timu ——— */}
+      {/* ——— USLUGE: sedam oblasti (ikonica, naziv, par reči) i kartica za one koji nisu sigurni. Cela kartica je link.
+          Cene su u cenovniku (link uz naslov) i na stranicama oblasti ——— */}
       <section data-reveal="" className="py-8 md:py-20">
         <div className="container-page">
-          <AboutIntro
-            text={t.home.about.title}
-            left={{ src: images.consultation.src, alt: images.consultation.alt[locale] }}
-            right={{ src: images.kidDentist.src, alt: images.kidDentist.alt[locale] }}
-          >
-            <div className="mt-10 flex justify-center">
-              <Link href={teamHref} className="btn btn-outline btn-lg">
-                {t.home.about.cta} <ArrowRight className="h-5 w-5" />
-              </Link>
-            </div>
-          </AboutIntro>
-        </div>
-      </section>
-
-      {/* ——— USLUGE: sedam oblasti i kartica za one koji nisu sigurni. Bez cena: one su u cenovniku (link u uvodu)
-           i na stranicama oblasti, a besplatan prvi pregled je u traci na vrhu i u plavoj kartici.
-           Od sm naviše kompaktne kartice: ikonica levo od naziva, opis ispod, cela kartica je link (strelica u uglu).
-           Telefon: lista u jednoj koloni (ikonica, naziv, par reči šta oblast obuhvata, strelica) ——— */}
-      <section data-reveal="" className="bg-sand-50 py-8 md:py-20">
-        <div className="container-page">
-          <div className="max-w-2xl lg:mx-auto lg:text-center">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1">
             <h2 className="h2">
-              {t.home.treatments.titleA} <span className="accent block">{t.home.treatments.titleB}</span>
+              {t.home.treatments.titleA} <span className="accent">{t.home.treatments.titleB}</span>
             </h2>
-            <p className="lead mt-4">
-              {t.servicesSection.subtitle}{" "}
-              <Link
-                href={href(locale, "prices")}
-                className="group font-medium whitespace-nowrap text-brand-700 underline decoration-brand-700/30 underline-offset-4 transition hover:decoration-brand-700"
-              >
-                {t.home.treatments.pricesLink}
-                <ArrowRight className="ml-1 inline-block h-4 w-4 align-[-0.125em] transition group-hover:translate-x-0.5" />
-              </Link>
-            </p>
+            <Link href={href(locale, "prices")} className="group inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800">
+              {t.home.treatments.pricesLink} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </Link>
           </div>
-          <ul className="mt-8 grid gap-2.5 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:gap-5">
+          <ul className="mt-6 grid gap-2.5 sm:mt-10 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             {homeCategories.map((cat) => (
               <li key={cat.key}>
                 <Link
                   href={serviceCategoryHref(locale, cat.key)}
-                  className="group relative flex h-full items-center gap-4 rounded-2xl bg-white py-3.5 pr-3 pl-3.5 ring-1 ring-slate-900/5 transition duration-300 hover:shadow-lift sm:grid sm:grid-cols-[3.5rem_1fr] sm:content-start sm:gap-x-4 sm:gap-y-3 sm:rounded-[1.5rem] sm:p-6 sm:hover:-translate-y-1"
+                  className="group flex h-full items-center gap-4 rounded-2xl bg-sand-50 p-3.5 ring-1 ring-transparent transition duration-300 hover:bg-white hover:shadow-lift hover:ring-slate-900/5 sm:p-4"
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition duration-300 group-hover:bg-brand-600 group-hover:text-white sm:h-14 sm:w-14">
-                    <DentalIcon name={cat.icon} className="ico-live h-7 w-7 sm:h-8 sm:w-8" />
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-brand-600 transition duration-300 group-hover:bg-brand-600 group-hover:text-white">
+                    <DentalIcon name={cat.icon} className="ico-live h-7 w-7" />
                   </span>
-                  <div className="min-w-0 flex-1 sm:pr-6">
-                    <h3 className="leading-snug font-semibold text-ink sm:text-lg">{cat.title[locale]}</h3>
-                    <p className="mt-0.5 text-sm text-slate-600 sm:hidden">{cat.hint[locale]}</p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="leading-snug font-semibold text-ink">{cat.title[locale]}</h3>
+                    <p className="mt-0.5 text-sm leading-snug text-slate-600">{cat.hint[locale]}</p>
                   </div>
-                  <p className="hidden text-[15px] leading-relaxed text-slate-600 sm:col-span-2 sm:block">{cat.short[locale]}</p>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:text-brand-600 sm:hidden" />
-                  <ArrowUpRight className="absolute top-5 right-5 hidden h-5 w-5 text-slate-400 transition group-hover:text-brand-600 sm:block" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition group-hover:text-brand-600 sm:hidden 2xl:block" />
                 </Link>
               </li>
             ))}
-            {/* Na računaru osmo polje mreže (4 × 2): kratak tekst, da kartica ne bude viša od oblasti pored nje */}
+            {/* Osmo polje mreže (4 × 2): prečica za one koji ne znaju koju oblast da izaberu */}
             <li>
-              <div className="relative flex h-full flex-col rounded-2xl bg-brand-700 p-5 text-white sm:rounded-[1.5rem] sm:p-6">
-                <Sparkles className="absolute top-5 right-5 h-7 w-7 text-brand-200" strokeWidth={1.25} />
-                <h3 className="pr-10 text-lg leading-snug font-semibold">{t.home.treatments.notSure.title}</h3>
-                <p className="mt-1 text-[15px] leading-relaxed text-white/85">{t.home.treatments.notSure.text}</p>
-                <div className="mt-auto pt-4">
-                  <Link
-                    href={`${bookHref}?usluga=prvi-pregled`}
-                    data-track="booking_cta_click"
-                    className="btn w-full bg-white text-[15px] text-brand-700 hover:bg-brand-50"
-                  >
-                    {t.home.treatments.notSure.cta} <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </div>
+              <Link
+                href={`${bookHref}?usluga=prvi-pregled`}
+                data-track="booking_cta_click"
+                className="group flex h-full items-center gap-4 rounded-2xl bg-brand-700 p-3.5 text-white transition hover:bg-brand-800 sm:p-4"
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/15">
+                  <Sparkles className="h-6 w-6" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block leading-snug font-semibold">{t.home.treatments.notSure.title}</span>
+                  <span className="mt-0.5 block text-sm leading-snug text-white/85">{t.home.treatments.notSure.cta}</span>
+                </span>
+                <ArrowRight className="h-5 w-5 shrink-0 transition group-hover:translate-x-0.5" />
+              </Link>
             </li>
           </ul>
         </div>
@@ -347,88 +247,58 @@ export default async function HomePage({ params }: Props) {
         doctor={kidsDoc && { ...kidsDoc, review: { author: kidsReview.author, text: kidsReview.text[locale] } }}
       />
 
-      {/* ——— TIM: pojedinačni portreti (bez fotografije: kartica u boji doktora). Telefon: doktori jedan ispod drugog,
-           portret levo i tekst desno (bez klizanja u stranu); od md tri kolone ispod naslova. Od 1280 px naslov, uvod i
-           dugme su u levoj koloni (kao kod čestih pitanja), a portreti desno, pa sekcija staje u jedan ekran i ima
-           iste ivice kao ostale ——— */}
-      <section className="bg-sand-50 py-8 md:py-20">
-        <div className="container-page xl:grid xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:grid-rows-[auto_1fr] xl:gap-x-14">
-          <div className="xl:col-start-1 xl:row-start-1">
-            <SectionHeading title={t.teamSection.title} subtitle={t.teamSection.subtitle} align="left" />
+      {/* ——— KO VAS LEČI: portret, ime i uloga (biografije su na stranici Tim). Tri kolone i na telefonu.
+          Od 1280 px naslov je levo, a portreti desno, pa sekcija staje u jedan ekran ——— */}
+      <section className="py-8 md:py-20">
+        <div className="container-page xl:grid xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:gap-x-14">
+          <div className="flex items-end justify-between gap-4 xl:block">
+            <h2 className="h2">{t.teamSection.title}</h2>
+            <Link href={teamHref} className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800 xl:mt-4">
+              {t.teamSection.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            </Link>
           </div>
-          <div className="mt-8 flex flex-col gap-7 sm:mt-10 md:grid md:grid-cols-3 md:gap-8 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:mt-0 xl:gap-6">
+          <div className="mt-6 grid grid-cols-3 gap-3 sm:mt-10 sm:gap-6 md:gap-8 xl:mt-0 xl:gap-6">
             {docs.map((d) => {
               const c = teamContent(d.slug);
               return (
-                <Link key={d.id} href={`${teamHref}#${d.slug}`} className="group flex items-center gap-5 sm:gap-6 md:flex-col md:items-stretch md:gap-0">
-                  <div className="w-[38%] max-w-44 shrink-0 md:w-auto md:max-w-none">
-                    <DoctorPortrait
-                      name={d.name}
-                      photo={c?.photo?.src}
-                      alt={c?.photo?.alt[locale]}
-                      sizes="(min-width: 1280px) 20vw, (min-width: 768px) 30vw, 38vw"
-                      note={preview ? photoSoon : undefined}
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xl font-semibold text-ink transition group-hover:text-brand-700 md:mt-6">{doctorTitle(d.name, locale)}</h3>
-                    <p className="mt-1 text-sm font-medium text-brand-700">{c?.role[locale]}</p>
-                    <p className="mt-3 text-[15px] leading-relaxed text-slate-600">{c?.short[locale]}</p>
-                  </div>
+                <Link key={d.id} href={`${teamHref}#${d.slug}`} className="group">
+                  <DoctorPortrait
+                    name={d.name}
+                    photo={c?.photo?.src}
+                    alt={c?.photo?.alt[locale]}
+                    sizes="(min-width: 1280px) 20vw, 30vw"
+                    note={preview ? photoSoon : undefined}
+                  />
+                  <h3 className="mt-3 text-[15px] leading-snug font-semibold text-ink transition group-hover:text-brand-700 sm:mt-5 sm:text-xl">
+                    {doctorTitle(d.name, locale)}
+                  </h3>
+                  <p className="mt-1 text-[13px] leading-snug font-medium text-brand-700 sm:text-sm">{c?.role[locale]}</p>
                 </Link>
               );
             })}
           </div>
-          <div className="mt-10 xl:col-start-1 xl:row-start-2 xl:mt-8">
-            <Link href={teamHref} className="btn btn-outline">
-              {t.teamSection.cta} <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* ——— IZBELJIVANJE ZUBA: pre i posle, izbor nijanse, dva načina i zakazivanje ——— */}
-      <WhiteningSection
-        t={t}
-        locale={locale}
-        bookHref={bookHref}
-        servicesHref={href(locale, "services")}
-        moreHref={serviceCategoryHref(locale, "estetika")}
-        services={svcs}
-      />
+      {/* ——— IZBELJIVANJE ZUBA: pre i posle, dva načina sa cenom i zakazivanje ——— */}
+      <WhiteningSection t={t} locale={locale} bookHref={bookHref} moreHref={serviceCategoryHref(locale, "estetika")} services={svcs} />
 
-      {/* ——— 3 LAKA KORAKA do termina, odmah iznad čestih pitanja: put se pali korak po korak do zakazivanja besplatnog pregleda ——— */}
-      <StepsSection t={t} bookHref={bookHref} />
-
-      {/* ——— ČESTA PITANJA (bela, između peščanih koraka i kontakta) ——— */}
+      {/* ——— ČESTA PITANJA (bela, kao i tim i panel iznad) ——— */}
       <section className="py-8 md:py-20">
-        <div className="container-page grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <SectionHeading title={t.faqSection.title} align="left" />
-            <p className="lead mt-4">
-              {t.faqSection.more.lead}{" "}
-              <a href={telLink} className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
-                {t.faqSection.more.call}
-              </a>{" "}
-              {t.faqSection.more.or}{" "}
-              <a href={waLink(t.wa.greeting)} target="_blank" rel="noopener" className="font-medium text-brand-700 underline decoration-brand-300 underline-offset-4 hover:decoration-brand-600">
-                {t.faqSection.more.write}
-              </a>
-              {t.faqSection.more.tail}
-            </p>
-          </div>
+        <div className="container-page grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+          <h2 className="h2">{t.faqSection.title}</h2>
           <FaqList items={faq} />
         </div>
       </section>
 
-      {/* ——— KONTAKT I LOKACIJA (sa hitnim slučajevima) ———
-           Levo kartica: adresa, radno vreme i dugmad. Desno mapa, a ispod nje hitni slučajevi, pa su kolone iste visine
-           (ranije je prazna mapa bila visoka koliko i cela kartica). Telefon: kartica, hitni slučajevi, mapa. */}
+      {/* ——— GDE SMO (sa hitnim slučajevima) ———
+           Levo kartica: adresa, radno vreme i dugmad. Desno mapa, a ispod nje hitni slučajevi.
+           Telefon: kartica, hitni slučajevi, mapa. */}
       <section data-reveal="" className="bg-sand-50 py-8 md:py-20">
         <div className="container-page">
-          <SectionHeading title={t.location.title} subtitle={fill(t.location.subtitle, { nearby: clinic.nearby[locale] })} align="center-lg" />
+          <h2 className="h2">{t.location.title}</h2>
           {/* Od tableta dve kolone: kartica levo, mapa i hitno desno (bez prazne mape preko cele širine) */}
-          <div className="mt-8 grid gap-6 sm:mt-10 md:grid-cols-[1fr_1.15fr] md:grid-rows-[1fr_auto]">
+          <div className="mt-6 grid gap-6 sm:mt-10 md:grid-cols-[1fr_1.15fr] md:grid-rows-[1fr_auto]">
             <div className="card flex flex-col p-6 sm:p-8 md:row-span-2">
               <h3 className="flex items-center gap-2 text-lg font-semibold text-ink">
                 <MapPin className="h-5 w-5 text-brand-600" /> {t.common.address}

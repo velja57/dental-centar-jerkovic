@@ -4,14 +4,13 @@ import { emailEnabled } from "../lib/features";
 import type { Locale } from "@/lib/i18n";
 
 type L = { sr: string; en: string };
-type LL = { sr: string[]; en: string[] };
 type QA = { q: string; a: string };
 type Step = { t: string; d: string };
 
 export type DentalIconName = "child" | "shield" | "braces" | "sparkle" | "filling" | "crown" | "implant" | "tooth";
 
 // SEO: seoTitle ide u <title> (+ " | Dental Centar Jerković"), h1 je naslov stranice, seo je meta description.
-// Medicinski tekstovi (forWhom, steps, faq) su opšti i konzervativni — pre objave ih pregleda stomatolog ordinacije.
+// Medicinski tekstovi (steps, faq) su opšti i konzervativni — pre objave ih pregleda stomatolog ordinacije.
 export type Category = {
   key: CategoryKey;
   icon: DentalIconName;
@@ -19,12 +18,9 @@ export type Category = {
   title: L;
   seoTitle: L;
   h1: L;
-  short: L;
-  /** Par reči šta oblast obuhvata, za listu usluga na telefonu (početna), gde nema mesta za ceo opis. */
+  /** Par reči šta oblast obuhvata, za kartice usluga (početna i strana „Usluge“). */
   hint: L;
   intro: L;
-  benefits: LL;
-  forWhom: LL;
   steps: { sr: Step[]; en: Step[] };
   faq: { sr: QA[]; en: QA[] };
   seo: L;
@@ -39,40 +35,10 @@ export const categories: Category[] = [
     title: { sr: "Dečja stomatologija", en: "Pediatric dentistry" },
     seoTitle: { sr: "Dečji stomatolog u Batajnici", en: "Pediatric dentist in Batajnica" },
     h1: { sr: "Dečji stomatolog u Batajnici", en: "Pediatric dentist in Batajnica, Belgrade" },
-    short: {
-      sr: "Strpljiv i nežan pristup, da prvi susret sa zubarom bude prijatno iskustvo.",
-      en: "A patient, gentle approach that makes the first visit to the dentist a pleasant one.",
-    },
     hint: { sr: "Nežno, od prvog zubića", en: "Gentle care from the first tooth" },
     intro: {
-      sr: "Dečji zubi traže posebno znanje i još više strpljenja. Kod nas dete najpre kroz igru upozna ordinaciju, stolicu i instrumente, a lečenje počinje tek kada se oseti sigurno. Želimo da izraste u osobu koja se ne plaši zubara.",
-      en: "Children's teeth call for special expertise and even more patience. Your child first gets to know the room, the chair and the instruments through play, and treatment begins only once they feel safe. We want them to grow up without a fear of the dentist.",
-    },
-    benefits: {
-      sr: [
-        "Besplatan prvi pregled deteta, bez ikakve prisile",
-        "Popravka i lečenje mlečnih zuba",
-        "Zalivanje fisura i fluorizacija za zaštitu od karijesa",
-        "Saveti roditeljima o ishrani, pranju zuba i navikama",
-      ],
-      en: [
-        "A free first visit for your child, with no pressure at all",
-        "Fillings and treatment of baby teeth",
-        "Fissure sealants and fluoride to prevent decay",
-        "Advice for parents on diet, brushing and habits",
-      ],
-    },
-    forWhom: {
-      sr: [
-        "Bebama i maloj deci, od izbijanja prvih zuba",
-        "Predškolcima i školarcima, za redovne kontrole, popravke i zaštitu zuba",
-        "Deci koja se plaše zubara ili su imala neprijatno iskustvo",
-      ],
-      en: [
-        "Babies and toddlers, from the very first tooth",
-        "Pre-schoolers and school children, for check-ups, fillings and protection",
-        "Children who are afraid of the dentist or have had a bad experience",
-      ],
+      sr: "Strpljivo i nežno, od prvog zubića. Želimo da dete izraste u osobu koja se ne plaši zubara.",
+      en: "Patient and gentle, from the very first tooth. We want your child to grow up without a fear of the dentist.",
     },
     steps: {
       sr: [
@@ -146,41 +112,11 @@ export const categories: Category[] = [
     title: { sr: "Pregledi i prevencija", en: "Check-ups & prevention" },
     seoTitle: { sr: "Pregled i uklanjanje kamenca u Batajnici", en: "Dental check-ups and scaling in Batajnica" },
     h1: { sr: "Stomatološki pregled i uklanjanje kamenca", en: "Dental check-ups and scaling" },
-    short: {
-      sr: "Redovni pregledi, uklanjanje kamenca i peskiranje, najjeftiniji način da sačuvate zube.",
-      en: "Regular check-ups, scaling and Air Flow polishing, the most affordable way to keep your teeth healthy.",
-    },
     hint: { sr: "Kamenac i peskiranje", en: "Scaling and polishing" },
     intro: {
       // Podsetnik za kontrolu stiže mejlom, pa se pominje samo kada sajt zaista šalje mejlove (features.ts).
       sr: `Većina problema sa zubima može se sprečiti ili rešiti dok je mala i jeftina. Zato preporučujemo kontrolu na svakih šest meseci${emailEnabled ? ", a naš sistem vas sam podseti kada je vreme za sledeći pregled" : ""}.`,
       en: `Most dental problems can be prevented, or fixed while they are still small and inexpensive. That's why we recommend a check-up every six months${emailEnabled ? ", and our system reminds you when the next one is due" : ""}.`,
-    },
-    benefits: {
-      sr: [
-        "Besplatan prvi pregled i plan terapije sa cenama",
-        "Ultrazvučno uklanjanje kamenca i poliranje",
-        "Peskiranje za uklanjanje mrlja od kafe, čaja i duvana",
-        emailEnabled ? "Automatski podsetnik za kontrolu na šest meseci" : "Kontrolu zakazujete online, u par klikova",
-      ],
-      en: [
-        "A free first check-up and a priced treatment plan",
-        "Ultrasonic scaling and polishing",
-        "Air Flow polishing to remove coffee, tea and tobacco stains",
-        emailEnabled ? "An automatic reminder for your six-month check-up" : "Book your check-up online in a few clicks",
-      ],
-    },
-    forWhom: {
-      sr: [
-        "Svima kojima je od poslednje kontrole prošlo više od šest meseci",
-        "Ako primećujete krvarenje desni, kamenac ili neprijatan zadah",
-        "Pušačima i ljubiteljima kafe i čaja koji žele da uklone mrlje sa zuba",
-      ],
-      en: [
-        "Anyone whose last check-up was more than six months ago",
-        "If you notice bleeding gums, tartar or bad breath",
-        "Smokers and coffee or tea lovers who want to remove stains",
-      ],
     },
     steps: {
       sr: [
@@ -242,40 +178,10 @@ export const categories: Category[] = [
     title: { sr: "Ortodoncija", en: "Orthodontics" },
     seoTitle: { sr: "Ortodont u Batajnici – aparatići i folije", en: "Orthodontist in Batajnica – braces and aligners" },
     h1: { sr: "Ortodont u Batajnici", en: "Orthodontist in Batajnica, Belgrade" },
-    short: {
-      sr: "Ravni zubi u svakom uzrastu: mobilni i fiksni aparati i providne folije.",
-      en: "Straight teeth at any age: removable and fixed braces and clear aligners.",
-    },
     hint: { sr: "Aparatići i providne folije", en: "Braces and clear aligners" },
     intro: {
-      sr: "Ortodontska terapija ispravlja položaj zuba i odnos vilica, zbog lepšeg osmeha, ali i zdravijih zuba, desni i zgloba. Na besplatnoj konsultaciji procenjujemo stanje, objašnjavamo opcije i dajemo cenu i okvirno trajanje terapije.",
-      en: "Orthodontic treatment corrects the position of teeth and jaws, for a nicer smile and also healthier teeth, gums and jaw joints. At a free consultation we assess your case, explain the options and give you the price and the expected treatment length.",
-    },
-    benefits: {
-      sr: [
-        "Mobilni aparati za decu u razvoju",
-        "Fiksni metalni i estetski (safirni) aparati",
-        "Providne folije, gotovo nevidljivo ispravljanje zuba",
-        "Plaćanje terapije na rate",
-      ],
-      en: [
-        "Removable appliances for growing children",
-        "Fixed metal and aesthetic (sapphire) braces",
-        "Clear aligners, almost invisible straightening",
-        "Treatment payable in instalments",
-      ],
-    },
-    forWhom: {
-      sr: [
-        "Deci u razvoju, kod koje se mnoge nepravilnosti mogu ispraviti na vreme",
-        "Tinejdžerima i odraslima sa krivim, zbijenim ili razmaknutim zubima",
-        "Odraslima koji žele diskretnije rešenje: safirni aparat ili providne folije",
-      ],
-      en: [
-        "Growing children, when many problems can be corrected early",
-        "Teenagers and adults with crooked, crowded or gapped teeth",
-        "Adults who want a more discreet option: sapphire braces or clear aligners",
-      ],
+      sr: "Ispravljamo položaj zuba i zagrižaj kod dece i odraslih. Na besplatnoj konsultaciji dobijate opcije, cenu i okvirno trajanje.",
+      en: "We straighten teeth and correct the bite in children and adults. At a free consultation you get the options, the price and the expected treatment length.",
     },
     steps: {
       sr: [
@@ -333,40 +239,10 @@ export const categories: Category[] = [
     title: { sr: "Estetska stomatologija", en: "Cosmetic dentistry" },
     seoTitle: { sr: "Beljenje zuba i fasete u Batajnici", en: "Teeth whitening and veneers in Batajnica" },
     h1: { sr: "Beljenje zuba i estetska stomatologija", en: "Teeth whitening and cosmetic dentistry" },
-    short: {
-      sr: "Beljenje, fasete i kompozitne korekcije za osmeh kojim ćete se ponositi.",
-      en: "Whitening, veneers and composite bonding for a smile you'll be proud of.",
-    },
     hint: { sr: "Beljenje, fasete i kompozit", en: "Whitening, veneers and bonding" },
     intro: {
-      sr: "Mali zahvati prave veliku razliku: svetlija boja, ujednačen oblik, zatvoren razmak između zuba. Svaku promenu planiramo zajedno sa vama, da rezultat izgleda prirodno i traje godinama.",
-      en: "Small treatments can make a big difference: a brighter shade, even shapes, closed gaps. We plan every change together with you so the result looks natural and lasts for years.",
-    },
-    benefits: {
-      sr: [
-        "Profesionalno beljenje u ordinaciji ili kod kuće",
-        "Keramičke (E-max) i kompozitne fasete",
-        "Korekcija oblika, boje i razmaka između zuba",
-        "Plan i cena unapred, bez iznenađenja",
-      ],
-      en: [
-        "Professional whitening in the office or at home",
-        "Ceramic (E-max) and composite veneers",
-        "Correction of tooth shape, shade and gaps",
-        "A plan and price upfront, with no surprises",
-      ],
-    },
-    forWhom: {
-      sr: [
-        "Onima kojima smeta boja zuba ili mrlje koje ne skida obično pranje",
-        "Pacijentima sa okrnjenim, neujednačenim ili razmaknutim prednjim zubima",
-        "Svima koji pre važnog događaja žele svetliji i ujednačeniji osmeh",
-      ],
-      en: [
-        "Anyone bothered by tooth colour or stains that brushing won't remove",
-        "Patients with chipped, uneven or gapped front teeth",
-        "Anyone who wants a brighter, more even smile before a big event",
-      ],
+      sr: "Svetlija boja, ujednačen oblik, zatvoren razmak između zuba. Svaku promenu planiramo zajedno sa vama.",
+      en: "A brighter shade, even shapes, closed gaps. We plan every change together with you.",
     },
     steps: {
       sr: [
@@ -424,30 +300,10 @@ export const categories: Category[] = [
     title: { sr: "Lečenje zuba", en: "General dentistry" },
     seoTitle: { sr: "Lečenje i popravka zuba u Batajnici", en: "Fillings and root canal treatment in Batajnica" },
     h1: { sr: "Lečenje i popravka zuba", en: "Fillings, root canals and extractions" },
-    short: {
-      sr: "Popravka zuba, lečenje kanala i vađenje, uz savremenu lokalnu anesteziju.",
-      en: "Fillings, root canals and extractions, with modern local anaesthesia.",
-    },
     hint: { sr: "Plombe, kanali i vađenje", en: "Fillings, root canals, extractions" },
     intro: {
-      sr: "Bilo da je u pitanju mali karijes ili zub koji boli, cilj nam je da sačuvamo prirodan zub kad god je moguće. Radimo pažljivo, uz lokalnu anesteziju, i pre početka uvek objasnimo šta radimo i koliko košta.",
-      en: "Whether it's a small cavity or a painful tooth, our goal is to save your natural tooth whenever possible. We work carefully, with local anaesthesia, and always explain what we'll do and what it costs before we start.",
-    },
-    benefits: {
-      sr: ["Bele (kompozitne) plombe u boji zuba", "Lečenje kanala korena", "Vađenje zuba i umnjaka", "Hitne intervencije kod zubobolje"],
-      en: ["Tooth-coloured composite fillings", "Root canal treatment", "Tooth and wisdom tooth extraction", "Emergency appointments for toothache"],
-    },
-    forWhom: {
-      sr: [
-        "Ako vas boli zub ili ste osetljivi na hladno, toplo ili slatko",
-        "Ako vam je pukla ili ispala plomba ili se okrnjio zub",
-        "Ako je potrebno vađenje zuba ili umnjaka",
-      ],
-      en: [
-        "If you have toothache or sensitivity to cold, heat or sweets",
-        "If a filling has cracked or fallen out, or a tooth has chipped",
-        "If a tooth or wisdom tooth needs to come out",
-      ],
+      sr: "Cilj nam je da sačuvamo prirodan zub kad god je moguće. Pre početka objasnimo šta radimo i koliko košta.",
+      en: "Our goal is to save your natural tooth whenever possible. Before we start, we explain what we'll do and what it costs.",
     },
     steps: {
       sr: [
@@ -505,40 +361,10 @@ export const categories: Category[] = [
     title: { sr: "Protetika", en: "Prosthodontics" },
     seoTitle: { sr: "Krunice, mostovi i proteze u Batajnici", en: "Crowns, bridges and dentures in Batajnica" },
     h1: { sr: "Zubne krunice, mostovi i proteze", en: "Crowns, bridges and dentures" },
-    short: {
-      sr: "Krunice, mostovi i proteze koje vraćaju funkciju, izgled i samopouzdanje.",
-      en: "Crowns, bridges and dentures that restore function, looks and confidence.",
-    },
     hint: { sr: "Krunice, mostovi i proteze", en: "Crowns, bridges and dentures" },
     intro: {
-      sr: "Kada zub nedostaje ili je jako oštećen, protetika vraća sposobnost žvakanja i prirodan izgled osmeha. Radimo metalokeramičke, cirkonijumske i bezmetalne krunice i mostove, kao i mobilne proteze.",
-      en: "When a tooth is missing or badly damaged, prosthodontics restores your ability to chew and the natural look of your smile. We make porcelain-fused-to-metal, zirconia and metal-free crowns and bridges, as well as removable dentures.",
-    },
-    benefits: {
-      sr: [
-        "Cirkonijum i E-max krunice prirodnog izgleda",
-        "Metalokeramičke krunice i mostovi",
-        "Totalne i skeletirane proteze",
-        "Reparatura i podlaganje proteza",
-      ],
-      en: [
-        "Natural-looking zirconia and E-max crowns",
-        "Porcelain-fused-to-metal crowns and bridges",
-        "Complete and cast partial dentures",
-        "Denture repairs and relining",
-      ],
-    },
-    forWhom: {
-      sr: [
-        "Pacijentima kojima nedostaje jedan ili više zuba",
-        "Kada je zub jako oštećen ili mu je posle lečenja kanala potrebna zaštita",
-        "Nosiocima proteza kojima je proteza postala labava, napukla ili neudobna",
-      ],
-      en: [
-        "Patients missing one or more teeth",
-        "When a tooth is badly damaged or needs protection after a root canal",
-        "Denture wearers whose denture has become loose, cracked or uncomfortable",
-      ],
+      sr: "Kada zub nedostaje ili je jako oštećen, protetika vraća žvakanje i prirodan izgled.",
+      en: "When a tooth is missing or badly damaged, prosthodontics restores chewing and a natural look.",
     },
     steps: {
       sr: [
@@ -596,40 +422,10 @@ export const categories: Category[] = [
     title: { sr: "Implantologija", en: "Dental implants" },
     seoTitle: { sr: "Zubni implanti u Batajnici", en: "Dental implants in Batajnica" },
     h1: { sr: "Zubni implanti", en: "Dental implants" },
-    short: {
-      sr: "Trajna zamena za izgubljene zube: implant i krunica koji izgledaju i rade kao pravi zub.",
-      en: "A permanent replacement for missing teeth: an implant and crown that look and work like a real tooth.",
-    },
     hint: { sr: "Zamena za izgubljene zube", en: "Replacing missing teeth" },
     intro: {
-      sr: "Implant je titanijumski koren na koji se postavlja krunica. Ne zahteva brušenje susednih zuba i uz dobro održavanje traje decenijama. Na besplatnoj konsultaciji procenjujemo da li ste kandidat i pravimo plan sa cenom.",
-      en: "An implant is a titanium root that holds a crown. It doesn't require grinding down neighbouring teeth and, with good care, lasts for decades. At a free consultation we check whether you're a candidate and prepare a priced plan.",
-    },
-    benefits: {
-      sr: [
-        "Besplatna konsultacija i plan terapije",
-        "Krunice na implantima prirodnog izgleda",
-        "Rešenja za jedan zub, više zuba ili celu vilicu",
-        "Za pacijente iz inostranstva: procena na osnovu ortopan snimka",
-      ],
-      en: [
-        "A free consultation and treatment plan",
-        "Natural-looking crowns on implants",
-        "Solutions for one tooth, several teeth or a full arch",
-        "Patients from abroad: an estimate based on your panoramic X-ray",
-      ],
-    },
-    forWhom: {
-      sr: [
-        "Odraslima kojima nedostaje jedan ili više zuba",
-        "Nosiocima proteza koji žele stabilnije rešenje",
-        "Onima koji ne žele da se zbog mosta bruse zdravi susedni zubi",
-      ],
-      en: [
-        "Adults missing one or more teeth",
-        "Denture wearers who want a more stable solution",
-        "Anyone who'd rather not have healthy neighbouring teeth ground down for a bridge",
-      ],
+      sr: "Implant je titanijumski koren za novu krunicu, bez brušenja susednih zuba. Na besplatnoj konsultaciji saznajete da li ste kandidat.",
+      en: "An implant is a titanium root for a new crown, with no grinding of neighbouring teeth. At a free consultation you find out whether you're a candidate.",
     },
     steps: {
       sr: [

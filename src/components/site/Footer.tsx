@@ -20,8 +20,9 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
   const [emailName, emailDomain] = clinic.email.split("@");
   return (
     <footer className="bg-brand-950 text-brand-100">
-      <div className="container-page grid gap-10 py-8 md:grid-cols-2 md:py-14 lg:grid-cols-3 xl:grid-cols-[1.05fr_0.7fr_1fr_1.2fr_1.15fr]">
-        <div>
+      {/* Telefon: „Stranice“ i „Usluge“ jedna pored druge, ostalo preko cele širine (podnožje je upola kraće) */}
+      <div className="container-page grid grid-cols-2 gap-x-4 gap-y-8 py-8 md:gap-10 md:py-14 lg:grid-cols-3 xl:grid-cols-[1.05fr_0.7fr_1fr_1.2fr_1.15fr]">
+        <div className="col-span-2 md:col-span-1">
           <Logo light />
           <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-brand-100/75">{t.footer.tagline}</p>
         </div>
@@ -49,7 +50,7 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
             ))}
           </ul>
         </div>
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <h2 className="text-sm font-bold tracking-wider text-white uppercase">{t.footer.contact}</h2>
           <ul className="mt-4 grid gap-3 text-[15px]">
             <li>
@@ -94,10 +95,10 @@ export function Footer({ locale, t }: { locale: Locale; t: Dict }) {
             )}
           </ul>
         </div>
-        <div>
+        <div className="col-span-2 max-w-xs md:col-span-1">
           <h2 className="text-sm font-bold tracking-wider text-white uppercase">{t.footer.hours}</h2>
           <div className="mt-4">
-            <HoursList locale={locale} closedLabel={t.common.closed} dark />
+            <HoursList locale={locale} closedLabel={t.common.closed} dark grouped />
           </div>
         </div>
       </div>

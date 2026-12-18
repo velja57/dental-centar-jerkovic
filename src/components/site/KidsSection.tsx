@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { ArrowRight, Award, CalendarCheck, HeartHandshake, MessagesSquare, Smile, Sparkles, Star } from "@/components/site/icons";
+import { ArrowRight, Award, CalendarCheck, HeartHandshake, Smile } from "@/components/site/icons";
 import { clinic } from "@/content/clinic";
 import { images } from "@/content/images";
 import type { Dict } from "@/lib/dictionaries";
 import type { Locale } from "@/lib/i18n";
 import { Photo } from "./Photo";
-import { DoctorLink, type DoctorRef } from "./ui";
+import { DoctorAvatar, type DoctorRef } from "./ui";
 
-const ICONS = [Smile, MessagesSquare, HeartHandshake, Award];
+// Ikonica uz svaku tačku (redom kao t.kids.points)
+const ICONS = [Smile, HeartHandshake, Award];
 
 /**
- * „Za najmlađe“: zašto deca kod nas dolaze bez straha. Koristi se na početnoj i na stranici dečje stomatologije.
- * Na početnoj „more“ dodaje link ka stranici dečje stomatologije (ta stranica je glavna za pretragu „dečji stomatolog“),
- * a „doctor“ pokazuje ko pregleda dete (stranica dečje stomatologije već ima deo „Ko vas leči“).
+ * „Za najmlađe“: zašto deca kod nas dolaze bez straha, u tri kratke tačke. Koristi se na početnoj i na stranici
+ * dečje stomatologije. Na početnoj „more“ dodaje link ka toj stranici (ona je glavna za pretragu „dečji stomatolog“),
+ * a „doctor“ donosi recenziju roditelja i ko pregleda dete (na stranici dečje stomatologije doktor je već na vrhu).
  */
 export function KidsSection({
   t,
@@ -31,89 +32,73 @@ export function KidsSection({
 }) {
   const k = t.kids;
   return (
-    <section data-reveal="" className="relative overflow-hidden py-8 md:py-20">
+    <section data-reveal="" className="bg-sand-50 py-8 md:py-20">
       {/* Telefon: naslov, pa fotografija, pa detalji. Od tableta: fotografija levo, sav tekst desno. */}
-      <div className="container-page relative grid md:grid-cols-[0.85fr_1.15fr] md:gap-x-10 lg:gap-x-16">
+      <div className="container-page grid md:grid-cols-[0.85fr_1.15fr] md:gap-x-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-x-20">
         <div className="md:col-start-2 md:row-start-1 md:self-end">
           <h2 className="h2">{k.title}</h2>
-          <p className="lead mt-4">{k.subtitle}</p>
+          <p className="lead mt-4 max-w-xl">{k.subtitle}</p>
         </div>
 
-        <div className="relative mx-auto mt-10 w-full max-w-sm md:col-start-1 md:row-span-2 md:row-start-1 md:mt-0 md:max-w-none md:self-center">
-          {/* Na računaru kvadrat (niža sekcija); lica i četkica su u sredini, pa se ništa bitno ne seče */}
-          <div className="arch relative aspect-[4/5] overflow-hidden bg-brand-100 shadow-soft lg:aspect-square">
-            <Photo src={images.kidsBrushing.src} alt={images.kidsBrushing.alt[locale]} fill sizes="(min-width: 1024px) 36vw, 92vw" className="object-cover" />
+        <div className="mt-8 md:col-start-1 md:row-span-2 md:row-start-1 md:mt-0 md:self-center">
+          {/* Kvadratni luk: lica i četkica su u sredini, pa se ništa bitno ne seče */}
+          <div className="arch relative mx-auto aspect-square w-full max-w-sm overflow-hidden bg-brand-100 shadow-soft md:max-w-none">
+            <Photo src={images.kidsBrushing.src} alt={images.kidsBrushing.alt[locale]} fill sizes="(min-width: 1024px) 32vw, (min-width: 768px) 36vw, 92vw" className="object-cover" />
           </div>
-          {doctor ? (
-            /* Ko pregleda dete i šta kaže roditelj, u jednoj kartici. Do 1536 px ulazi u dno fotografije (desna kolona je
-               tada ionako viša, pa sekcija ne raste); od 1536 px stoji preko fotografije dole levo, poravnata sa ivicom
-               sadržaja, a lice mlađeg dečaka i četkica ostaju vidljivi. */
-            <figure className="relative z-10 mx-4 -mt-16 rounded-3xl bg-white p-5 shadow-lift ring-1 ring-slate-900/5 sm:mx-6 md:mx-3 lg:mx-6 2xl:absolute 2xl:-bottom-10 2xl:left-0 2xl:mx-0 2xl:mt-0 2xl:w-[22rem] 2xl:p-6">
-              <DoctorLink lead={k.doctorLead} doctor={doctor} />
-              <blockquote className="mt-4 text-[15px] leading-relaxed text-pretty text-slate-600">
-                {t.heroReview.quote[0]}
-                {doctor.review.text}
-                {t.heroReview.quote[1]}
-              </blockquote>
-              <figcaption className="text-sm text-slate-500">
-                {doctor.review.author},{" "}
-                <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" data-track="reviews_click" className="inline-flex min-h-11 items-center underline decoration-slate-300 underline-offset-4 hover:text-brand-700">
-                  {t.heroReview.source}
-                </a>
-              </figcaption>
-            </figure>
-          ) : (
-            /* Diploma hrabrosti: mala kartica preko fotografije (stranica dečje stomatologije) */
-            <div className="group absolute -right-2 -bottom-8 w-52 -rotate-3 rounded-3xl border-2 border-dashed border-brand-200 bg-white p-5 text-center shadow-lift transition duration-500 hover:rotate-0 sm:-right-8">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-                <Award className="ico-live h-7 w-7" strokeWidth={1.25} />
-              </span>
-              <p className="mt-3 text-lg leading-tight font-semibold tracking-tight text-ink">{k.diploma.title}</p>
-              <p className="mt-1 text-sm text-slate-500">{k.diploma.text}</p>
-              <span className="mt-2 flex justify-center gap-0.5" aria-hidden="true">
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
-                ))}
-              </span>
-            </div>
-          )}
         </div>
 
-        <div className={`${doctor ? "mt-10" : "mt-16"} md:col-start-2 md:row-start-2 md:mt-8 md:self-start`}>
-          {/* Od 768 do 1280 px desna kolona je uska, pa su tu stavke jedna ispod druge */}
-          <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 md:grid-cols-1 md:gap-y-6 xl:grid-cols-2">
-            {k.items.map((item, i) => {
+        <div className="mt-8 md:col-start-2 md:row-start-2 md:mt-5 md:self-start">
+          <ul className="grid gap-2">
+            {k.points.map((point, i) => {
               const Icon = ICONS[i] ?? Smile;
               return (
-                <li key={item.title} className="group flex gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 transition duration-300 group-hover:bg-brand-600 group-hover:text-white">
-                    <Icon className="ico-live h-6 w-6" />
+                <li key={point} className="group flex items-center gap-3.5 text-[17px] leading-snug font-medium text-ink">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 transition duration-300 group-hover:bg-brand-600 group-hover:text-white">
+                    <Icon className="ico-live h-5 w-5" />
                   </span>
-                  <span>
-                    <span className="block text-lg font-semibold text-ink">{item.title}</span>
-                    <span className="mt-1 block text-[15px] leading-relaxed text-slate-600">{item.text}</span>
-                  </span>
+                  {point}
                 </li>
               );
             })}
           </ul>
-          <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 lg:mt-10">
-            <Link href={`${bookHref}?usluga=prvi-pregled-deteta`} className="btn btn-primary btn-lg">
-              <CalendarCheck className="h-5 w-5" /> {k.cta}
+
+          {doctor && (
+            /* Šta kaže roditelj i ko pregleda dete, u jednoj kartici */
+            <figure className="mt-5 max-w-xl rounded-3xl bg-white p-5">
+              <blockquote className="leading-relaxed text-pretty text-ink">
+                {t.heroReview.quote[0]}
+                {doctor.review.text}
+                {t.heroReview.quote[1]}
+              </blockquote>
+              <figcaption className="mt-3 flex items-center gap-3">
+                <DoctorAvatar name={doctor.name} photo={doctor.photo} size="sm" />
+                <span className="min-w-0 text-sm leading-snug">
+                  <Link href={doctor.href} className="block font-semibold text-ink hover:text-brand-700">
+                    {doctor.title}, <span className="whitespace-nowrap">{doctor.role}</span>
+                  </Link>
+                  <span className="block text-slate-600">
+                    {doctor.review.author},{" "}
+                    <a href={clinic.google.reviewsUrl} target="_blank" rel="noopener" data-track="reviews_click" className="inline-block py-1 underline decoration-slate-300 underline-offset-4 hover:text-brand-700">
+                      {t.heroReview.source}
+                    </a>
+                  </span>
+                </span>
+              </figcaption>
+            </figure>
+          )}
+
+          <div className="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+            <Link href={`${bookHref}?usluga=prvi-pregled-deteta`} className="btn btn-primary btn-lg text-center whitespace-normal sm:whitespace-nowrap">
+              <CalendarCheck className="h-5 w-5 shrink-0" /> {free ? k.ctaFree : k.cta}
             </Link>
-            {free && (
-              <span className="inline-flex items-center gap-2 text-sm font-medium text-brand-700">
-                <Sparkles className="h-4 w-4" /> {k.free}
-              </span>
+            {/* Polje za dodir je 44 px, a red teksta 24 px: na telefonu donjih 10 px ulazi u razmak sekcije,
+                pa je tekst od ivice sekcije udaljen isto kao sadržaj u ostalim sekcijama */}
+            {more && (
+              <Link href={more.href} className="-mb-2.5 inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800 sm:mb-0">
+                {more.label} <ArrowRight className="h-4 w-4" />
+              </Link>
             )}
           </div>
-          {/* Polje za dodir je 44 px, a red teksta 24 px: na telefonu donjih 10 px ulazi u razmak sekcije,
-              pa je tekst od ivice sekcije udaljen isto kao sadržaj u ostalim sekcijama */}
-          {more && (
-            <Link href={more.href} className="mt-3 -mb-2.5 inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800 md:mb-0">
-              {more.label} <ArrowRight className="h-4 w-4" />
-            </Link>
-          )}
         </div>
       </div>
     </section>

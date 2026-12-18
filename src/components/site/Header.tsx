@@ -30,11 +30,16 @@ export function Header({ locale, t }: { locale: Locale; t: Dict }) {
         <Link href={homeHref} aria-label={`${clinic.name}, ${t.nav.home}`} className="shrink-0">
           <Logo />
         </Link>
-        <NavLinks items={items} homeHref={homeHref} label={t.nav.mainNav} />
+        {/* Na računaru bez „Početna“: logo već vodi na početnu (u meniju na telefonu ostaje) */}
+        <NavLinks items={items.slice(1)} homeHref={homeHref} label={t.nav.mainNav} />
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href={href(locale, "account")} className="hidden items-center gap-1.5 text-sm font-medium whitespace-nowrap text-slate-600 transition-colors hover:text-brand-700 group-data-[over=true]/h:text-white/85 group-data-[over=true]/h:hover:text-white md:flex" aria-label={locale === "sr" ? "Moj nalog" : "My account"}>
-            <UserRound className="h-4 w-4" />
-            <span className="hidden xl:inline">{locale === "sr" ? "Moj nalog" : "My account"}</span>
+          <Link
+            href={href(locale, "account")}
+            aria-label={locale === "sr" ? "Moj nalog" : "My account"}
+            title={locale === "sr" ? "Moj nalog" : "My account"}
+            className="hidden size-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-50 hover:text-brand-700 group-data-[over=true]/h:text-white/85 group-data-[over=true]/h:hover:bg-white/10 group-data-[over=true]/h:hover:text-white md:flex"
+          >
+            <UserRound className="h-5 w-5" />
           </Link>
           <LangSwitch locale={locale} label={t.nav.language} />
           <a href={telLink} className="hidden items-center gap-2 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:text-brand-700 group-data-[over=true]/h:text-white group-data-[over=true]/h:hover:text-white/80 xl:flex">

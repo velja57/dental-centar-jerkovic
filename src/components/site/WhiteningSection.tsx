@@ -7,7 +7,6 @@ import type { Dict } from "@/lib/dictionaries";
 import { priceParts } from "@/lib/format";
 import type { Locale } from "@/lib/i18n";
 import { BeforeAfter } from "./BeforeAfter";
-import { ShadePicker } from "./ShadePicker";
 
 // Na širokom ekranu tekst počinje tačno gde i sadržaj ostalih sekcija (levi rub .container-page). Sekcija je @container,
 // pa je 100cqw širina panela, a ekran (bez trake za skrol) je 100cqw + 3rem. Od 1280 px rub sadržaja je na većem od
@@ -16,8 +15,8 @@ import { ShadePicker } from "./ShadePicker";
 const COL = "lg:pr-10 lg:pl-12 xl:pl-[max(7cqw_-_1.29rem,50cqw_-_42.5rem)]";
 
 /**
- * Izbeljivanje zuba na početnoj: tamnoplavi panel, levo tekst sa izborom nijanse i dva načina izbeljivanja,
- * desno poređenje pre/posle preko cele visine. Telefon: naslov, pa fotografija, pa nijanse i dugmad.
+ * Izbeljivanje zuba na početnoj: tamnoplavi panel, levo naslov, dva načina izbeljivanja i dugme,
+ * desno poređenje pre/posle preko cele visine. Telefon: naslov, pa fotografija, pa načini i dugme.
  * Dok ne stignu prave fotografije (content/results.ts), prikazuje se ilustracija sa jasnom oznakom.
  * Cene oba načina su iz cenovnika (admin), a dugme vodi na zakazivanje sa izabranim prvim pregledom.
  */
@@ -25,14 +24,12 @@ export function WhiteningSection({
   t,
   locale,
   bookHref,
-  servicesHref,
   moreHref,
   services,
 }: {
   t: Dict;
   locale: Locale;
   bookHref: string;
-  servicesHref: string;
   moreHref: string;
   services: Service[];
 }) {
@@ -46,7 +43,7 @@ export function WhiteningSection({
   });
 
   return (
-    <section id="izbeljivanje" aria-labelledby="izbeljivanje-naslov" data-reveal="" className="@container bg-sand-50 px-4 py-8 sm:px-6 md:py-0">
+    <section id="izbeljivanje" aria-labelledby="izbeljivanje-naslov" data-reveal="" className="@container px-4 py-8 sm:px-6 md:py-0">
       <div className="grid overflow-hidden rounded-[2rem] bg-brand-950 text-white sm:rounded-[2.75rem] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         {/* Na računaru cela sekcija staje u ekran ispod menija (oko 640 px), pa su razmaci zbijeniji nego u drugim sekcijama */}
         <div className={`wh-fade px-6 pt-12 sm:px-12 sm:pt-16 lg:col-start-1 lg:row-start-1 lg:self-end lg:pt-9 ${COL}`}>
@@ -56,7 +53,7 @@ export function WhiteningSection({
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/75">{w.lead}</p>
         </div>
 
-        <div className="wh-photo relative mt-9 aspect-square sm:aspect-[3/2] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:aspect-auto lg:min-h-[32rem]">
+        <div className="wh-photo relative mt-9 aspect-square sm:aspect-[3/2] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:aspect-auto lg:min-h-[28rem]">
           <BeforeAfter
             before={{ src: photos.before.src, alt: photos.before.alt[locale] }}
             after={{ src: photos.after.src, alt: photos.after.alt[locale] }}
@@ -76,44 +73,35 @@ export function WhiteningSection({
           />
         </div>
 
-        <div className={`wh-fade px-6 pt-9 pb-10 sm:px-12 sm:pt-10 sm:pb-14 lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-5 lg:pb-8 ${COL}`} style={{ "--d": "120ms" } as CSSProperties}>
-          <ShadePicker legend={w.shades.legend} items={w.shades.items} note={w.shades.note} />
+        <div className={`wh-fade px-6 pt-8 pb-10 sm:px-12 sm:pb-14 lg:col-start-1 lg:row-start-2 lg:self-start lg:pt-6 lg:pb-9 ${COL}`} style={{ "--d": "120ms" } as CSSProperties}>
+          <h3 className="sr-only">{w.optionsTitle}</h3>
+          {/* Subgrid: natpisi i vrednosti su u istim redovima u obe kolone, i kada se natpis prelomi; cena je uz vrednost */}
+          <dl className="grid grid-cols-2 gap-x-4 border-t border-white/10 pt-5 sm:gap-x-6">
+            {options.map((o) => (
+              <div key={o.slug} className="row-span-2 grid grid-rows-subgrid content-start">
+                <dt className="self-end text-sm leading-snug text-white/60">{o.label}</dt>
+                <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
+                  <span className="text-xl leading-tight font-semibold tracking-tight text-white sm:text-2xl">{o.value}</span>
+                  {o.price && (
+                    <span className="text-sm text-white/55 tabular-nums">
+                      {o.price.main}
+                      {o.price.eur && <span className="text-white/45"> · {o.price.eur}</span>}
+                    </span>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-          <div className="mt-5 border-t border-white/10 pt-4 lg:mt-4 lg:pt-3.5">
-            <h3 className="sr-only">{w.optionsTitle}</h3>
-            {/* Subgrid: natpisi i vrednosti su u istim redovima u obe kolone, i kada se natpis prelomi; cena je uz vrednost */}
-            <dl className="grid grid-cols-2 gap-x-4 sm:gap-x-6">
-              {options.map((o) => (
-                <div key={o.slug} className="row-span-2 grid grid-rows-subgrid content-start">
-                  <dt className="self-end text-sm leading-snug text-white/60">{o.label}</dt>
-                  <dd className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
-                    <span className="text-xl leading-tight font-semibold tracking-tight text-white sm:text-2xl">{o.value}</span>
-                    {o.price && (
-                      <span className="text-sm text-white/55 tabular-nums">
-                        {o.price.main}
-                        {o.price.eur && <span className="text-white/45"> · {o.price.eur}</span>}
-                      </span>
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {/* „Besplatan“ je već u natpisu dugmeta; uz njega samo link ka izbeljivanju */}
+          <div className="mt-7 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
             <Link href={`${bookHref}?usluga=prvi-pregled`} data-track="booking_cta_click" className="btn btn-primary btn-lg lg:py-3">
               <CalendarCheck className="h-5 w-5" /> {w.cta}
             </Link>
-            <Link href={servicesHref} className="group btn btn-lg border border-white/25 text-white hover:border-white/60 hover:bg-white/10 lg:py-3">
-              {w.all} <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
-            </Link>
-          </div>
-          {/* „Besplatan“ je već u natpisu dugmeta, pa ispod ostaje samo link ka izbeljivanju */}
-          <p className="mt-1.5 text-sm lg:mt-1">
-            <Link href={moreHref} className="group inline-flex min-h-11 items-center gap-1.5 font-medium text-brand-300 lg:min-h-8 transition hover:text-white">
+            <Link href={moreHref} className="group inline-flex min-h-11 items-center gap-1.5 self-start font-medium text-brand-300 transition hover:text-white sm:self-auto">
               {w.more} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
             </Link>
-          </p>
+          </div>
         </div>
       </div>
     </section>

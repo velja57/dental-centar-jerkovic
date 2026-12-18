@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { BellRing, CalendarCheck, CalendarClock, ShieldCheck } from "@/components/site/icons";
 import { BookingWizard, type WCategory, type WDoctor, type WService } from "@/components/booking/BookingWizard";
 import { ContactOptions } from "@/components/booking/CallbackRequest";
 import { isCategoryKey } from "@/content/category-slugs";
@@ -8,7 +7,7 @@ import { categories } from "@/content/services";
 import { teamContent } from "@/content/team";
 import { parseSlugs } from "@/lib/availability";
 import { getDict } from "@/lib/dictionaries";
-import { emailEnabled, loyaltyEnabled } from "@/lib/features";
+import { loyaltyEnabled } from "@/lib/features";
 import { getPatientSession } from "@/lib/patient-auth";
 import { initials, priceParts, priceText } from "@/lib/format";
 import { alternates, href, type Locale } from "@/lib/i18n";
@@ -65,12 +64,6 @@ export default async function BookingPage({ params, searchParams }: Props) {
   // ?termin=2026-12-04T10:30 — termin izabran na početnoj ili na stranici usluge (proverava se ponovo pri slanju)
   const [slotDate, slotTime] = (sp.termin ?? "").split("T");
   const initSlot = initService && isValidDate(slotDate) && isValidTime(slotTime) ? { date: slotDate, start: timeToMin(slotTime) } : undefined;
-  const perks = [
-    { icon: CalendarCheck, text: t.hero.trust[3] },
-    { icon: ShieldCheck, text: t.servicesSection.firstFree },
-    // „Podsetnik za kontrolu“ kada sajt šalje mejlove, inače „Zakazivanje 0–24“ (vidi features.ts)
-    { icon: emailEnabled ? BellRing : CalendarClock, text: t.why.items[5].title },
-  ];
 
   return (
     <section data-page="booking" className="relative overflow-hidden bg-linear-to-b from-brand-50 to-white">
@@ -78,19 +71,12 @@ export default async function BookingPage({ params, searchParams }: Props) {
         <div className="max-w-2xl">
           <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{t.booking.title}</h1>
           <p className="lead mt-3">{t.booking.subtitle}</p>
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-            {perks.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                <Icon className="h-4 w-4 text-brand-600" /> {text}
-              </li>
-            ))}
-          </ul>
         </div>
         <div className="mt-8 rounded-[2rem] border border-slate-200/80 bg-white p-5 shadow-soft sm:p-8">
           <BookingWizard
             locale={locale}
             t={t.booking}
-            common={{ min: t.common.min, instant: t.common.instant, request: t.common.request }}
+            common={{ min: t.common.min, request: t.common.request }}
             services={services}
             categories={cats}
             doctors={doctors}

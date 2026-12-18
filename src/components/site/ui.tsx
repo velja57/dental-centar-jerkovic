@@ -74,21 +74,6 @@ export function DoctorAvatar({ name, size = "lg", photo }: { name: string; size?
 
 export type DoctorRef = { name: string; title: string; role: string; photo?: string; href: string };
 
-/** „Vaše dete pregleda dr …, dečji stomatolog“: mala slika i ime, vodi na stranicu Tim. */
-export function DoctorLink({ lead, doctor, className = "" }: { lead: string; doctor: DoctorRef; className?: string }) {
-  return (
-    <Link href={doctor.href} className={`group inline-flex items-center gap-3.5 ${className}`}>
-      <DoctorAvatar name={doctor.name} photo={doctor.photo} size="md" />
-      <span>
-        <span className="block text-sm text-slate-600">{lead}</span>
-        <span className="block font-semibold text-ink group-hover:text-brand-700">
-          {doctor.title}, <span className="whitespace-nowrap">{doctor.role}</span>
-        </span>
-      </span>
-    </Link>
-  );
-}
-
 /**
  * Uspravan portret doktora (luk). Sa fotografijom: prava fotografija. Bez nje: svetloplava površina sa
  * inicijalima. U lokalnom pregledu (dev) dodatno piše gde ide fotografija, da se vidi raspored pre slikanja.

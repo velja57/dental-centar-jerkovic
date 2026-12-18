@@ -50,7 +50,7 @@ export type WDoctor = { id: number; slug: string; name: string; role: string; in
 type Props = {
   locale: Loc;
   t: Dict["booking"];
-  common: { min: string; instant: string; request: string };
+  common: { min: string; request: string };
   services: WService[];
   categories: WCategory[];
   doctors: WDoctor[];
@@ -583,9 +583,8 @@ export function BookingWizard(props: Props) {
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5" /> {s.durationMin} {common.min}
                         </span>
-                        <span className={`badge ${s.mode === "instant" ? "bg-brand-50 text-brand-700" : "bg-amber-50 text-amber-700"}`}>
-                          {s.mode === "instant" ? common.instant : common.request}
-                        </span>
+                        {/* Potvrda odmah je pravilo (piše iznad), pa se obeležava samo izuzetak */}
+                        {s.mode === "request" && <span className="badge bg-amber-50 text-amber-700">{common.request}</span>}
                       </span>
                     </span>
                     <span className="text-right">
