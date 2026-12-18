@@ -372,13 +372,16 @@ header[data-over="true"]::before {
   animation: ba-nudge 1.9s cubic-bezier(0.45, 0, 0.25, 1) 0.7s 1;
 }
 .wh-fade,
-.wh-photo {
+.wh-photo,
+.rise {
   transition:
     opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: var(--d, 0ms);
 }
-[data-reveal="pending"] .wh-fade {
+/* .rise: kartice (npr. doktori na početnoj) izlaze jedna za drugom; kašnjenje se zadaje promenljivom --d */
+[data-reveal="pending"] .wh-fade,
+[data-reveal="pending"] .rise {
   opacity: 0;
   transform: translateY(16px);
 }

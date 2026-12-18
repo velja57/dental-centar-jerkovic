@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight, CalendarCheck, CalendarClock, ChevronRight, Clock, MapPin, Phone, Siren, Sparkles } from "@/components/site/icons";
 import { GoogleIcon, ViberIcon, WhatsAppIcon } from "@/components/site/BrandIcons";
 import { DentalIcon } from "@/components/site/DentalIcon";
@@ -21,7 +22,7 @@ import { kidsReview } from "@/content/reviews";
 import { teamContent, type TeamMember } from "@/content/team";
 import { getNextAvailable } from "@/lib/availability";
 import { fill, getDict } from "@/lib/dictionaries";
-import { getReviews } from "@/lib/google-reviews";
+import { featuredReview, getReviews } from "@/lib/google-reviews";
 import { alternates, href, serviceCategoryHref, type Locale } from "@/lib/i18n";
 import { faqJsonLd, websiteJsonLd } from "@/lib/jsonld";
 import { getActiveDoctors, getActiveServices } from "@/lib/public-data";
@@ -88,6 +89,8 @@ export default async function HomePage({ params }: Props) {
   const preview = process.env.NODE_ENV !== "production";
   const photoSoon = locale === "sr" ? "Ovde ide fotografija doktora" : "Doctor's photo goes here";
 
+  // Recenzija o doktoru za levu kolonu sekcije „Ko vas leči“ (ručno izabrana, ili isti tekst uživo sa Google-a)
+  const teamReview = featuredReview(rv, locale);
   const ratingSummary = fill(t.home.ratingSummary, { count: countLabel(rv.count, t.heroReview.reviewWords, locale) });
 
   return (
@@ -248,25 +251,43 @@ export default async function HomePage({ params }: Props) {
       />
 
       {/* ——— KO VAS LEČI: portret, ime i uloga (biografije su na stranici Tim). Tri kolone i na telefonu.
-          Od 1280 px naslov je levo, a portreti desno, pa sekcija staje u jedan ekran ——— */}
-      <section className="py-8 md:py-20">
-        <div className="container-page xl:grid xl:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] xl:gap-x-14">
-          <div className="flex items-end justify-between gap-4 xl:block">
+          Od 1280 px naslov je levo, a portreti desno (veći nego ranije, jer je leva kolona uža). Ispod naslova je prava
+          Google recenzija o doktoru, da leva kolona nije prazna; do 1280 px nje nema, tamo ništa ne zjapi.
+          Sekcija staje u jedan ekran (oko 600 px na 1536 px). Portreti izlaze jedan za drugim kada uđu u ekran ——— */}
+      <section data-reveal="" className="py-8 md:py-20">
+        <div className="container-page xl:grid xl:grid-cols-[minmax(0,0.5fr)_minmax(0,1.5fr)] xl:gap-x-12">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-1 xl:block">
             <h2 className="h2">{t.teamSection.title}</h2>
-            <Link href={teamHref} className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800 xl:mt-4">
+            {/* Recenzija: samo na računaru (od 1280 px) */}
+            <figure className="rise mt-6 hidden rounded-3xl bg-sand-50 p-6 min-[1440px]:p-7 xl:block" style={{ "--d": "360ms" } as CSSProperties}>
+              <Stars rating={teamReview.rating} className="h-4 w-4" />
+              <blockquote className="mt-3 text-base leading-relaxed text-ink min-[1440px]:mt-3.5 min-[1440px]:text-lg">
+                {t.heroReview.quote[0]}
+                {teamReview.text}
+                {t.heroReview.quote[1]}
+              </blockquote>
+              <figcaption className="mt-4 flex min-[1440px]:mt-5 items-center gap-2.5 text-sm leading-snug text-slate-600">
+                <GoogleIcon className="h-5 w-5 shrink-0" />
+                <span>
+                  <span className="font-semibold text-ink">{teamReview.author}</span>
+                  {teamReview.about && <span className="block">{teamReview.about}</span>}
+                </span>
+              </figcaption>
+            </figure>
+            <Link href={teamHref} className="group inline-flex min-h-11 shrink-0 items-center gap-1.5 font-medium text-brand-700 hover:text-brand-800 xl:mt-2">
               {t.teamSection.cta} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
             </Link>
           </div>
           <div className="mt-6 grid grid-cols-3 gap-3 sm:mt-10 sm:gap-6 md:gap-8 xl:mt-0 xl:gap-6">
-            {docs.map((d) => {
+            {docs.map((d, i) => {
               const c = teamContent(d.slug);
               return (
-                <Link key={d.id} href={`${teamHref}#${d.slug}`} className="group">
+                <Link key={d.id} href={`${teamHref}#${d.slug}`} className="rise group" style={{ "--d": `${i * 120}ms` } as CSSProperties}>
                   <DoctorPortrait
                     name={d.name}
                     photo={c?.photo?.src}
                     alt={c?.photo?.alt[locale]}
-                    sizes="(min-width: 1280px) 20vw, 30vw"
+                    sizes="(min-width: 1280px) 22vw, 30vw"
                     note={preview ? photoSoon : undefined}
                   />
                   <h3 className="mt-3 text-[15px] leading-snug font-semibold text-ink transition group-hover:text-brand-700 sm:mt-5 sm:text-xl">
